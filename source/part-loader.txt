@@ -1,0 +1,13 @@
+<div id="loader" aria-hidden="true">
+  <div class="ld">
+    <svg viewBox="0 0 373.6 387.9" role="presentation">
+      <defs>
+        <clipPath id="lgWaveClip"><path id="lgWaveClipPath" d="M0 400 L380 400 Z"></path></clipPath>
+      </defs>
+      <use href="#pS" fill="none" stroke="#FFE64D" stroke-width="1.6" stroke-linejoin="round"></use>
+      <use href="#pS" fill="#FFE64D" clip-path="url(#lgWaveClip)"></use>
+      <use href="#pLP" fill="#FFFFFF"></use>
+    </svg>
+    <div class="ld-meta"><span>Filling the jar</span><b id="ldCount">000</b></div>
+  </div>
+</div>

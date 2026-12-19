@@ -1,0 +1,19 @@
+{
+  "name": "thursday-jam",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "sync": "bash scripts/sync.sh"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "description": "Thursday JAM: the Pangolin design team\u2019s weekly design jam, as a public Astro site.",
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

@@ -1,0 +1,11 @@
+---
+// The whole Thursday JAM site is one page, built in Claude and copied here by scripts/sync.sh.
+// On this public site it runs in "web mode": weather comes from Open-Meteo, and requests
+// are sent from the team's Claude version of the site.
+import built from '../site/index.html?raw';
+
+const page = built
+  .replace(/^\s*<!DOCTYPE html>\s*/i, '')
+  .replace('<head>', '<head>\n<script>window.JAM_WEB = true;</script>');
+---
+<Fragment set:html={page} />
