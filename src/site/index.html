@@ -289,13 +289,9 @@ html,body{transition:background-color .8s var(--ease-out)}
 .mate-body img{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;filter:sepia(.1) saturate(1.06) drop-shadow(0 2px 3px rgba(20,30,10,.35))}
 /* the forest's low sun from the right: a warm rim on each character, masked by their own shape */
 .mate-glow{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(40,60,30,.28) 0%,rgba(255,200,120,0) 42%,rgba(255,206,128,.55) 100%);mix-blend-mode:soft-light;-webkit-mask:var(--src) center/100% 100% no-repeat;mask:var(--src) center/100% 100% no-repeat}
-.mate-shadow{position:absolute;left:12%;right:12%;bottom:-1.6%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,24,8,.62),rgba(12,24,8,0));transform-origin:50% 50%}
+.mate-shadow{position:absolute;left:12%;right:12%;bottom:-1.6%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,24,8,.62),rgba(12,24,8,0));transform-origin:50% 50%;transform:translateX(calc(var(--lean,0) * 1.2%)) scaleX(calc(1 + var(--lean,0) * var(--lean,0) * .004))}
 .mate:focus-visible .mate-shadow{left:-2%;right:-2%;bottom:-2.8%;height:7%;background:none;border:2px solid var(--yellow);box-shadow:0 0 14px rgba(255,230,77,.55)}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.014)}}
-.mate.hop .mate-body{animation:hop .78s cubic-bezier(.3,.7,.3,1)}
-.mate.hop .mate-shadow{animation:hopShadow .78s cubic-bezier(.3,.7,.3,1)}
-@keyframes hop{0%{transform:none}14%{transform:scale(1.04,.95)}42%{transform:translateY(-9%) scale(.98,1.03)}64%{transform:translateY(0) scale(1.03,.96)}80%{transform:scale(.99,1.01)}100%{transform:none}}
-@keyframes hopShadow{0%,14%{transform:none;opacity:1}42%{transform:scale(.68);opacity:.5}64%{transform:scale(1.06);opacity:1}100%{transform:none}}
 .puff{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);pointer-events:none;z-index:6;box-shadow:inset -1px -2px 0 rgba(0,0,0,.12)}
 .fx-swipe{display:none}
 @media (hover:none),(max-width:720px){
@@ -596,12 +592,12 @@ html.in-prof .main>.page{opacity:0;transition:opacity .25s}
 .rq-pango .ball{left:50%;height:107%;margin-left:calc(var(--bw,0px) / -2);opacity:0;transform:rotate(var(--roll,0deg)) scale(.6);transition:opacity .18s}
 .rq-pango.walking .walk{animation:waddle .42s ease-in-out infinite}
 .rq-pango.sniff .walk{animation:sniff 1.4s ease-in-out}
-.rq-pango.hop .walk{animation:hop .55s var(--ease-out) 2}
+.rq-pango.hop .walk{animation:pangoHop .55s var(--ease-out) 2}
 .rq-pango.curled .walk{opacity:0}
 .rq-pango.curled .ball{opacity:1;transform:rotate(var(--roll,0deg)) scale(1);transition:opacity .18s,transform .3s var(--ease-out)}
 @keyframes waddle{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4%) rotate(-1.4deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-4%) rotate(1.4deg)}}
 @keyframes sniff{30%,60%{transform:rotate(3deg)}45%{transform:rotate(1.5deg)}}
-@keyframes hop{40%{transform:translateY(-26%) scale(.97,1.04)}}
+@keyframes pangoHop{40%{transform:translateY(-26%) scale(.97,1.04)}}
 .rq-env{position:fixed;z-index:60;left:0;top:0;width:64px;height:auto;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 @media (max-width:640px){ .rq-scene{height:184px;border-radius:14px;margin-bottom:22px} .rq-mail{--mx:66%;height:64%} .rq-pango{height:19%} }
 @media (prefers-reduced-motion:reduce){ .rq-cloud,.rq-star,.rq-mail,.rq-mail .flag,.rq-pango .walk{animation:none!important} .rq-cloud{transform:translateX(var(--rx,40%))} }
@@ -2740,7 +2736,7 @@ $('#brand').addEventListener('click', e => { e.preventDefault(); if (sheetOpen) 
 const forest = $('#forest'), fxPan = $('#fxPan'), fxWorld = $('#fxWorld'), motes = $('#fxMotes');
 const mates = [...forest.querySelectorAll('.mate')], dots = [...forest.querySelectorAll('.fx-swipe i')];
 const finePtr = matchMedia('(hover:hover) and (pointer:fine)');
-const FX = {tx:0, ty:0, x:0, y:0, tlx:50, tly:40, lx:50, ly:40, lean:mates.map(() => 0), leanT:mates.map(() => 0), raf:0, over:-1, on:false, last:mates.map(() => 0)};
+const FX = {tx:0, ty:0, x:0, y:0, tlx:50, tly:40, lx:50, ly:40, lean:mates.map(() => 0), leanT:mates.map(() => 0), raf:0, over:-1, on:false, nodT:mates.map(() => 0)};
 /* the character under the pointer is read from the picture's own alpha, so the space around them is never them */
 const alphaMaps = mates.map(m => {
   const img = m.querySelector('img'), map = {w:0, h:0, a:null};
@@ -2765,27 +2761,13 @@ function pickMate(cx, cy){
   });
   return best;
 }
-function hop(i, burst){
-  const m = mates[i], now = performance.now();
-  if (!burst && now - FX.last[i] < 900) return;
-  FX.last[i] = now;
-  m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop');
-  m.style.zIndex = 2; setTimeout(() => { m.classList.remove('hop'); m.style.zIndex = ''; }, 800);
-  if (burst && !reduce) puffs(m);
-}
-/* little felt balls bounce out from under their feet */
-const PUFF = ['#FFE64D', '#F07E87', '#F4F1E6', '#9BC46B', '#E89A4C', '#CDBFF7'];
-function puffs(m){
-  const wr = fxWorld.getBoundingClientRect(), r = m.getBoundingClientRect();
-  const x0 = r.left + r.width / 2 - wr.left, y0 = r.bottom - r.height * .03 - wr.top;
-  for (let k = 0; k < 10; k++){
-    const p = document.createElement('span'), s = 5 + Math.random() * 7;
-    p.className = 'puff'; p.style.cssText = `--s:${s.toFixed(1)}px;--c:${PUFF[k % PUFF.length]};left:${x0 - s / 2}px;top:${y0 - s / 2}px`;
-    fxWorld.append(p);
-    const a = (Math.random() * .8 + .1) * Math.PI, d = 40 + Math.random() * 70;
-    p.animate([{transform:'translate(0,0) scale(.4)', opacity:1}, {transform:`translate(${Math.cos(a) * d}px,${-Math.sin(a) * d * .9}px) scale(1)`, opacity:1, offset:.55}, {transform:`translate(${Math.cos(a) * d * 1.25}px,${-Math.sin(a) * d * .5 + 18}px) scale(.6)`, opacity:0}],
-      {duration:900 + Math.random() * 300, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => p.remove();
-  }
+/* the one under the pointer tilts towards it from the feet; the others lean along a little */
+const TILT = 9, LEAN = 2.4;
+function nod(i){   /* keyboard focus or a tap: a small tilt and back, since there's no pointer to follow */
+  if (reduce) return;
+  const dir = i < mates.length / 2 ? 1 : -1;
+  FX.leanT[i] = dir * TILT * .8; fxWake();
+  clearTimeout(FX.nodT[i]); FX.nodT[i] = setTimeout(() => { if (FX.over !== i){ FX.leanT[i] = 0; fxWake(); } }, 420);
 }
 /* one loop eases the parallax, the warm light and each character's lean towards the pointer */
 function fxTick(){
@@ -2794,7 +2776,7 @@ function fxTick(){
   let moving = Math.abs(FX.tx - FX.x) > .0005 || Math.abs(FX.ty - FX.y) > .0005 || Math.abs(FX.tlx - FX.lx) > .05 || Math.abs(FX.tly - FX.ly) > .05;
   forest.style.setProperty('--mx', FX.x.toFixed(4)); forest.style.setProperty('--my', FX.y.toFixed(4));
   forest.style.setProperty('--lx', FX.lx.toFixed(2) + '%'); forest.style.setProperty('--ly', FX.ly.toFixed(2) + '%');
-  mates.forEach((m, i) => { FX.lean[i] += (FX.leanT[i] - FX.lean[i]) * .08; if (Math.abs(FX.leanT[i] - FX.lean[i]) > .005) moving = true; m.style.setProperty('--lean', FX.lean[i].toFixed(3)); });
+  mates.forEach((m, i) => { FX.lean[i] += (FX.leanT[i] - FX.lean[i]) * .12; if (Math.abs(FX.leanT[i] - FX.lean[i]) > .005) moving = true; m.style.setProperty('--lean', FX.lean[i].toFixed(3)); });
   FX.raf = moving ? requestAnimationFrame(fxTick) : 0;
 }
 const fxWake = () => { if (!FX.raf && !reduce) FX.raf = requestAnimationFrame(fxTick); };
@@ -2803,17 +2785,22 @@ forest.addEventListener('pointermove', e => {
   const r = forest.getBoundingClientRect();
   FX.tx = (e.clientX - r.left) / r.width - .5; FX.ty = (e.clientY - r.top) / r.height - .5;
   FX.tlx = (e.clientX - r.left) / r.width * 100; FX.tly = (e.clientY - r.top) / r.height * 100;
-  mates.forEach((m, i) => { const mr = m.getBoundingClientRect(); FX.leanT[i] = Math.max(-1, Math.min(1, (e.clientX - (mr.left + mr.width / 2)) / (r.width * .45))) * 2.4; });
-  forest.classList.add('lit');
   const o = pickMate(e.clientX, e.clientY);
-  if (o !== FX.over){ FX.over = o; forest.style.cursor = o >= 0 ? 'pointer' : ''; if (o >= 0) hop(o, false); }
+  if (o !== FX.over){ FX.over = o; forest.style.cursor = o >= 0 ? 'pointer' : ''; }
+  mates.forEach((m, i) => {
+    const mr = m.getBoundingClientRect(), cx = mr.left + mr.width / 2;
+    FX.leanT[i] = i === o
+      ? Math.max(-1, Math.min(1, (e.clientX - cx) / (mr.width * .42))) * TILT * (1 - Math.max(0, Math.min(1, (e.clientY - mr.top) / mr.height)) * .45)
+      : Math.max(-1, Math.min(1, (e.clientX - cx) / (r.width * .45))) * LEAN;
+  });
+  forest.classList.add('lit');
   fxWake();
 });
 forest.addEventListener('pointerleave', () => { FX.tx = FX.ty = 0; FX.leanT = FX.leanT.map(() => 0); FX.over = -1; forest.classList.remove('lit'); forest.style.cursor = ''; fxWake(); });
-forest.addEventListener('click', e => { if (e.detail === 0) return; const o = pickMate(e.clientX, e.clientY); if (o >= 0) hop(o, true); });
+forest.addEventListener('click', e => { if (e.detail === 0 || finePtr.matches) return; const o = pickMate(e.clientX, e.clientY); if (o >= 0) nod(o); });
 mates.forEach((m, i) => {
-  m.addEventListener('focus', () => hop(i, false));
-  m.addEventListener('click', e => { if (e.detail === 0) hop(i, true); });
+  m.addEventListener('focus', () => { if (FX.over !== i) nod(i); });
+  m.addEventListener('click', e => { if (e.detail === 0) nod(i); });
 });
 /* on a phone the forest is wider than the screen: panning it moves the layers at their own depths */
 fxPan.addEventListener('scroll', () => {
