@@ -15,6 +15,7 @@ The site is designed and edited in Claude, where it runs as a Claude artifact wi
 | `public/images/` | Felt covers, characters, sky and calendar art |
 | `source/` | The editable template (`src.html`) and its parts; `python3 source/build.py src/site/index.html` rebuilds the page |
 | `scripts/sync.sh` | Copies the latest build from Claude's workspace, commits and pushes |
+| `apps-script/Code.gs` | The web app inside the requests Google Sheet |
 | `.github/workflows/deploy.yml` | Builds with Astro and publishes to GitHub Pages on every push to `main` |
 
 ## Web mode
@@ -22,7 +23,9 @@ The site is designed and edited in Claude, where it runs as a Claude artifact wi
 The public site has no Claude account behind it, so two things work differently from the Claude version:
 
 - **Weather in the top strip** comes from [Open-Meteo](https://open-meteo.com) (free, no key). Until a visitor picks a place, the sky follows their time zone, with Kerala for India. "Use my location" asks the browser for the device location. Picks are kept in the visitor's browser only.
-- **Requests** are read in the Claude version, where the design team tracks them. The board here points people to it. That link opens only for people the Claude artifact is shared with.
+- **Requests** live in one Google Sheet, "Thursday JAM requests". This site reads and adds rows through the web app in `apps-script/Code.gs` (deployed from the sheet's Extensions > Apps Script, as Me, for Anyone). The Claude version reads and writes the same sheet through the Google Sheets connector, so both show one board. The public board shows first names only. The design team moves a request along by changing its Status cell in the sheet, or in the Claude version.
+
+If `apps-script/Code.gs` changes, paste it into the sheet's Apps Script editor and use Deploy > Manage deployments > Edit > New version, so the web app keeps its address.
 
 ## Updating
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thursday JAM</title>
-<meta name="claude:search" content="Thursday JAM is the dark home of Pangolin's weekly design jam. Browse each Thursday's illustrated cards, open the notes for routes, lessons and next steps, or pick a Thursday on the calendar. The Team page shows felt characters in a forest, and gallery frames that each person steps into as you scroll, with a page for each of them. Like a portfolio reel or a little gallery wall.">
+<meta name="claude:search" content="Thursday JAM is the dark home of Pangolin&#39;s weekly design jam. Browse each Thursday&#39;s felt cover cards and notes, see every Thursday on a grid, pocket or list calendar, and send a request to a status board that tracks it from received to jammed on. The Team page has felt characters in a forest and on balconies, with a page for each. Like a portfolio reel crossed with a team noticeboard.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -526,6 +526,7 @@ html.in-prof .main>.page{opacity:0;transition:opacity .25s}
 .stick{width:100%;justify-content:center;margin-top:6px}
 .cta[disabled]{opacity:.5;cursor:default}
 .req-privacy{font-size:13px;line-height:1.45;color:var(--ink-mute)}
+.composer .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 .composer.locked textarea,.composer.locked input,.composer.locked .seg{opacity:.5;pointer-events:none}
 /* tracking */
 .rqd-note{padding:16px;border-radius:12px;background:#141317;border:1px solid var(--pill-line)}
@@ -1212,6 +1213,7 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
         </div>
         <label class="fl" for="reqName">Your name</label>
         <input id="reqName" name="name" maxlength="40" placeholder="So we know who to ask" autocomplete="name" aria-describedby="reqMsg">
+        <input class="hp" id="reqHp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="composer-msg" id="reqMsg" role="status"></p>
         <button class="cta stick" id="reqSend" type="submit"></button>
         <p class="req-privacy">Everyone who can open this page can see your name and request.</p>
@@ -3579,7 +3581,7 @@ function sTick(){
 }
 scroller.addEventListener('scroll', () => { if (!sAnim){ sPos = sTarget = scroller.scrollTop; } }, {passive:true});
 
-/* ---------- Requests: a status board (shared requests in the artifact's database; statuses are set by the design team) ---------- */
+/* ---------- Requests: a status board (requests live in one Google Sheet; statuses are set by the design team) ---------- */
 const KIND = {problem:{label:'What is the problem?', ph:'e.g. Client decks look different every time', tag:'Problem', ico:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.2v.1"/></svg>'},
               try:{label:'What did you see, and why try it?', ph:'e.g. A carousel style on Instagram we could use for clients', tag:'To try', ico:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 9.4 6.6 14.2 8 9.4 9.4 8 14.2 6.6 9.4 1.8 8 6.6 6.6z"/></svg>'}};
 /* five steps, plus a kind way to close one */
@@ -3598,8 +3600,19 @@ const LANES = [
   {k:'picked', name:'Picked for a jam', c:ST.picked.c, what:'On the agenda for a Thursday'},
   {k:'jammed', name:'Jammed on', c:ST.jammed.c, what:'Worked on at a jam'},
   {k:'done', name:'Done', c:ST.done.c, what:'Solved, or set aside for now'}];
+/* one Google Sheet holds every request: the public site reaches it through a small Apps Script web app,
+   the Claude version through the viewer's Google Sheets connector, so both show the same board */
+const SHEET_ID = '1a2nyfobjAy31KmHolX4LfD3RIyyVcXY_I_mva5CDhRI', GS = 'Google Sheets';
+const REQ_API = 'https://script.google.com/macros/s/AKfycbxpjlUZLdfFkL2IC1Woz2VNrJ26s58R9cJIIjxRgmBMtzpmrhftxpmDSPZ7WDr7SoU/exec';   /* the Apps Script web app's /exec address (public site only) */
+const PUBLIC_URL = 'https://yugandhar-pngl.github.io/thursday-jam/';
+const SLABEL = {new:'Received', review:'In review', picked:'Picked for a jam', jammed:'Jammed on', done:'Solved', closed:'Not this time'};
+const SKEY = Object.fromEntries(Object.entries(SLABEL).map(([k, v]) => [v, k]));
+const cellSafe = v => { v = String(v ?? ''); return /^[=+\-@']/.test(v) ? "'" + v : v; };   /* text that looks like a formula stays text */
+const histOf = t => String(t || '').split(';').map(x => x.trim().split('@')).filter(([k, at]) => ST[k] && Date.parse(at)).map(([k, at]) => ({s:k, at:Date.parse(at)}));
+const histStr = h => h.map(x => x.s + '@' + new Date(x.at).toISOString()).join('; ');
+const newId = () => { try { return crypto.randomUUID().replace(/-/g, '').slice(0, 10); } catch(e){ return (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)).slice(-10); } };
 const AV = ['#FFE873', '#FFB8BE', '#CDBFF7', '#B9E9CB', '#B7DAF8', '#FFD2A8'];
-const R = {db:null, me:null, editor:false, locked:false, lockMsg:'', notes:new Map(), picks:new Map(), els:new Map(), loaded:false, fresh:null, kind:'problem', only:false};
+const R = {store:null, mcp:null, me:null, editor:false, locked:false, lockMsg:'', off:false, notes:new Map(), picks:new Map(), pending:new Map(), mine:new Set(), els:new Map(), loaded:false, fresh:null, kind:'problem', only:false, openedAt:0};
 const lanesEl = $('#lanes'), laneTabs = $('#laneTabs'), rqNew = $('#rqNew'), rqOnly = $('#rqOnly'), rqNote = $('#rqNote');
 const composer = $('#composer'), reqText = $('#reqText'), reqName = $('#reqName'), reqLink = $('#reqLink'), reqMsg = $('#reqMsg'), reqSend = $('#reqSend');
 reqSend.innerHTML = cta('Send request');
@@ -3614,7 +3627,7 @@ const kindOf = n => n.kind === 'try' ? 'try' : 'problem';
 const statusOf = id => { const s = R.picks.get(id)?.status; return ST[s] ? s : 'new'; };
 const laneOf = id => { const s = statusOf(id); return s === 'closed' ? 'done' : s; };
 const jamOn = date => isoOk(date) ? JAMS.find(j => j.date === date) : null;
-const isMine = n => !!R.me && n.by === R.me;
+const isMine = n => (!!R.me && n.by === R.me) || R.mine.has(n.id);
 const teamFace = name => { const f = String(name || '').trim().split(/\s+/)[0].toLowerCase(); const m = f && TEAM.find(t => t.id === f); return m ? `images/face-${m.id}.webp` : ''; };
 const ICO = {jam:'<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="2.5" width="9" height="8" rx="1.5"/><path d="M1.5 5h9M4 1.3v2.2M8 1.3v2.2"/></svg>',
   done:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5"/></svg>', closed:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3"/><circle cx="6" cy="6" r="4.5"/></svg>',
@@ -3639,6 +3652,8 @@ function closeDlg(keepRet){
   if (!keepRet){ const r = DLG.ret; DLG.ret = null; if (r && r.isConnected) r.focus({preventScroll:true}); }
 }
 back.addEventListener('click', () => closeDlg());
+/* Escape still closes it when focus has slipped out (a button that was just disabled drops focus) */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && DLG.el && !DLG.el.contains(e.target)){ e.preventDefault(); closeDlg(); } });
 document.querySelectorAll('.rqd [data-close]').forEach(b => b.addEventListener('click', () => closeDlg()));
 document.querySelectorAll('.rqd').forEach(d => d.addEventListener('keydown', e => {
   if (e.key === 'Escape'){ e.stopPropagation(); closeDlg(); return; }
@@ -3657,7 +3672,7 @@ function setKind(k){
   $('#linkRow').hidden = k !== 'try';
 }
 $('#kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
-const openNew = () => { if (R.lockMsg) say(R.lockMsg); DLG.ret = rqNew; openDlg($('#rqc'), R.locked ? null : reqText); };
+const openNew = () => { R.openedAt = Date.now(); if (R.lockMsg) say(R.lockMsg); DLG.ret = rqNew; openDlg($('#rqc'), R.locked ? null : reqText); };
 rqNew.addEventListener('click', openNew);
 $('#rqAsk').addEventListener('click', openNew);
 try { const n = localStorage.getItem('tj-name'); if (n && !reqName.value) reqName.value = n; } catch(e){}
@@ -3665,6 +3680,7 @@ const setCount = () => { const n = reqText.value.length, c = $('#reqCount'); c.t
 [reqText, reqName, reqLink].forEach(f => f.addEventListener('input', () => { f.removeAttribute('aria-invalid'); if (reqMsg.classList.contains('err')) say(''); setCount(); }));
 setCount();
 function lockComposer(msg){ R.locked = true; R.lockMsg = msg; composer.classList.add('locked'); reqSend.disabled = true; say(msg); }
+function unlockComposer(){ R.locked = false; R.lockMsg = ''; composer.classList.remove('locked'); reqSend.disabled = false; reqSend.hidden = false; $('#rqGo')?.remove(); say(''); }
 
 /* ---------- the board ---------- */
 lanesEl.innerHTML = LANES.map(l => `<section class="lane" id="lane-${l.k}" data-lane="${l.k}" aria-labelledby="lane-${l.k}-h"><header class="lane-h" style="--sc:${l.c}"><i aria-hidden="true"></i><h2 id="lane-${l.k}-h">${l.name}</h2><span class="lane-n" aria-label="0 requests">0</span><p class="lane-d">${l.what}</p></header><div class="lane-list" role="list"></div></section>`).join('');
@@ -3773,7 +3789,7 @@ function fillDetail(force){
   if (!n){ if (DLG.el === rqd) closeDlg(); return; }
   const ae = document.activeElement;
   if (!force && rqd.contains(ae) && ae.matches('textarea,select')) return;   /* the team is typing an update: don't redraw under them */
-  const had = rqd.contains(ae);
+  const had = rqd.contains(ae) || (ae === document.body && DLG.el === rqd);
   const p = R.picks.get(id) || {}, s = statusOf(id), hist = Array.isArray(p.history) ? p.history.filter(h => h && ST[h.s] && typeof h.at === 'number') : [];
   const at = s2 => { const h = hist.filter(x => x.s === s2).pop(); return h ? h.at : (s2 === s ? p.at : null); };
   const u = n.link ? safeLink(n.link) : null, mine = isMine(n);
@@ -3795,8 +3811,8 @@ function fillDetail(force){
     <div class="rqd-note"><span class="rc-kind">${KIND[kindOf(n)].ico}${KIND[kindOf(n)].tag}</span><p></p>${u ? '<a class="rc-link" target="_blank" rel="noopener noreferrer"></a>' : ''}<div class="rqd-meta"><span class="rc-av" style="--ac:${AV[hashN(n.name) % AV.length]}">${face ? `<img src="${face}" alt="">` : ''}</span><span class="rqd-who"></span></div></div>
     <section aria-labelledby="rqdTl"><h3 class="rqd-h" id="rqdTl">Where it is now</h3><ol class="tl">${steps}</ol></section>
     ${p.note ? '<section class="rqd-team"><h3 class="rqd-h">From the design team</h3><p></p></section>' : ''}
-    ${R.editor ? editHTML(id, s, p) : ''}
-    ${R.editor || mine ? '<button class="rqd-remove" type="button" id="rqdRemove">Remove this request</button>' : ''}`;
+    ${R.editor && R.store?.move ? editHTML(id, s, p) : ''}
+    ${(R.editor || mine) && R.store?.remove ? '<button class="rqd-remove" type="button" id="rqdRemove">Remove this request</button>' : ''}`;
   rqdBody.querySelector('.rqd-note > p').textContent = n.text;
   if (!face) rqdBody.querySelector('.rqd-meta .rc-av').textContent = (String(n.name).trim()[0] || '?').toUpperCase();
   rqdBody.querySelector('.rqd-who').textContent = `${n.name}${mine ? ' (you)' : ''} · sent ${when(n.at)}`;
@@ -3838,20 +3854,16 @@ rqdBody.addEventListener('click', async e => {
     try {
       const now = Date.now(), hist = (Array.isArray(p.history) ? p.history : []).slice(-20);
       if (next !== cur) hist.push({s:next, at:now});
-      if (next === 'new'){ if (R.picks.has(id)) await R.db.doc('picks/' + id).delete(); }
-      else {
-        const body = {status:next, at:next !== cur ? now : (p.at || now), history:hist};
-        if (next === 'picked' || next === 'jammed') body.date = $('#rqdDate').value;
-        else if (isoOk(p.date)) body.date = p.date;
-        if (next === 'closed') body.from = STEPS.includes(cur) ? cur : (p.from || 'new');
-        body.note = note || (typeof p.note === 'string' ? p.note : '');
-        await R.db.doc('picks/' + id).set(body);
-      }
+      const body = {status:next, at:next !== cur ? now : (p.at || now), history:hist,
+        date:next === 'picked' || next === 'jammed' ? $('#rqdDate').value : isoOk(p.date) ? p.date : '',
+        note:note || (typeof p.note === 'string' ? p.note : ''), from:next === 'closed' ? (STEPS.includes(cur) ? cur : (p.from || 'new')) : p.from};
+      await R.store.move(id, body);
+      R.picks.set(id, body); render();
       D.pick = null; D.msg = `Saved. It is now in ${LANES.find(l => l.k === (next === 'closed' ? 'done' : next)).name}.`; msg.textContent = D.msg; b.disabled = false;
       setTimeout(() => fillDetail(true), 60);
     } catch(err){
       b.disabled = false;
-      msg.textContent = err && err.code === 'invalid_argument' ? 'Only the design team can move a request.' : 'That did not save. Try again in a moment.';
+      msg.textContent = sheetErr(err, 'That did not save. Try again in a moment.');
     }
     return;
   }
@@ -3861,8 +3873,8 @@ rqdBody.addEventListener('click', async e => {
     rm.disabled = true;
     const id = D.id;
     try {
-      await R.db.doc('requests/' + id).delete();
-      if (R.picks.has(id) && R.editor) await R.db.doc('picks/' + id).delete();
+      await R.store.remove(id);
+      R.notes.delete(id); R.picks.delete(id); R.pending.delete(id); render();
       closeDlg(); toast('Request removed.');
     } catch(err){ rm.disabled = false; rm.classList.remove('sure'); rm.textContent = 'That did not work. Try again'; }
   }
@@ -3877,60 +3889,155 @@ composer.addEventListener('submit', async e => {
   if (!text) return bad(reqText, R.kind === 'try' ? 'Tell us what you saw first.' : 'Write the problem first.');
   if (linkRaw && !safeLink(linkRaw)) return bad(reqLink, 'Links need to start with https://');
   if (!name) return bad(reqName, 'Add your name so we know who to ask.');
-  if (!R.db){ say('Requests are not connected yet. Try again in a moment.', 'err'); return; }
+  if (!R.store){ say('Requests are not connected yet. Try again in a moment.', 'err'); return; }
   reqSend.disabled = true; say('Sending…');
   try {
-    const ref = R.db.collection('requests').doc();
-    R.fresh = ref.id;
-    const body = {kind:R.kind, text:text.slice(0, 240), name:name.slice(0, 40), color:hashN(ref.id) % AV.length, at:Date.now(), by:R.me || null};
-    if (linkRaw) body.link = linkRaw.slice(0, 300);
-    await ref.set(body);
+    const n = {kind:R.kind, text:text.replace(/\s+/g, ' ').slice(0, 240), name:name.replace(/\s+/g, ' ').slice(0, 40), link:linkRaw.slice(0, 300)};
+    const sent = await R.store.send(n);
+    const local = {id:sent.id, kind:n.kind, text:n.text, name:WEB ? n.name.split(' ')[0] : n.name, link:n.link, at:sent.at, by:R.me || null};
+    R.fresh = sent.id; R.pending.set(sent.id, local); R.notes.set(sent.id, local);
+    if (WEB){ R.mine.add(sent.id); try { localStorage.setItem('tj-mine', JSON.stringify([...R.mine].slice(-50))); } catch(err){} }
     reqText.value = ''; reqLink.value = ''; setCount(); say('');
     try { localStorage.setItem('tj-name', name); } catch(err){}
     DLG.ret = null; closeDlg();
     render(); goLane('new');
-    const el = R.els.get(ref.id); if (el){ el.scrollIntoView({block:'nearest', behavior:reduce ? 'auto' : 'smooth'}); el.querySelector('.rc-open').focus({preventScroll:true}); }
+    const el = R.els.get(sent.id); if (el){ el.scrollIntoView({block:'nearest', behavior:reduce ? 'auto' : 'smooth'}); el.querySelector('.rc-open').focus({preventScroll:true}); }
     toast('Sent. It’s in Received. Tap it any time to see where it is.');
     document.dispatchEvent(new CustomEvent('rq:sent'));
   } catch(err){
     R.fresh = null;
-    if (err && err.code === 'invalid_argument') lockComposer('You can see requests, but your access does not let you send one. Ask the design team to make you a Contributor.');
-    else if (err && err.code === 'quota_exceeded') say('Requests are full. Ask the design team to clear some old ones.', 'err');
-    else say('That did not send. Try again in a moment.', 'err');
+    say(sheetErr(err, 'That did not send. Try again in a moment.'), 'err');
   } finally { if (!R.locked) reqSend.disabled = false; }
 });
 
-(async () => {
-  const C = window.claude;
-  const [db, user] = C && C.use ? await Promise.all([C.use('db'), C.use('user')]) : [null, null];
-  if (!db){
-    lanesEl.querySelectorAll('.ghost').forEach(g => g.remove());
-    if (WEB){
-      rqNote.innerHTML = 'Requests and their status are kept in the team’s Claude workspace. <a href="' + CLAUDE_URL + '" target="_blank" rel="noopener">Open Thursday JAM in Claude</a> to send one or follow yours.';
-      lockComposer('Requests are sent from the team’s Claude workspace, where the design team tracks them.');
-      const go = Object.assign(document.createElement('a'), {className:'cta stick', href:CLAUDE_URL, target:'_blank', rel:'noopener'}); go.innerHTML = cta('Open Thursday JAM in Claude');
-      reqSend.hidden = true; reqSend.after(go);
-      const priv = composer.querySelector('.req-privacy'); if (priv) priv.hidden = true;
-      return;
+/* rows from either source become the board's notes (the request) and picks (where it is) */
+function useRows(rows){
+  const notes = new Map(), picks = new Map();
+  for (const r of rows){
+    if (!r || typeof r.id !== 'string' || !r.id || typeof r.text !== 'string' || !r.text || typeof r.name !== 'string' || !r.name) continue;
+    notes.set(r.id, {id:r.id, kind:r.kind === 'try' ? 'try' : 'problem', text:r.text.slice(0, 240), name:r.name.slice(0, 40), link:typeof r.link === 'string' ? r.link : '', at:+r.at || 0, by:r.by || null});
+    const st = ST[r.status] ? r.status : 'new', hist = Array.isArray(r.history) ? r.history.filter(h => h && ST[h.s] && typeof h.at === 'number') : [];
+    if (st !== 'new' || r.note){
+      const before = hist.filter(h => h.s !== 'closed').pop();
+      picks.set(r.id, {status:st, date:isoOk(r.date) ? r.date : '', at:+r.changed || +r.at || 0, history:hist, note:typeof r.note === 'string' ? r.note : '', from:before ? before.s : 'new'});
     }
-    rqNote.textContent = 'Sign in to Claude to see requests and send one.';
-    lockComposer('Sign in to Claude to send a request.');
+  }
+  /* a request just sent shows straight away, until the sheet has it too */
+  for (const [id, n] of R.pending){ if (notes.has(id) || Date.now() - n.at > 120e3) R.pending.delete(id); else notes.set(id, n); }
+  R.notes = notes; R.picks = picks; R.loaded = true;
+  render();
+}
+const sheetRows = v => v.map(c => ({id:c[0], at:Date.parse(c[1]) || 0, kind:c[2] === 'Something to try' ? 'try' : 'problem', text:c[3], name:c[4], link:/^https:\/\/\S+$/.test(c[5] || '') ? c[5] : '',
+  status:SKEY[c[6]] || 'new', date:c[7], note:c[8] || '', changed:Date.parse(c[9]) || 0, history:histOf(c[10]), by:c[12] || null}));
+const valuesOf = p => {
+  if (typeof p === 'string'){ try { p = JSON.parse(p); } catch(e){ return null; } }
+  const v = p && (p.values || (p.content && p.content.values));
+  return Array.isArray(v) ? v : p && (p.range || (p.content && p.content.range)) ? [] : null;
+};
+function sheetErr(err, fallback){
+  const c = err && err.code;
+  if (WEB) return c === 'busy' ? 'Lots of requests right now. Try again in a minute.' : c === 'slow_down' ? 'You’ve sent a few already. Try again in a little while.'
+    : c === 'too_fast' ? 'That was quick. Check it and send again.' : c === 'missing' ? 'Write your request and your name first.' : fallback;
+  if (c === 'tool_error') return 'Your Google account can’t change the requests sheet. Ask the design team to share it with you as an editor.';
+  if (c === 'consent_required' || c === 'not_granted') return 'Allow Google Sheets for this page, then try again.';
+  if (c === 'server_not_connected' || c === 'needs_reauth') return 'Connect Google Sheets in Claude, then try again.';
+  if (c === 'gone') return 'That request isn’t in the sheet any more.';
+  return fallback;
+}
+/* the public site: the Apps Script web app reads and adds rows */
+const WEBSTORE = {
+  async load(){
+    const r = await fetch(REQ_API + '?action=list', {cache:'no-store'}), j = await r.json();
+    if (!j || !j.ok || !Array.isArray(j.rows)) throw new Error('bad-answer');
+    useRows(j.rows);
+  },
+  async send(n){
+    let client = ''; try { client = localStorage.getItem('tj-client') || ''; if (!client){ client = newId(); localStorage.setItem('tj-client', client); } } catch(e){}
+    const r = await fetch(REQ_API, {method:'POST', body:JSON.stringify({action:'send', kind:n.kind, text:n.text, name:n.name, link:n.link, website:$('#reqHp').value, client, t:Date.now() - (R.openedAt || 0)})});
+    const j = await r.json();
+    if (!j || !j.ok) throw {code:(j && j.error) || 'failed'};
+    return {id:String(j.id), at:+j.at || Date.now()};
+  }
+};
+/* the Claude version: the viewer's Google Sheets connector reads and writes the same sheet */
+const RANGE = {spreadsheetId:SHEET_ID, range:'Requests!A2:M'};
+const sheetAgain = () => { try { R.mcp.invalidate(GS, 'get_values', RANGE).catch(() => {}); } catch(e){} };
+const SHEETSTORE = {
+  async send(n){
+    const id = newId(), at = Date.now(), now = new Date(at).toISOString();
+    await R.mcp.callTool(GS, 'append_values', {spreadsheetId:SHEET_ID, range:'Requests!A1', values:[[id, now, n.kind === 'try' ? 'Something to try' : 'Problem', cellSafe(n.text), cellSafe(n.name), cellSafe(n.link), 'Received', '', '', now, 'new@' + now, 'Claude', cellSafe(R.me || '')]]}, {cache:false});
+    sheetAgain();
+    return {id, at};
+  },
+  async rowOf(id){
+    const r = await R.mcp.callTool(GS, 'get_values', {spreadsheetId:SHEET_ID, range:'Requests!A2:A'}, {cache:false});
+    const i = (valuesOf(r.payload) || []).findIndex(x => x && x[0] === id);
+    if (i < 0) throw {code:'gone'};
+    return i + 2;
+  },
+  async move(id, b){
+    const row = await this.rowOf(id);
+    await R.mcp.callTool(GS, 'update_values', {spreadsheetId:SHEET_ID, range:`Requests!G${row}:K${row}`, values:[[SLABEL[b.status], b.date || '', cellSafe(b.note), new Date(b.at).toISOString(), histStr(b.history)]]}, {cache:false});
+    sheetAgain();
+  },
+  async remove(id){
+    const row = await this.rowOf(id);
+    await R.mcp.callTool(GS, 'update_values', {spreadsheetId:SHEET_ID, range:`Requests!A${row}:M${row}`, values:[Array(13).fill('')]}, {cache:false});
+    sheetAgain();
+  }
+};
+/* when the board can't be reached here, point to the one that can */
+function boardOff(msg, lock){
+  R.off = true; R.loaded = true; render();
+  rqNote.textContent = msg + ' ';
+  rqNote.append(Object.assign(document.createElement('a'), {href:PUBLIC_URL + '#requests', target:'_blank', rel:'noopener', textContent:'Open the board on the public site'}), '.');
+  if (WEB || $('#rqGo')) return;
+  lockComposer(lock);
+  const go = Object.assign(document.createElement('a'), {id:'rqGo', className:'cta stick', href:PUBLIC_URL + '#requests', target:'_blank', rel:'noopener'}); go.innerHTML = cta('Send it on the public site');
+  reqSend.hidden = true; reqSend.after(go);
+}
+
+(async () => {
+  if (WEB){
+    try { R.mine = new Set(JSON.parse(localStorage.getItem('tj-mine') || '[]').filter(x => typeof x === 'string')); } catch(e){}
+    composer.querySelector('.req-privacy').textContent = 'This page is public: your first name and your request show on the board.';
+    if (!REQ_API){ lanesEl.querySelectorAll('.ghost').forEach(g => g.remove()); rqNote.textContent = 'The request board is being connected. Check back soon.'; lockComposer('Requests open here very soon.'); return; }
+    R.store = WEBSTORE;
+    let failed = false;
+    const pull = () => WEBSTORE.load().then(() => { if (failed){ failed = false; rqNote.textContent = ''; } }).catch(() => {
+      failed = true; if (!R.loaded){ R.loaded = true; render(); } rqNote.textContent = 'Requests can’t be reached right now. They’ll appear when they connect.'; });
+    pull();
+    setInterval(() => { if (!document.hidden) pull(); }, 45e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
     return;
   }
-  R.db = db;
+  const C = window.claude;
+  const [mcp, user] = C && C.use ? await Promise.all([C.use('mcp'), C.use('user')]) : [null, null];
   if (user){
     try { const id = await user.id(); R.me = typeof id === 'string' ? id : null; } catch(e){}
     try { R.editor = !!(await user.canEdit()); } catch(e){}
-    try { const w = await user.can('data.write'); if (w === false) lockComposer('You can see requests, but your access does not let you send one. Ask the design team to make you a Contributor.'); } catch(e){}
   }
-  const timer = setTimeout(() => { if (!R.loaded) rqNote.textContent = 'Requests cannot be reached yet. They will appear here when they connect.'; }, 10000);
-  db.collection('picks').onSnapshot(snap => { R.picks = new Map(snap.docs.map(d => [d.id, d.data()])); if (R.loaded) render(); }, () => {});
-  db.collection('requests').orderBy('at', 'desc').limit(300).onSnapshot(snap => {
-    R.notes = new Map(snap.docs.filter(d => { const v = d.data(); return v && typeof v.text === 'string' && typeof v.name === 'string'; }).map(d => [d.id, d.data()]));
-    if (!snap.metadata.fromCache){ R.loaded = true; clearTimeout(timer); }
-    else if (snap.size) R.loaded = true;
-    render();
-  }, err => { clearTimeout(timer); R.loaded = true; render(); rqNote.textContent = err && err.code === 'revoked' ? 'Requests are not available right now.' : 'Requests cannot be reached right now.'; });
+  if (!mcp){ boardOff('Requests are kept in the team’s Google Sheet, which this view can’t open.', 'Requests are sent from the public site here.'); return; }
+  R.mcp = mcp; R.store = SHEETSTORE;
+  const timer = setTimeout(() => { if (!R.loaded) rqNote.textContent = 'Requests can’t be reached yet. They’ll appear here when they connect.'; }, 12000);
+  const OFF = {server_not_connected:'Connect Google Sheets in Claude to see requests here.', needs_reauth:'Reconnect Google Sheets in Claude to see requests here.',
+    consent_required:'Allow Google Sheets for this page to see requests here.', not_granted:'Allow Google Sheets for this page to see requests here.',
+    tool_error:'Your Google account can’t open the requests sheet yet. Ask the design team to share it with you.'};
+  mcp.watchTool(GS, 'get_values', RANGE, ev => {
+    if (ev.type === 'data'){
+      const v = valuesOf(ev.result && ev.result.payload);
+      if (!v) return;
+      clearTimeout(timer);
+      if (R.off){ R.off = false; R.store = SHEETSTORE; if ($('#rqGo')) unlockComposer(); }
+      useRows(sheetRows(v));
+      return;
+    }
+    const c = ev.error && ev.error.code;
+    if (OFF[c] || ['blocked_by_policy', 'not_in_manifest', 'capability_disabled', 'capability_removed', 'self_only', 'user_changed'].includes(c)){
+      clearTimeout(timer); R.store = null; R.notes = new Map(); R.picks = new Map();
+      boardOff(OFF[c] || 'Requests can’t be opened from this view.', 'Requests are sent from the public site here.');
+    }
+  }, {cache:{staleTime:20e3, gcTime:600e3}, refetchInterval:60e3});
 })();
 
 /* ---------- Requests: the felt meadow, the letterbox and the roaming pangolin ---------- */
