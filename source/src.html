@@ -583,9 +583,10 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pf-scene{position:relative;height:clamp(104px,10vw,118px);margin:0 calc(-1 * clamp(18px,4vw,56px));overflow:hidden}
 .pf-thread{position:absolute;left:0;right:0;bottom:12px;height:13px;border-radius:7px;background:#34266B;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .pf-thread::after{content:'';position:absolute;left:0;right:0;top:5px;border-top:1.6px dashed rgba(243,236,223,.55)}
-.pf-parade{position:absolute;left:0;bottom:21px;display:flex;align-items:flex-end;gap:clamp(8px,1vw,14px);will-change:transform;animation:pfMarch 34s linear -15s infinite paused}
+.pf-parade{position:absolute;left:0;bottom:21px;display:flex;align-items:flex-end;gap:clamp(8px,1vw,14px);will-change:transform;animation:pfMarch 68s linear -15s infinite paused}
 .pg-foot.run .pf-parade,.pg-foot.run .pf-ant,.pg-foot.run .pf-pango,.pg-foot.run .pf-pango img{animation-play-state:running}
-@keyframes pfMarch{from{transform:translateX(-100%)}to{transform:translateX(var(--fw,1400px))}}
+/* there and back: the line walks off to the right, turns round out of sight, and comes back the other way */
+@keyframes pfMarch{0%{transform:translateX(-100%)}49.99%{transform:translateX(var(--fw,1400px))}50%{transform:translateX(var(--fw,1400px)) scaleX(-1)}100%{transform:translateX(-100%) scaleX(-1)}}
 .pf-ant{display:block;flex:none;height:27px;width:auto;transform-origin:50% 100%;animation:pfStep .42s steps(2,jump-none) infinite paused;animation-delay:calc(var(--i) * -.13s)}
 .pf-ant.leaf{height:42px;margin-bottom:-1px}
 @keyframes pfStep{0%{transform:translateY(0) rotate(-1.6deg)}100%{transform:translateY(-1.5px) rotate(1.6deg)}}
@@ -624,7 +625,7 @@ html,body{transition:background-color .8s var(--ease-out)}
   .pf-ant{height:22px}
   .pf-ant.leaf{height:34px}
   .pf-pango{height:56px}
-  .pf-parade{animation-duration:26s;animation-delay:-9s}
+  .pf-parade{animation-duration:52s;animation-delay:-9s}
   .pf-row{display:grid;gap:18px}
   .pf-ver{width:132px}
   .pf-ver span{font-size:22px}
