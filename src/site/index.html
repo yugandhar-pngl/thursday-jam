@@ -446,12 +446,12 @@ html,body{transition:background-color .8s var(--ease-out)}
 }
 
 /* locked for now: a felt note over the folder */
-.fold-lock{position:absolute;z-index:3;left:50%;top:16%;width:max-content;max-width:min(230px,calc(100cqw + 40px));display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:1px;padding:12px 15px 12px 12px;border-radius:14px;background:#F3ECDF;color:#1B1920;text-align:left;
+.fold-lock{position:absolute;z-index:3;left:50%;top:16%;width:max-content;max-width:min(230px,calc(100cqw + 40px));display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:10px;row-gap:2px;padding:12px 15px 13px 12px;border-radius:14px;background:#F3ECDF;color:#1B1920;text-align:left;
   box-shadow:0 16px 26px -12px rgba(0,0,0,.7),0 3px 6px rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translateX(calc(-50% + var(--nx,0px))) translateY(10px) scale(.86) rotate(-2deg);transition:opacity .2s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
 .fold-lock::after{content:'';position:absolute;inset:5px;border-radius:10px;border:1.5px dashed rgba(110,92,70,.35)}
-.fold-lock svg{grid-row:1 / span 2;width:30px;height:30px;padding:5px;border-radius:50%;background:#1B1920;fill:none;stroke:#F3ECDF;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fold-lock svg{grid-row:1 / span 2;align-self:start;margin-top:1px;width:30px;height:30px;padding:5px;border-radius:50%;background:#1B1920;fill:none;stroke:#F3ECDF;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .fold-lock svg circle{fill:#F3ECDF;stroke:none}
-.fold-lock b{font-size:14px;font-weight:600;line-height:1.25}
+.fold-lock b{font-size:14px;font-weight:600;line-height:1.25;padding-top:1px}
 .fold-lock span{font-size:13px;line-height:1.35;color:#4D4853}
 .fold.lock .fold-lock{opacity:1;transform:translateX(calc(-50% + var(--nx,0px))) translateY(0) scale(1) rotate(-2deg)}
 .fold.nope .fold-btn{animation:stashNope .5s ease}
