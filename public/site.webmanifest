@@ -1,0 +1,14 @@
+{
+  "name": "Thursday JAM",
+  "short_name": "Thursday JAM",
+  "description": "The Creative Studio's weekly design jam at Pangolin.",
+  "start_url": "/thursday-jam/",
+  "scope": "/thursday-jam/",
+  "display": "standalone",
+  "background_color": "#111014",
+  "theme_color": "#111014",
+  "icons": [
+    { "src": "/thursday-jam/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/thursday-jam/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

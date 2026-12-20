@@ -12,9 +12,37 @@ const clarity = CLARITY_ID
   ? `<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${CLARITY_ID}");</script>`
   : '';
 
+// The tab icon, the phone home-screen icon and the picture apps show when the link is shared.
+// (Inside Claude these are drawn by Claude, so they live on this public site only.)
+const SITE = 'https://yugandhar-pngl.github.io/thursday-jam/';
+const TITLE = 'Thursday JAM';
+const DESC = 'The Creative Studio\u2019s weekly design jam at Pangolin: what we tried, what worked, and what\u2019s next, every Thursday.';
+const share = `
+<meta name="description" content="${DESC}">
+<meta name="theme-color" content="#111014">
+<link rel="icon" href="/thursday-jam/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/thursday-jam/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/thursday-jam/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/thursday-jam/apple-touch-icon.png">
+<link rel="manifest" href="/thursday-jam/site.webmanifest">
+<link rel="canonical" href="${SITE}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${TITLE}">
+<meta property="og:title" content="${TITLE}">
+<meta property="og:description" content="${DESC}">
+<meta property="og:url" content="${SITE}">
+<meta property="og:image" content="${SITE}og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The four felt designers of the Creative Studio standing in a felt forest, with the Thursday JAM logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${TITLE}">
+<meta name="twitter:description" content="${DESC}">
+<meta name="twitter:image" content="${SITE}og-image.jpg">`;
+
 const page = built
   .replace(/^\s*<!DOCTYPE html>\s*/i, '')
-  .replace('<head>', `<head>\n<script>window.JAM_WEB = true;</script>${clarity}`)
+  .replace('<head>', `<head>\n<script>window.JAM_WEB = true;</script>${share}${clarity}`)
   // never record what people type into a request: names and requests stay out of Clarity
   .replace('<form class="composer" id="composer"', '<form class="composer" id="composer" data-clarity-mask="true"');
 ---
