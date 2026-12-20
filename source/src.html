@@ -634,6 +634,9 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pf-base{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 28px;margin-top:clamp(14px,2vw,22px);padding-top:14px;border-top:1.5px dashed rgba(210,206,255,.22);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9C95D6}
 .pf-note{flex:1 1 300px;max-width:52ch;margin:0;font-size:14px;font-weight:400;line-height:1.5;letter-spacing:0;text-transform:none;color:#A9A3DB;text-wrap:pretty}
 .pf-note .nw{white-space:nowrap}
+.pf-note a{color:#D2CEFF;font-weight:500;text-decoration:underline;text-decoration-color:rgba(210,206,255,.45);text-underline-offset:3px;text-decoration-thickness:1px;transition:color .2s,text-decoration-color .2s;-webkit-tap-highlight-color:transparent}
+.pf-note a:hover{color:#FFE64D;text-decoration-color:currentColor}
+.pf-note a:focus-visible{outline:2px solid #FFE64D;outline-offset:3px;border-radius:3px}
 .pf-ver{position:relative;margin-left:auto;display:block;width:150px;aspect-ratio:300/92;background:url(images/foot-tag.webp) 0 0/100% 100% no-repeat;transform:rotate(-3deg);transform-origin:12% 50%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:pfSway 5s ease-in-out infinite}
 .pf-ver span{position:absolute;left:21%;right:4%;top:0;bottom:0;display:grid;place-items:center;font-family:'Caveat',cursive;font-weight:700;font-size:25px;letter-spacing:.01em;text-transform:none;color:#2A2430}
 @keyframes pfSway{50%{transform:rotate(1.5deg)}}
@@ -1044,6 +1047,13 @@ html.in-prof .main>.page{opacity:0;transition:opacity .25s}
 .pk-go{position:absolute;inset:0;z-index:5;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pk-go:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 @media (hover:hover){ .pkc.next:hover .pk-tag{animation-duration:1.1s} }
+/* small pockets (phones): a hanging tag is too small to read, so the word is sewn on as a little label under the date */
+@container (max-width:100px){
+  .pk-tag{left:50%;right:auto;top:136cqw;width:auto;transform-origin:50% 50%;animation:none;rotate:-4deg;translate:-50% 0;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.4))}
+  .pk-tag img{display:none}
+  .pk-tag b{position:static;display:block;width:auto;rotate:none;padding:2px 5px 1.5px;border-radius:3px;background:#F4EEDF;font-size:9px;line-height:1.1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(58,47,34,.12)}
+}
+@container (max-width:80px){ .pk-tag{top:127cqw} }
 /* refill when the month changes */
 .pkc.in .pk-front{animation:pkIn .5s var(--ease-out) both;animation-delay:calc(var(--i) * 70ms)}
 .pkc.in .pk-num{animation:pkIn .5s var(--ease-out) both;animation-delay:calc(var(--i) * 70ms)}
@@ -1068,7 +1078,10 @@ html.in-prof .main>.page{opacity:0;transition:opacity .25s}
   .pkb-felt{padding:20px 12px 30px}
   .pkb-loops span{width:24px}
   .pkb-hint{position:static;translate:none;margin:12px auto 0;display:flex;width:max-content}
-  .pkb-nav{flex-wrap:wrap}
+  /* arrows stay on one row either side of the month; the line under it wraps instead */
+  .pkb-nav{display:grid;grid-template-columns:44px minmax(0,max-content) 44px;justify-content:center;gap:10px 12px}
+  .pkb-month span{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;text-wrap:balance}
+  .pkb-hint{grid-column:1/-1;margin-top:4px}
 }
 @media (prefers-reduced-motion:reduce){ .pkb-cloth,.pk-tag,.pkc.in .pk-front,.pkc.in .pk-num,.pkc.in .pk-card{animation:none!important} }
 
@@ -4204,7 +4217,7 @@ const pfHTML = () => `<footer class="pg-foot" aria-label="Thursday JAM, by The C
         <svg class="pf-jam" viewBox="0 0 373.6 335" role="img" aria-label="Thursday JAM"><use href="#isoMark"></use></svg>
       </div>
     </div>
-    <div class="pf-base"><p class="pf-note">${WEB ? 'No need to report bugs. Microsoft Clarity shows us where you get stuck, and we fix it every Thursday.' : 'No need to report bugs. Microsoft Clarity shows us where people get stuck on the public site, and we fix it every Thursday.'} <span class="nw">Current version: v${SITE_VERSION}.</span></p><span class="pf-ver" title="Site version"><span>v${SITE_VERSION}</span></span></div>
+    <div class="pf-base"><p class="pf-note">${WEB ? 'Microsoft Clarity shows us where you get stuck, and we fix it every Thursday.' : 'Microsoft Clarity shows us where people get stuck on the public site, and we fix it every Thursday.'} Found a bug anyway? Tell us on the <a href="#requests">Requests page</a>. <span class="nw">Current version: v${SITE_VERSION}.</span></p><span class="pf-ver" title="Site version"><span>v${SITE_VERSION}</span></span></div>
   </div>
 </footer>`;
 const PG_FOOT = ['pCal', 'pTeam'].map(id => {
@@ -4222,6 +4235,7 @@ function pfCheck(P){
 PG_FOOT.forEach(P => {
   P.page.addEventListener('scroll', () => pfCheck(P), {passive:true});
   new ResizeObserver(() => { P.foot.style.setProperty('--fw', P.foot.clientWidth + 'px'); pfCheck(P); }).observe(P.page);
+  P.foot.querySelector('.pf-note a').addEventListener('click', e => { e.preventDefault(); const t = $('#tabReq'); if (t) t.click(); });
   const pango = P.foot.querySelector('.pf-pango');
   pango.addEventListener('click', () => {
     if (pango.classList.contains('curl') || reduce) return;
