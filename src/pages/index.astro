@@ -13,6 +13,7 @@ const clarity = CLARITY_ID
   : '';
 
 // The tab icon, the phone home-screen icon and the picture apps show when the link is shared.
+// PNG and ICO come first, with full addresses: link cards in apps like Notion and Slack often can't use an SVG icon.
 // (Inside Claude these are drawn by Claude, so they live on this public site only.)
 const SITE = 'https://yugandhar-pngl.github.io/thursday-jam/';
 const TITLE = 'Thursday JAM';
@@ -20,10 +21,12 @@ const DESC = 'The Creative Studio\u2019s weekly design jam at Pangolin: what we 
 const share = `
 <meta name="description" content="${DESC}">
 <meta name="theme-color" content="#111014">
-<link rel="icon" href="/thursday-jam/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/thursday-jam/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="/thursday-jam/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/thursday-jam/apple-touch-icon.png">
+<link rel="icon" href="${SITE}favicon.ico" sizes="48x48">
+<link rel="shortcut icon" href="${SITE}favicon.ico">
+<link rel="icon" href="${SITE}favicon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="${SITE}favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="${SITE}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${SITE}apple-touch-icon.png">
 <link rel="manifest" href="/thursday-jam/site.webmanifest">
 <link rel="canonical" href="${SITE}">
 <meta property="og:type" content="website">
