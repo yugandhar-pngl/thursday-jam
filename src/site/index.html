@@ -945,12 +945,15 @@ html.in-prof .main>.page{opacity:0;transition:opacity .25s}
 @keyframes mailNod{40%{transform:scale(1.03,.97)}100%{transform:none}}
 @keyframes mailGot{20%{transform:scale(1.08,.9)}45%{transform:scale(.95,1.07) translateY(-6%)}70%{transform:scale(1.02,.98)}100%{transform:none}}
 /* the pangolin: walks about on its own; tap it and it curls into a ball and rolls */
+/* felt grass in front: the pangolin's feet and the letterbox post sink into it */
+.rq-grass{position:absolute;left:0;right:0;bottom:0;height:30%;z-index:4;pointer-events:none;background:url(images/rq-grass.webp) 0 100%/auto 100% repeat-x}
 .rq-pango{position:absolute;z-index:2;left:0;bottom:7%;height:21%;aspect-ratio:420/150;transform:translateX(var(--px,0px));cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rq-pango .face{position:absolute;inset:0;transform:scaleX(var(--dir,1));transition:transform .12s}
 .rq-pango img{position:absolute;bottom:0;height:100%;width:auto;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45))}
 .rq-pango .walk{left:0;transform-origin:50% 100%;transition:opacity .18s}
 .rq-pango .ball{left:50%;height:107%;margin-left:calc(var(--bw,0px) / -2);opacity:0;transform:rotate(var(--roll,0deg)) scale(.6);transition:opacity .18s}
 .rq-pango.walking .walk{animation:waddle .42s ease-in-out infinite}
+.rq-pango.walking.trot .walk{animation-duration:.3s}
 .rq-pango.sniff .walk{animation:sniff 1.4s ease-in-out}
 .rq-pango.hop .walk{animation:pangoHop .55s var(--ease-out) 2}
 .rq-pango.curled .walk{opacity:0}
@@ -1530,6 +1533,7 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
         <div class="rq-scene" id="rqScene">
           <button class="rq-mail" id="rqMail" type="button" aria-haspopup="dialog" aria-label="New request"><img class="box" src="images/rq-box.webp" alt="" draggable="false"><img class="flag" src="images/rq-flag.webp" alt="" draggable="false"><span class="rq-mail-tip" aria-hidden="true">Post a request</span></button>
           <div class="rq-pango" id="rqPango" aria-hidden="true"><div class="face"><img class="walk" src="images/foot-pango.webp" alt="" draggable="false"><img class="ball" src="images/rq-pangolin-ball.webp" alt="" draggable="false"></div></div>
+          <div class="rq-grass" aria-hidden="true"></div>
         </div>
         <header class="rq-head">
           <h1 class="cal-title">What should we <em>jam on?</em></h1>
@@ -4755,7 +4759,7 @@ function boardOff(msg, lock){
   mail.addEventListener('click', () => $('#rqNew').click());
 
   /* the pangolin: walk somewhere, stop, sniff, walk again; it walks behind the letterbox post */
-  const P = {x:0, dir:1, mode:'pause', target:0, raf:0, timer:0, last:0, on:false, roll:0, w:0, W:0};
+  const P = {x:0, dir:1, mode:'pause', target:0, raf:0, timer:0, last:0, on:false, roll:0, w:0, W:0, follow:false, leaveT:0};
   const walkImg = pango.querySelector('.walk'), ballImg = pango.querySelector('.ball');
   const setX = () => pango.style.setProperty('--px', P.x.toFixed(1) + 'px');
   const setDir = d => { P.dir = d; pango.style.setProperty('--dir', d); };
@@ -4769,6 +4773,7 @@ function boardOff(msg, lock){
   }
   function walk(){
     if (!P.on) return;
+    if (P.follow){ idle(); return; }   /* the pointer is on the meadow: wait for it, don't wander off */
     pango.classList.remove('sniff');
     const min = P.W * .02, max = P.W - P.w - P.W * .02;
     let t = P.x + (Math.random() < .5 ? -1 : 1) * P.W * (.14 + Math.random() * .3);
@@ -4781,13 +4786,39 @@ function boardOff(msg, lock){
   function step(ts){
     if (!P.on) return;
     const dt = P.last ? Math.min(.05, (ts - P.last) / 1000) : 0; P.last = ts;
-    const v = (P.mode === 'roll' ? 2.6 : 1) * speed() * dt * P.dir;
+    const v = (P.mode === 'roll' ? 2.6 : P.follow ? 3 : 1) * speed() * dt * P.dir;
     P.x += v;
     if (P.mode === 'roll'){ P.roll += Math.abs(v) / (P.w * .25) * 57.3; pango.style.setProperty('--roll', P.roll.toFixed(1) + 'deg'); }
     const done = P.dir > 0 ? P.x >= P.target : P.x <= P.target;
-    if (done){ P.x = P.target; setX(); P.raf = 0; return P.mode === 'roll' ? uncurl() : pause(); }
+    if (done){ P.x = P.target; setX(); P.raf = 0; return P.mode === 'roll' ? uncurl() : P.follow ? idle() : pause(); }
     setX(); P.raf = requestAnimationFrame(step);
   }
+  /* it follows you: the pointer on the left of the meadow, it walks left; on the right, it walks right */
+  function idle(){ P.mode = 'pause'; pango.classList.remove('walking'); }
+  function goTo(px){
+    if (!P.on || reduce || P.mode === 'roll' || P.mode === 'curl') return;
+    const min = P.W * .02, max = P.W - P.w - P.W * .02, t = Math.min(max, Math.max(min, px - P.w / 2));
+    if (Math.abs(t - P.x) < P.w * .1 && P.mode !== 'walk') return;
+    clearTimeout(P.timer); pango.classList.remove('sniff');
+    P.target = t; setDir(t >= P.x ? 1 : -1);
+    if (P.mode !== 'walk'){ P.mode = 'walk'; pango.classList.add('walking'); }
+    if (!P.raf){ P.last = 0; P.raf = requestAnimationFrame(step); }
+  }
+  scene.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    clearTimeout(P.leaveT); P.follow = true; pango.classList.add('trot');
+    goTo(e.clientX - scene.getBoundingClientRect().left);
+  });
+  scene.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'touch') return;
+    clearTimeout(P.leaveT);
+    P.leaveT = setTimeout(() => { P.follow = false; pango.classList.remove('trot'); if (P.on && P.mode === 'pause'){ clearTimeout(P.timer); pause(); } }, 900);
+  });
+  /* on a phone: tap the meadow and it walks to the spot, then carries on roaming */
+  scene.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || e.target.closest('#rqPango, #rqMail')) return;
+    P.follow = false; goTo(e.clientX - scene.getBoundingClientRect().left);
+  });
   /* tap it: it curls into a ball, rolls a little way, and uncurls */
   function curl(){
     if (P.mode === 'roll' || P.mode === 'curl' || reduce) return;
