@@ -481,12 +481,12 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pantry-head{position:relative;z-index:41;box-sizing:border-box;width:100%;max-width:calc(1180px + 2 * clamp(16px,3.4vw,48px));margin-inline:auto;padding-inline:clamp(16px,3.4vw,48px);display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
 /* the three stages: the yellow block slides to the stage of the jar in front */
 .pt-tabs{position:relative;display:flex;flex:none;padding:4px;border-radius:999px;background:var(--pill);border:1px solid var(--pill-line)}
-.pt-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--yellow);transform:translateX(0);transition:transform .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1)}
+.pt-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--ic,var(--yellow));transform:translateX(0);transition:transform .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),background-color .6s}   /* takes the colour of the stage it sits on: the same as the jar's status sticker */
 .pt-tab{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;color:var(--ink-soft);transition:color .45s}
 .pt-tab:hover{color:var(--ink)}
-.pt-tab b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:12px;background:rgba(244,243,246,.1);transition:background-color .45s}
-.pt-tab.on{color:var(--ink-dark)}
-.pt-tab.on b{background:rgba(20,19,23,.14)}
+.pt-tab b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:12px;background:rgba(244,243,246,.1);background:color-mix(in srgb,var(--sc) 18%,transparent);color:var(--sc);transition:background-color .45s,color .45s}
+.pt-tab.on{color:#17151B}
+.pt-tab.on b{background:rgba(20,19,23,.14);color:#17151B}
 .pt-tab .sh{display:none}
 
 /* the stage: the belt with its spools */
@@ -5310,7 +5310,7 @@ const PT_BUILD = {
   'empty':{lid:true}, 'full-mango':{jam:'mango', top:170, lid:true}
 };
 const pantry = $('#pantry'), ptStage = $('#ptStage'), ptRow = $('#ptRow'), ptTabs = $('#ptTabs'), ptInd = ptTabs.querySelector('.pt-ind'), ptBelt = $('#ptBelt'), ptSay = $('#ptSay');
-ptTabs.insertAdjacentHTML('beforeend', Object.entries(PT_STAGES).map(([k, s]) => `<button class="pt-tab" type="button" data-st="${k}"><span class="lg">${s.name}</span><span class="sh">${s.short}</span><b>${PT_JARS.filter(j => j.st === k).length}</b></button>`).join(''));
+ptTabs.insertAdjacentHTML('beforeend', Object.entries(PT_STAGES).map(([k, s]) => `<button class="pt-tab" type="button" data-st="${k}" style="--sc:${s.c}"><span class="lg">${s.name}</span><span class="sh">${s.short}</span><b>${PT_JARS.filter(j => j.st === k).length}</b></button>`).join(''));
 const firstDec = PT_JARS.findIndex(j => j.st === 'dec');
 const ptSlug = j => j.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ptRow.innerHTML = PT_JARS.map((j, i) => `<button class="jar" type="button" data-i="${i}" aria-pressed="false" aria-label="${j.t}. Turn the jar to read its status">
@@ -5398,6 +5398,7 @@ function ptLaySpools(){
 }
 function ptTabsTo(st){
   ptTabs.querySelectorAll('.pt-tab').forEach(b => { const on = b.dataset.st === st; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); if (on && b.offsetWidth){ ptInd.style.width = b.offsetWidth + 'px'; ptInd.style.transform = `translateX(${b.offsetLeft}px)`; } });
+  if (PT_STAGES[st]) ptInd.style.setProperty('--ic', PT_STAGES[st].c);
 }
 
 /* one loop: s eases towards T and the belt carries the jars with it; the jar nearest s is in the spotlight, bigger and sharp; the others are dimmer and a little soft, like a shallow focus */
