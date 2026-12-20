@@ -3133,6 +3133,7 @@ function setHeader(){
 const stage = $('#stage');
 let coverAnims = [];
 function swapCover(it, instant, dir){
+  if (colMode.matches){ colSwap(it, instant, dir); return; }
   coverAnims.forEach(a => { try { a.finish(); } catch(e){} });
   coverAnims = [];
   while (stage.children.length > 1) stage.firstElementChild.remove();
@@ -3147,6 +3148,82 @@ function swapCover(it, instant, dir){
   coverAnims = [a, b];
   a.onfinish = () => { if (stage.lastElementChild === layer) while (stage.children.length > 1) stage.firstElementChild.remove(); };
 }
+
+/* ---------- Phones and tablets: the covers sit in a column inside the frame. It moves with your thumb and snaps to the
+   next cover; the picture drifts a little slower than its card, for depth. Desktop keeps the wipe above. ---------- */
+const colMode = matchMedia('(max-width:899px)');
+const COL = {gap:12, tw:null, drag:null};
+const colH = () => stage.clientHeight || 1;
+const colLayer = it => { const l = document.createElement('div'); l.className = 'layer'; l.dataset.img = it.img;
+  l.innerHTML = `<figure class="p-fig"><img src="images/${it.img}-p.jpg" alt="${it.alt}" draggable="false" style="--pos:${it.pos || '50% 50%'}"></figure>`; return l; };
+/* a card at offset y (px): the card moves y, its picture only 88% of that, grown just enough that no edge shows */
+function colPlace(l, y){
+  const H = colH(), f = Math.min(1, Math.abs(y) / (H + COL.gap));
+  l.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : '';
+  l.firstElementChild.style.transform = y ? `translate3d(0,${(-y * .12).toFixed(1)}px,0) scale(${(1 + .25 * f).toFixed(4)})` : '';
+}
+function colFinish(){ if (COL.tw){ const t = COL.tw; COL.tw = null; cancelAnimationFrame(t.raf); t.done(); } }
+/* slide from offset y0 (of the current card) to y1, carrying the neighbour with it */
+function colTween(cur, nb, d, y0, y1, ms, done){
+  colFinish();
+  const H = colH(), span = H + COL.gap, t0 = performance.now(), ease = x => 1 - Math.pow(1 - x, 3);
+  const cap = $('#capM');
+  const t = COL.tw = {raf:0, done:() => { colPlace(cur, y1); if (nb) colPlace(nb, y1 + d * span); done(); }};
+  const frame = now => {
+    const p = Math.min(1, (now - t0) / Math.max(1, ms)), y = y0 + (y1 - y0) * ease(p);
+    colPlace(cur, y); if (nb) colPlace(nb, y + d * span);
+    cap.style.opacity = String(Math.max(0, 1 - Math.abs(y) / (span * .35)));
+    if (p < 1) t.raf = requestAnimationFrame(frame); else if (COL.tw === t){ COL.tw = null; t.done(); }
+  };
+  t.raf = requestAnimationFrame(frame);
+}
+/* keep only one card in the frame */
+function colOnly(l){ [...stage.children].forEach(c => { if (c !== l) c.remove(); }); colPlace(l, 0); $('#capM').style.opacity = ''; }
+/* a change made any other way (wheel, keys, the strip, a sideways swipe): the next card slides in from below, or the previous from above */
+function colSwap(it, instant, dir){
+  colFinish();
+  const cur = stage.lastElementChild;
+  if (cur && cur.dataset.img === it.img && !COL.drag){ colOnly(cur); return; }
+  const nl = colLayer(it); stage.appendChild(nl);
+  if (instant || reduce || !cur){ colOnly(nl); return; }
+  const d = dir < 0 ? -1 : 1, span = colH() + COL.gap;
+  colPlace(nl, d * span);
+  colTween(cur, nl, d, 0, -d * span, 520, () => colOnly(nl));
+}
+/* drag: follow the thumb, then snap to the next card or back */
+function colDragStart(e){
+  colFinish();
+  COL.drag = {y0:e.clientY, y:0, cur:stage.lastElementChild, prev:null, next:null, hist:[[performance.now(), e.clientY]]};
+}
+function colDragMove(e){
+  const g = COL.drag; if (!g || !g.cur) return;
+  const H = colH(), span = H + COL.gap; let y = e.clientY - g.y0;
+  const nb = y < 0 ? 'next' : 'prev', k = (active + (y < 0 ? 1 : -1) + N) % N;
+  if (!g[nb]){ g[nb] = colLayer(ITEMS[k]); stage.insertBefore(g[nb], g.cur); }
+  g.y = y; g.hist.push([performance.now(), e.clientY]); if (g.hist.length > 6) g.hist.shift();
+  colPlace(g.cur, y);
+  if (g.next) colPlace(g.next, y + span); if (g.prev) colPlace(g.prev, y - span);
+  $('#capM').style.opacity = String(Math.max(0, 1 - Math.abs(y) / (span * .35)));
+}
+function colDragEnd(){
+  const g = COL.drag; COL.drag = null; if (!g || !g.cur) return false;
+  const H = colH(), span = H + COL.gap, now = performance.now();
+  /* speed over the last 100 ms up to the moment you let go: a held thumb has no speed left */
+  const h = g.hist.filter(q => now - q[0] < 100), a = h[0], b = h[h.length - 1];
+  const v = h.length > 1 ? (b[1] - a[1]) / Math.max(16, now - a[0]) : 0;   /* px per ms, + is down */
+  const go = Math.abs(g.y) > H * .18 || (Math.abs(v) > .45 && Math.sign(v) === Math.sign(g.y));
+  const d = g.y < 0 ? 1 : -1, nb = d > 0 ? g.next : g.prev, other = d > 0 ? g.prev : g.next;
+  if (other) other.remove();
+  if (go && nb){
+    const ms = Math.max(200, 420 * (1 - Math.abs(g.y) / span));
+    colTween(g.cur, nb, d, g.y, -d * span, ms, () => { colOnly(nb); setActive(active + d, {dir:d, placed:true}); });
+  } else {
+    colTween(g.cur, nb, d, g.y, 0, 300, () => colOnly(g.cur));
+  }
+  return true;
+}
+/* the next and previous covers are fetched ahead, so a drag never shows an empty card */
+function colPreload(){ if (!colMode.matches) return; [1, -1].forEach(o => { const im = new Image(); im.src = `images/${ITEMS[(active + o + N) % N].img}-p.jpg`; }); }
 
 /* ---------- Strip ---------- */
 const film = $('#film');
@@ -3201,8 +3278,8 @@ function setActive(i, opts = {}){
     ['.i-eye', '#iTitle', '#iDesc', '.i-actions'].forEach((s, k) => $(s).animate([{opacity:0, transform:'translateY(10px)'}, {opacity:1, transform:'none'}], {duration:520, delay:80 + k * 55, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards'}));
     ['#capTitle', '#ctaM'].forEach((s, k) => $(s).animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:440, delay:140 + k * 60, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards'}));
   }
-  swapCover(it, opts.instant, opts.dir || 1);
-  centerThumb();
+  if (!opts.placed) swapCover(it, opts.instant, opts.dir || 1);
+  centerThumb(); colPreload();
 }
 const step = d => setActive(active + d, {dir:d});
 const firstOf = g => ITEMS.findIndex(it => it.jam === g);
@@ -3227,14 +3304,20 @@ addEventListener('wheel', e => {
 
 /* swipe the cover in any direction; a tap opens the notes */
 let sw = null, moved = false;
-[stage, $('#capM')].forEach(el => el.addEventListener('pointerdown', e => { if (e.button !== 0) return; sw = {x:e.clientX, y:e.clientY}; moved = false; }));
-addEventListener('pointermove', e => { if (sw && Math.hypot(e.clientX - sw.x, e.clientY - sw.y) > 8) moved = true; });
+[stage, $('#capM')].forEach(el => el.addEventListener('pointerdown', e => { if (e.button !== 0) return; sw = {x:e.clientX, y:e.clientY, col:false}; moved = false; }));
+addEventListener('pointermove', e => {
+  if (!sw) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!moved && Math.hypot(dx, dy) > 8){ moved = true; if (colMode.matches && page === 'jams' && Math.abs(dy) > Math.abs(dx)){ sw.col = true; colDragStart({clientY:sw.y}); } }
+  if (sw.col) colDragMove(e);
+});
 addEventListener('pointerup', e => {
   if (!sw) return;
-  const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y, col = sw.col; sw = null;
+  if (col){ colDragEnd(); return; }
   if (Math.max(Math.abs(dx), Math.abs(dy)) > 45) step(Math.abs(dx) > Math.abs(dy) ? -Math.sign(dx) : -Math.sign(dy));
 });
-addEventListener('pointercancel', () => { sw = null; });
+addEventListener('pointercancel', () => { if (sw && sw.col){ COL.drag && (COL.drag.y = 0); colDragEnd(); } sw = null; });
 stage.addEventListener('click', () => { if (moved){ moved = false; return; } openItem(ITEMS[active]); });
 
 addEventListener('keydown', e => {
