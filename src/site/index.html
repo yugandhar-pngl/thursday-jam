@@ -780,20 +780,36 @@ button.lr:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
   /* the menu button: a word and the candy box */
   .mnav-btn{display:flex;flex:none;align-items:center;gap:9px;height:40px;padding:0 13px 0 15px;border-radius:999px;background:rgba(17,16,20,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ink);font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
   .mnav-btn svg{width:15px;height:15px;fill:currentColor}
-  .mnav-btn:active{background:rgba(17,16,20,.85)}
+  .mnav-btn{transition:transform .18s var(--ease-out),background-color .2s}
+  .mnav-btn:active{background:rgba(17,16,20,.85);transform:scale(.95)}
   .mnav-btn:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
   @media (max-width:359px){ .mnav-btn{width:40px;padding:0;justify-content:center} .mnav-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} }
   /* the menu: indigo, the pages numbered in the big serif, a curved edge over a darker band with the logo */
   .mnav:not([hidden]){display:block;position:fixed;inset:0;z-index:70}
-  .mnav-sheet{position:relative;height:100%;display:flex;flex-direction:column;background:#211640;clip-path:circle(14px at var(--ox,100%) var(--oy,0px));transition:clip-path .62s cubic-bezier(.7,0,.2,1)}
-  .mnav.open .mnav-sheet{clip-path:circle(var(--or,150vmax) at var(--ox,100%) var(--oy,0px))}
-  .mnav.closing .mnav-sheet{transition-duration:.45s}
+  /* the button itself becomes the menu: it dips like a drop, turns indigo, then swells out with ripples */
+  .mnav-sheet{position:relative;height:100%;display:flex;flex-direction:column;background:#211640;clip-path:ellipse(var(--rx,47px) var(--ry,20px) at var(--ox,100%) var(--oy,0px))}
+  .mnav.open .mnav-sheet{animation:mnavIn .78s forwards}
+  .mnav.closing .mnav-sheet{animation:mnavOut .5s forwards}
+  @keyframes mnavIn{
+    0%{clip-path:ellipse(var(--rx) var(--ry) at var(--ox) var(--oy));animation-timing-function:cubic-bezier(.4,0,.6,1)}
+    16%{clip-path:ellipse(calc(var(--rx) * .9) calc(var(--ry) * .84) at var(--ox) var(--oy));animation-timing-function:cubic-bezier(.22,.75,.18,1)}
+    100%{clip-path:ellipse(var(--or) var(--or) at var(--ox) var(--oy))}
+  }
+  @keyframes mnavOut{
+    0%{clip-path:ellipse(var(--or) var(--or) at var(--ox) var(--oy));opacity:1;animation-timing-function:cubic-bezier(.55,0,.75,.3)}
+    80%{clip-path:ellipse(var(--rx) var(--ry) at var(--ox) var(--oy));opacity:1}
+    100%{clip-path:ellipse(var(--rx) var(--ry) at var(--ox) var(--oy));opacity:0}
+  }
+  .mnav-ring{position:absolute;z-index:3;left:var(--ox);top:var(--oy);width:calc(var(--rx) * 2);height:calc(var(--ry) * 2);translate:-50% -50%;border-radius:999px;border:1.5px solid rgba(151,135,204,.75);opacity:0;pointer-events:none}
+  .mnav.open .mnav-ring{animation:mnavRing .95s cubic-bezier(.15,.7,.25,1) .08s forwards}
+  .mnav.open .mnav-ring.r2{animation-delay:.22s;border-color:rgba(151,135,204,.45)}
+  @keyframes mnavRing{0%{opacity:.95;width:calc(var(--rx) * 2);height:calc(var(--ry) * 2)}100%{opacity:0;width:calc(var(--or) * 1.25);height:calc(var(--or) * 1.25)}}
   .mnav-panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:#332466;color:#9787CC;border-radius:0 0 34px 34px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(20px, env(safe-area-inset-right,0px)) 22px max(20px, env(safe-area-inset-left,0px))}
   .mnav-top{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:var(--mt,54px);padding-bottom:10px;border-bottom:1px solid rgba(151,135,204,.32)}
   .mnav-cap,.mnav-x span{opacity:0;transition:opacity .25s}
   .mnav.open .mnav-cap,.mnav.open .mnav-x span{opacity:1;transition:opacity .35s .22s}
   .mnav-cap,.mnav-x,.mnav-more button,.mnav-foot{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
-  .mnav-x{position:absolute;z-index:2;top:calc(var(--oy,37px) - 20px);right:calc(100% - var(--ox,355px) - 20.5px);display:flex;align-items:center;gap:9px;height:40px;padding:0 13px 0 15px;color:#9787CC}
+  .mnav-x{position:absolute;z-index:2;top:calc(var(--iy,37px) - 20px);right:calc(100% - var(--ix,355px) - 20.5px);display:flex;align-items:center;gap:9px;height:40px;padding:0 13px 0 15px;color:#9787CC}
   .mnav-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
   .mnav-list{list-style:none;margin:0;padding:22px 0 26px;display:grid;gap:2px}
   .mnav-list li{opacity:0;translate:0 14px;transition:opacity .45s var(--ease-out),translate .45s var(--ease-out)}
@@ -815,7 +831,7 @@ button.lr:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
   .mnav.open .mnav-foot{opacity:1}
   .mnav-foot .iso{width:58px;height:auto;flex:none}
 }
-@media (max-width:720px) and (prefers-reduced-motion:reduce){ .mnav-sheet,.mnav-list li,.mnav-foot{transition:none!important} }
+@media (max-width:720px) and (prefers-reduced-motion:reduce){ .mnav-sheet,.mnav-list li,.mnav-foot{transition:none!important} .mnav.open .mnav-sheet{animation:none;clip-path:none} .mnav-ring{display:none} }
 
 /* date block used in the notes */
 .tc-date{display:flex;align-items:flex-start;gap:14px;flex:none}
@@ -1284,6 +1300,7 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
   <p class="rq-toast" id="rqToast" role="status"><i aria-hidden="true"></i><span></span></p>
 
   <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <span class="mnav-ring" aria-hidden="true"></span><span class="mnav-ring r2" aria-hidden="true"></span>
     <div class="mnav-sheet">
       <div class="mnav-panel">
         <div class="mnav-top"><span class="mnav-cap">Thursday JAM</span><button class="mnav-x" id="mnavX" type="button"><span>Close</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
@@ -4333,9 +4350,12 @@ function mnavOpen(){
   mnav.querySelectorAll('.mnav-list button').forEach(b => b.dataset.page === cur ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const j = latest(); $('#mnavNotes span').textContent = dm(j.date);
   const sky = $('#wxLabel b'); $('#mnavSky').hidden = wx.hidden; $('#mnavSky span').textContent = sky ? sky.textContent : '';
-  const r = mnavBtn.querySelector('svg').getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+  const b = mnavBtn.getBoundingClientRect(), ox = b.left + b.width / 2, oy = b.top + b.height / 2;
+  const ic = mnavBtn.querySelector('svg').getBoundingClientRect();
   mnav.style.setProperty('--ox', ox + 'px'); mnav.style.setProperty('--oy', oy + 'px');
-  mnav.style.setProperty('--or', Math.ceil(Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) + 24) + 'px');
+  mnav.style.setProperty('--rx', b.width / 2 + 'px'); mnav.style.setProperty('--ry', b.height / 2 + 'px');
+  mnav.style.setProperty('--ix', ic.left + ic.width / 2 + 'px'); mnav.style.setProperty('--iy', ic.top + ic.height / 2 + 'px');
+  mnav.style.setProperty('--or', Math.ceil(Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) * 1.42 + 24) + 'px');
   mnav.style.setProperty('--mt', Math.round(mnavBtn.closest('.bar-pill').getBoundingClientRect().height - 26 - (parseFloat(getComputedStyle(mnavBtn.closest('.bar-pill')).paddingTop) - 10)) + 'px');
   mnav.classList.remove('closing');
   mnav.hidden = false; mnavBtn.setAttribute('aria-expanded', 'true');
@@ -4346,7 +4366,7 @@ function mnavClose(then){
   if (mnav.hidden) return;
   mnav.classList.add('closing'); mnav.classList.remove('open'); mnavBtn.setAttribute('aria-expanded', 'false');
   clearTimeout(mnavT);
-  mnavT = setTimeout(() => { mnav.hidden = true; mnav.classList.remove('closing'); if (then) then(); else if (mnavBack && mnavBack.focus) mnavBack.focus({preventScroll:true}); }, reduce ? 0 : 420);
+  mnavT = setTimeout(() => { mnav.hidden = true; mnav.classList.remove('closing'); if (then) then(); else if (mnavBack && mnavBack.focus) mnavBack.focus({preventScroll:true}); }, reduce ? 0 : 500);
 }
 mnavBtn.addEventListener('click', mnavOpen);
 $('#mnavX').addEventListener('click', () => mnavClose());
