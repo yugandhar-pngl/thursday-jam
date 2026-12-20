@@ -461,10 +461,7 @@ html,body{transition:background-color .8s var(--ease-out)}
 
 /* ---------- Team page, fourth: jam in the making. A felt jam stage: jars ride a conveyor between two velvet curtains under a spotlight; tap one and the jar turns round in 3D to show its status sticker ---------- */
 .pantry{position:relative;margin-top:var(--gap);padding-bottom:var(--gap)}
-.pantry-board{position:relative;isolation:isolate;overflow:hidden;overflow:clip;border-radius:14px;padding:clamp(26px,4.2vw,52px) 0 clamp(14px,2vw,24px);
-  background:radial-gradient(46% 62% at 50% 46%,rgba(255,200,120,.08),transparent 72%),var(--card);box-shadow:inset 0 0 0 1px var(--pill-line)}
-.pantry-board::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--felt);opacity:.05;pointer-events:none}
-.pantry-board::after{content:'';position:absolute;inset:0;z-index:40;pointer-events:none;border-radius:inherit;background:radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(0,0,0,.42))}
+.pantry-board{position:relative;isolation:isolate;overflow:hidden;overflow:clip;padding:clamp(26px,4.2vw,52px) 0 clamp(14px,2vw,24px)}
 .pantry-head{position:relative;z-index:41;box-sizing:border-box;width:100%;max-width:calc(1180px + 2 * clamp(16px,3.4vw,48px));margin-inline:auto;padding-inline:clamp(16px,3.4vw,48px);display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
 /* the three stages: the yellow block slides to the stage of the jar in front */
 .pt-tabs{position:relative;display:flex;flex:none;padding:4px;border-radius:999px;background:var(--pill);border:1px solid var(--pill-line)}
@@ -556,26 +553,27 @@ html,body{transition:background-color .8s var(--ease-out)}
 
 /* ---------- Footer for Calendar and Team: the page is a card with a curved bottom edge, and the footer waits behind it, like the phone menu's panel over its band ---------- */
 .pg-cover{position:relative;z-index:1;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gut-r));padding:0 var(--gut-r) 18px var(--gut);background:var(--page);border-radius:0 0 34px 34px;box-shadow:0 26px 40px -18px rgba(0,0,0,.75)}
-.p-cal .pg-cover{padding-bottom:0}
+.p-cal .pg-cover{padding-bottom:0;border-radius:0 0 20px 20px}
+.p-cal .pg-foot{margin-top:-20px;padding-top:calc(20px + clamp(20px,3vw,36px))}
 .pg-foot{position:sticky;bottom:0;z-index:0;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gut-r));margin-top:-34px;padding:calc(34px + clamp(20px,3vw,36px)) clamp(18px,4vw,56px) calc(clamp(18px,2.4vw,28px) + env(safe-area-inset-bottom,0px));overflow:hidden;isolation:isolate;
   background:radial-gradient(60% 90% at 50% 120%,rgba(255,214,150,.09),transparent 70%),#211640;color:#D2CEFF;
   --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .pg-foot::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--felt);opacity:.07;pointer-events:none}
 .pf-in{max-width:1180px;margin-inline:auto}
 /* the hunt: a line of felt ants on a cotton thread, and the felt pangolin close behind, nose down */
-.pf-scene{position:relative;height:clamp(118px,11vw,138px);margin:0 calc(-1 * clamp(18px,4vw,56px));overflow:hidden}
+.pf-scene{position:relative;height:clamp(104px,10vw,118px);margin:0 calc(-1 * clamp(18px,4vw,56px));overflow:hidden}
 .pf-thread{position:absolute;left:0;right:0;bottom:12px;height:13px;border-radius:7px;background:#34266B;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .pf-thread::after{content:'';position:absolute;left:0;right:0;top:5px;border-top:1.6px dashed rgba(243,236,223,.55)}
-.pf-parade{position:absolute;left:0;bottom:21px;display:flex;align-items:flex-end;gap:clamp(12px,1.6vw,22px);will-change:transform;animation:pfMarch 34s linear -15s infinite paused}
+.pf-parade{position:absolute;left:0;bottom:21px;display:flex;align-items:flex-end;gap:clamp(8px,1vw,14px);will-change:transform;animation:pfMarch 34s linear -15s infinite paused}
 .pg-foot.run .pf-parade,.pg-foot.run .pf-ant,.pg-foot.run .pf-pango,.pg-foot.run .pf-pango img{animation-play-state:running}
 @keyframes pfMarch{from{transform:translateX(-100%)}to{transform:translateX(var(--fw,1400px))}}
-.pf-ant{display:block;flex:none;height:40px;width:auto;transform-origin:50% 100%;animation:pfStep .42s steps(2,jump-none) infinite paused;animation-delay:calc(var(--i) * -.13s)}
-.pf-ant.leaf{height:62px;margin-bottom:-1px}
+.pf-ant{display:block;flex:none;height:27px;width:auto;transform-origin:50% 100%;animation:pfStep .42s steps(2,jump-none) infinite paused;animation-delay:calc(var(--i) * -.13s)}
+.pf-ant.leaf{height:42px;margin-bottom:-1px}
 @keyframes pfStep{0%{transform:translateY(0) rotate(-1.6deg)}100%{transform:translateY(-1.5px) rotate(1.6deg)}}
-.pf-pango{position:relative;flex:none;margin-right:clamp(30px,5vw,80px);height:84px;aspect-ratio:348/150;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:pfStalk 6.5s ease-in-out infinite paused}
+.pf-pango{position:relative;flex:none;margin-right:clamp(30px,5vw,80px);height:70px;aspect-ratio:420/150;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:pfStalk 6.5s ease-in-out infinite paused}
 .pf-pango:focus-visible{outline:2px solid var(--yellow);outline-offset:4px;border-radius:12px}
 .pf-pango img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;transform-origin:85% 90%;animation:pfSniff 2.2s ease-in-out infinite paused;filter:drop-shadow(0 5px 4px rgba(0,0,0,.4))}
-.pf-pango .ball{opacity:0;width:auto;height:66%;left:auto;right:14%;transform-origin:50% 50%;animation:none}
+.pf-pango .ball{opacity:0;width:auto;height:72%;left:auto;right:12%;transform-origin:50% 50%;animation:none}
 @keyframes pfStalk{0%,100%{transform:translateX(0)}45%{transform:translateX(18px)}60%{transform:translateX(18px)}}
 @keyframes pfSniff{0%,100%{transform:rotate(0)}40%{transform:rotate(-2.6deg) translateY(1px)}55%{transform:rotate(-1.2deg)}}
 /* tapped, the pangolin curls into a ball and rolls a little way, then carries on */
@@ -589,22 +587,26 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pf-studio em{font-style:italic}
 .pf-logos{display:flex;align-items:center;gap:clamp(16px,2vw,26px);padding-bottom:clamp(4px,.8vw,10px)}
 .pf-logos svg{display:block;height:auto}
-.pf-pl{width:clamp(108px,10vw,138px);fill:#FFFFFF}
+.pf-pl{width:clamp(112px,10.4vw,144px);fill:#FFFFFF}
 .pf-jam{width:clamp(62px,5.6vw,78px)}
 .pf-logos i{width:1px;height:40px;background:rgba(210,206,255,.28)}
-.pf-base{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:clamp(18px,2.4vw,28px);padding-top:16px;border-top:1.5px dashed rgba(210,206,255,.22);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9C95D6}
-.pf-ver{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;background:#2E2160;color:#D2CEFF;letter-spacing:.06em;text-transform:none;box-shadow:inset 0 0 0 1.5px rgba(210,206,255,.2)}
-.pf-ver::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--yellow)}
+.pf-base{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:clamp(14px,2vw,22px);padding-top:14px;border-top:1.5px dashed rgba(210,206,255,.22);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9C95D6}
+.pf-ver{position:relative;display:block;width:150px;aspect-ratio:300/92;background:url(images/foot-tag.webp) 0 0/100% 100% no-repeat;transform:rotate(-3deg);transform-origin:12% 50%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:pfSway 5s ease-in-out infinite}
+.pf-ver span{position:absolute;left:21%;right:4%;top:0;bottom:0;display:grid;place-items:center;font-family:'Caveat',cursive;font-weight:700;font-size:25px;letter-spacing:.01em;text-transform:none;color:#2A2430}
+@keyframes pfSway{50%{transform:rotate(1.5deg)}}
 @media (max-width:720px){
   .pg-cover{border-radius:0 0 30px 30px}
   .pg-foot{margin-top:-30px;padding-top:calc(30px + 18px)}
-  .pf-scene{height:104px}
-  .pf-ant{height:31px}
-  .pf-ant.leaf{height:48px}
-  .pf-pango{height:64px}
+  .p-cal .pg-cover{border-radius:0 0 20px 20px}
+  .p-cal .pg-foot{margin-top:-20px;padding-top:calc(20px + 18px)}
+  .pf-scene{height:96px}
+  .pf-ant{height:22px}
+  .pf-ant.leaf{height:34px}
+  .pf-pango{height:56px}
   .pf-parade{animation-duration:26s;animation-delay:-9s}
   .pf-row{display:grid;gap:18px}
-  .pf-base{letter-spacing:.1em;font-size:11.5px}
+  .pf-ver{width:132px}
+  .pf-ver span{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){
   .pf-parade{animation:none;transform:translateX(4vw)}
@@ -5354,19 +5356,19 @@ const pfHTML = () => `<footer class="pg-foot" aria-label="Thursday JAM, by The C
     <div class="pf-scene">
       <span class="pf-thread" aria-hidden="true"></span>
       <div class="pf-parade">
-        <button class="pf-pango" type="button" aria-label="The felt pangolin. Tap it to make it curl up"><img class="walk" src="images/rq-pangolin.webp" alt="" loading="lazy" decoding="async" draggable="false"><img class="ball" src="images/rq-pangolin-ball.webp" alt="" loading="lazy" decoding="async" draggable="false"></button>
+        <button class="pf-pango" type="button" aria-label="The felt pangolin. Tap it to make it curl up"><img class="walk" src="images/foot-pango.webp" alt="" loading="lazy" decoding="async" draggable="false"><img class="ball" src="images/rq-pangolin-ball.webp" alt="" loading="lazy" decoding="async" draggable="false"></button>
         ${PF_ANTS.map((a, i) => `<img class="pf-ant${a.includes('leaf') ? ' leaf' : ''}" style="--i:${i}" src="images/${a}.webp" alt="" loading="lazy" decoding="async" draggable="false">`).join('')}
       </div>
     </div>
     <div class="pf-row">
       <p class="pf-studio">The Creative <em>Studio</em></p>
       <div class="pf-logos">
-        <svg class="pf-pl" viewBox="51.5 316.1 159.5 65.5" role="img" aria-label="Pangolin"><use href="#pLP"></use></svg>
+        <svg class="pf-pl" viewBox="51.3 340.4 160.2 40.9" role="img" aria-label="Pangolin"><g transform="matrix(1 0.152 0 1 0 -7.828)"><use href="#pLP"></use></g></svg>
         <i aria-hidden="true"></i>
         <svg class="pf-jam" viewBox="0 0 373.6 335" role="img" aria-label="Thursday JAM"><use href="#isoMark"></use></svg>
       </div>
     </div>
-    <div class="pf-base"><span class="pf-ver" title="Site version">v${SITE_VERSION}</span></div>
+    <div class="pf-base"><span class="pf-ver" title="Site version"><span>v${SITE_VERSION}</span></span></div>
   </div>
 </footer>`;
 const PG_FOOT = ['pCal', 'pTeam'].map(id => {
