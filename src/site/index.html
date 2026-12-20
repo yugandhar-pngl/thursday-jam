@@ -838,12 +838,12 @@ button.lr:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
   .main{grid-row:1 / -1;grid-column:1}
   .p-jams,.main>.sheet{top:var(--hd,84px)}
   .main>.p-cal,.main>.p-req,.main>.p-team{z-index:0;padding-top:var(--hd,84px);background:linear-gradient(180deg,transparent calc(var(--hd,84px) + 2px),var(--page) calc(var(--hd,84px) + 2px)) local}
-  .p-cal::before,.p-req::before,.p-team::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:calc(var(--hd,84px) - 19px);height:24px;border-radius:20px 20px 0 0;background:var(--page)}
+  .p-cal::before,.p-req::before,.p-team::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:calc(var(--hd,84px) - 19px);height:24px;border-radius:var(--sr,20px) var(--sr,20px) 0 0;background:var(--page)}
   .crew-stage{height:calc(100cqh + var(--hd,84px))}
   /* the header shows only above the sheet's curved top edge, so the sheet looks like it slides over it */
-  .top.slide{-webkit-mask:linear-gradient(#000,#000) 0 0/100% var(--sy) no-repeat,radial-gradient(circle at 100% 100%,transparent 19.5px,#000 20px) 0 var(--sy)/20px 20px no-repeat,radial-gradient(circle at 0 100%,transparent 19.5px,#000 20px) 100% var(--sy)/20px 20px no-repeat;
-    mask:linear-gradient(#000,#000) 0 0/100% var(--sy) no-repeat,radial-gradient(circle at 100% 100%,transparent 19.5px,#000 20px) 0 var(--sy)/20px 20px no-repeat,radial-gradient(circle at 0 100%,transparent 19.5px,#000 20px) 100% var(--sy)/20px 20px no-repeat;
-    clip-path:inset(0 0 calc(100% - var(--sy) - 20px) 0)}
+  .top.slide{-webkit-mask:linear-gradient(#000,#000) 0 0/100% var(--sy) no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--sr,20px) - .5px),#000 var(--sr,20px)) 0 var(--sy)/var(--sr,20px) var(--sr,20px) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--sr,20px) - .5px),#000 var(--sr,20px)) 100% var(--sy)/var(--sr,20px) var(--sr,20px) no-repeat;
+    mask:linear-gradient(#000,#000) 0 0/100% var(--sy) no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--sr,20px) - .5px),#000 var(--sr,20px)) 0 var(--sy)/var(--sr,20px) var(--sr,20px) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--sr,20px) - .5px),#000 var(--sr,20px)) 100% var(--sy)/var(--sr,20px) var(--sr,20px) no-repeat;
+    clip-path:inset(0 0 calc(100% - var(--sy) - var(--sr,20px)) 0)}
   .top.slide.under{pointer-events:none}
   .top.slide.pop{-webkit-mask:none;mask:none;clip-path:none}
 }
@@ -4419,9 +4419,10 @@ const slideSync = () => {
   slideRaf = 0;
   const pg = SLIDE[document.documentElement.dataset.page], on = mqPhone.matches && !!pg && !sheetOpen && !profOpen;
   topEl.classList.toggle('slide', on);
-  if (!on){ topEl.classList.remove('under'); return; }
+  if (!on){ topEl.classList.remove('under'); document.documentElement.style.setProperty('--sr', '20px'); return; }
   const hd = topEl.getBoundingClientRect().height, sy = Math.max(0, hd - 19 - pg.scrollTop);
   topEl.style.setProperty('--sy', sy + 'px');
+  document.documentElement.style.setProperty('--sr', (20 * Math.min(1, sy / 48)).toFixed(2) + 'px');
   const b = mnavBtn.getBoundingClientRect();
   topEl.classList.toggle('under', sy < b.top + b.height * .5);
   if (sy < b.bottom && !wxPop.hidden) wxOpen(false);
