@@ -475,7 +475,7 @@ html,body{transition:background-color .8s var(--ease-out)}
 @media (max-width:720px){ .fold-lock{top:8%;padding:10px 12px 10px 10px;column-gap:8px} .fold-lock svg{width:26px;height:26px} .fold-lock b{font-size:13px} .fold-lock span{font-size:12px} }
 @media (prefers-reduced-motion:reduce){ .fold.nope .fold-btn{animation:none} .fold-lock{transition:opacity .2s} }
 
-/* ---------- Team page, fourth: jam in the making. A felt jam stage: jars ride a conveyor between two velvet curtains under a spotlight; tap one and the jar turns round in 3D to show its status sticker ---------- */
+/* ---------- Team page, fourth: jam in the making. A felt jam stage: jars ride a conveyor; tap one and the jar turns round in 3D to show its status sticker ---------- */
 .pantry{position:relative;margin-top:var(--gap);padding-bottom:var(--gap)}
 .pantry-board{position:relative;isolation:isolate;overflow:hidden;overflow:clip;padding:clamp(26px,4.2vw,52px) 0 clamp(14px,2vw,24px)}
 .pantry-head{position:relative;z-index:41;box-sizing:border-box;width:100%;max-width:calc(1180px + 2 * clamp(16px,3.4vw,48px));margin-inline:auto;padding-inline:clamp(16px,3.4vw,48px);display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
@@ -489,15 +489,12 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pt-tab.on b{background:rgba(20,19,23,.14)}
 .pt-tab .sh{display:none}
 
-/* the stage: a spotlight from above, the belt with its spools, and a curtain at each side */
+/* the stage: the belt with its spools */
+/* jars and belt fade into the page at the sides (two gradients on top: cheaper than a mask while a jar turns in 3D) */
+.pt-stage::before,.pt-stage::after{content:'';position:absolute;z-index:40;top:0;bottom:0;width:8%;pointer-events:none}
+.pt-stage::before{left:0;background:linear-gradient(90deg,var(--page),rgba(17,16,20,0))}
+.pt-stage::after{right:0;background:linear-gradient(270deg,var(--page),rgba(17,16,20,0))}
 .pt-stage{--W:clamp(160px,14.5vw,200px);--bt:112px;--bh:24px;position:relative;height:calc(var(--W) * 2.02 + var(--bt) + 14px);margin-top:clamp(14px,2vw,26px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.pt-spot{position:absolute;z-index:1;left:50%;top:0;width:min(64%,560px);height:calc(100% - var(--bt) + 8px);transform:translateX(-50%);pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,234,190,.2),rgba(255,234,190,.07) 62%,rgba(255,234,190,.0));clip-path:polygon(43% 0,57% 0,88% 100%,12% 100%);filter:blur(10px);mix-blend-mode:screen;animation:ptFlicker 7s ease-in-out infinite}
-@keyframes ptFlicker{0%,100%{opacity:1}46%{opacity:.86}52%{opacity:.96}}
-.pt-pool{position:absolute;z-index:2;left:50%;bottom:calc(var(--bt) - 18px);width:calc(var(--W) * 2.4);height:44px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,232,180,.34),rgba(255,232,180,.08) 60%,transparent);mix-blend-mode:screen;pointer-events:none}
-.pt-dust{position:absolute;z-index:3;inset:0;pointer-events:none;overflow:hidden}
-.pt-dust i{position:absolute;left:var(--x);bottom:calc(var(--bt) + 10px);width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,240,205,.7);opacity:0;animation:ptMote var(--d) linear var(--dl) infinite}
-@keyframes ptMote{0%{opacity:0;transform:translate(0,0)}15%{opacity:.65}80%{opacity:.4}100%{opacity:0;transform:translate(var(--dx),calc(var(--W) * -2))}}
 .pt-rail{position:absolute;left:0;right:0;bottom:calc(var(--bt) - var(--bh) - 37px);height:16px;background:#3C2F73;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 10px 16px -6px rgba(0,0,0,.6)}
 .pt-rail::before{content:'';position:absolute;inset:0;background:var(--felt);opacity:.18}
 .pt-rail::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed rgba(243,236,223,.5)}
@@ -505,11 +502,6 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pt-spools img{position:absolute;top:0;width:56px;height:56px;margin-left:-28px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
 .pt-belt{position:absolute;left:0;right:0;bottom:calc(var(--bt) - var(--bh));height:var(--bh);background:url(images/fx-belt.webp) 0 0/auto 100% repeat-x;box-shadow:0 10px 14px -8px rgba(0,0,0,.75)}
 .pt-row{position:absolute;z-index:5;left:50%;bottom:calc(var(--bt) - 3px);width:0;height:0}
-.pt-rod{position:absolute;z-index:31;left:-1%;right:-1%;top:-6px;height:12px;border-radius:6px;background:linear-gradient(180deg,#E9C55A,#B98A27);box-shadow:0 6px 10px -4px rgba(0,0,0,.6)}
-.pt-rod::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgba(255,248,225,.55)}
-.pt-cur{position:absolute;z-index:30;top:-2px;height:calc(100% + 6px);width:auto;max-width:none;pointer-events:none;filter:drop-shadow(0 18px 22px rgba(0,0,0,.6));transform:translateX(var(--px,0px))}
-.pt-cur.l{left:max(-36px,calc(50% - 660px))}
-.pt-cur.r{right:max(-36px,calc(50% - 660px));transform:translateX(var(--px,0px)) scaleX(-1)}
 
 .jar{position:absolute;left:0;bottom:0;width:var(--W);height:calc(var(--W) * 1.74);margin-left:calc(var(--W) / -2);transform-origin:50% 100%;-webkit-tap-highlight-color:transparent;perspective:calc(var(--W) * 4.6);perspective-origin:50% 40%;will-change:transform}
 .jar:focus-visible{outline:none}
@@ -560,12 +552,9 @@ html,body{transition:background-color .8s var(--ease-out)}
   .pt-spools{bottom:calc(var(--bt) - var(--bh) - 46px);height:46px}
   .pt-spools img{width:46px;height:46px;margin-left:-23px}
   .pt-rail{bottom:calc(var(--bt) - var(--bh) - 31px);height:12px}
-  .pt-spot{width:86%}
-  .pt-cur.l{left:-92px}
-  .pt-cur.r{right:-92px}
   .pt-note{font-size:21px}
 }
-@media (prefers-reduced-motion:reduce){ .jar.hop .jar-fruit,.pt-dust i,.pt-spot{animation:none} .pt-dust{display:none} }
+@media (prefers-reduced-motion:reduce){ .jar.hop .jar-fruit{animation:none} }
 
 /* ---------- Footer for Calendar and Team: the page is a card with a curved bottom edge, and the footer waits behind it, like the phone menu's panel over its band ---------- */
 .pg-cover{position:relative;z-index:1;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gut-r));padding:0 var(--gut-r) 18px var(--gut);background:var(--page);border-radius:0 0 34px 34px;box-shadow:0 26px 40px -18px rgba(0,0,0,.75)}
@@ -1407,16 +1396,10 @@ __LOADER__
             <nav class="pt-tabs" id="ptTabs" aria-label="Stages"><span class="pt-ind" aria-hidden="true"></span></nav>
           </header>
           <div class="pt-stage" id="ptStage">
-            <div class="pt-spot" aria-hidden="true"></div>
             <div class="pt-rail" aria-hidden="true"></div>
             <div class="pt-spools" id="ptSpools" aria-hidden="true"></div>
             <div class="pt-belt" id="ptBelt" aria-hidden="true"></div>
-            <div class="pt-pool" aria-hidden="true"></div>
-            <div class="pt-dust" id="ptDust" aria-hidden="true"></div>
             <div class="pt-row" id="ptRow" role="group" aria-label="Jars, one for each update"></div>
-            <img class="pt-cur l" src="images/fx-curtain.webp" alt="" width="360" height="900" loading="lazy" decoding="async" draggable="false">
-            <img class="pt-cur r" src="images/fx-curtain.webp" alt="" width="360" height="900" loading="lazy" decoding="async" draggable="false">
-            <span class="pt-rod" aria-hidden="true"></span>
           </div>
           <p class="pt-note" aria-hidden="true"><svg viewBox="0 0 30 28"><path d="M4 24c10 0 18-6 20-18M24 6l-5.5 2.5M24 6l1.5 6"/></svg><span class="mc">Click a jar to turn it round</span><span class="tc">Tap a jar to turn it round</span></p>
           <p class="sr" id="ptSay" role="status" aria-live="polite"></p>
@@ -3872,10 +3855,6 @@ function ptLaySpools(){
   const w = ptStage.clientWidth, gap = innerWidth <= 720 ? 96 : 150, n = Math.ceil(w / gap) + 1, x0 = (w - (n - 1) * gap) / 2;
   ptSpools.innerHTML = Array.from({length:n}, (_, i) => `<img src="images/fx-spool.webp" alt="" style="left:${(x0 + i * gap).toFixed(0)}px" loading="lazy" decoding="async">`).join('');
 }
-/* dust drifting up through the spotlight */
-$('#ptDust').innerHTML = Array.from({length:18}, (_, i) => { const q = (i * .618034) % 1;
-  return `<i style="--x:${(38 + ((i * 37) % 24)).toFixed(1)}%;--s:${(1.4 + (i % 3) * .8).toFixed(1)}px;--d:${(9 + (i * 7) % 8)}s;--dl:${(-((i * 13) % 17)).toFixed(1)}s;--dx:${((q - .5) * 60).toFixed(0)}px"></i>`; }).join('');
-const ptCurs = [...ptStage.querySelectorAll('.pt-cur')];
 function ptTabsTo(st){
   ptTabs.querySelectorAll('.pt-tab').forEach(b => { const on = b.dataset.st === st; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); if (on && b.offsetWidth){ ptInd.style.width = b.offsetWidth + 'px'; ptInd.style.transform = `translateX(${b.offsetLeft}px)`; } });
 }
@@ -3913,8 +3892,6 @@ function ptFrame(now){
   ptBelt.style.backgroundPositionX = shift.toFixed(1) + 'px';
   const spin = (shift / 28 * 57.2958).toFixed(1);
   ptSpools.querySelectorAll('img').forEach(im => { im.style.transform = `rotate(${spin}deg)`; });
-  const par = ((shift % 2000) * .035).toFixed(1);   /* the curtains drift a touch the other way: a little parallax */
-  ptCurs.forEach(c => c.style.setProperty('--px', (c.classList.contains('r') ? -1 : 1) * Math.max(-14, Math.min(14, par / 6)) + 'px'));
   PJ.forEach((j, i) => {
     const o = (sc[i] - sIn) / (1 - sIn), dist = Math.abs(i - ptS);
     j.lift += ((j.lt && o < .5 ? 1 : 0) - j.lift) * (1 - Math.exp(-12 * dt));
@@ -3973,7 +3950,7 @@ const ptUp = () => { if (ptDrag){ ptDrag = false; ptTo(ptT); setTimeout(() => { 
 ptStage.addEventListener('pointerup', ptUp); ptStage.addEventListener('pointercancel', ptUp);
 ptStage.addEventListener('pointerleave', () => { ptTiltT = 0; ptGo(); });
 
-/* the first time the stage comes into view, the belt starts and carries the jars in from behind the right-hand curtain */
+/* the first time the stage comes into view, the belt starts and carries the jars in from the right */
 if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => {
   ptSeen = e.isIntersecting;
   if (ptSeen){ if (!ptSpools.children.length) ptLaySpools(); if (ptAct >= 0) ptTabsTo(PT_JARS[ptAct].st); if (!ptStarted) setTimeout(() => { ptStarted = true; ptGo(); }, 250); ptGo(); }
