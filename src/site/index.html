@@ -188,6 +188,8 @@ h1,h2,h3,p,ol,ul,figure{margin:0}
 .cover{position:relative;min-height:0;min-width:0}
 .stage{position:relative;height:100%;overflow:hidden;cursor:pointer;touch-action:none;border-radius:4px;background:var(--pill)}
 .layer{position:absolute;inset:0;background:var(--page)}
+/* phones and tablets: each moving cover and the caption get their own layer, so a drag only moves pictures and never repaints them */
+@media (max-width:899px){ .stage .layer{will-change:transform;backface-visibility:hidden} .stage .p-fig{inset:-6% 0} .cap-m{will-change:opacity} }
 .p-fig{position:absolute;inset:0;margin:0;overflow:hidden;will-change:transform}
 .p-fig img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block;user-select:none;-webkit-user-drag:none}
 /* phone and tablet: the button sits on the cover, bottom left; a counter sits top right */
@@ -3155,12 +3157,14 @@ const colMode = matchMedia('(max-width:899px)');
 const COL = {gap:12, tw:null, drag:null};
 const colH = () => stage.clientHeight || 1;
 const colLayer = it => { const l = document.createElement('div'); l.className = 'layer'; l.dataset.img = it.img;
-  l.innerHTML = `<figure class="p-fig"><img src="images/${it.img}-p.jpg" alt="${it.alt}" draggable="false" style="--pos:${it.pos || '50% 50%'}"></figure>`; return l; };
-/* a card at offset y (px): the card moves y, its picture only 88% of that, grown just enough that no edge shows */
-function colPlace(l, y){
-  const H = colH(), f = Math.min(1, Math.abs(y) / (H + COL.gap));
+  l.innerHTML = `<figure class="p-fig"><img src="images/${it.img}-p.jpg" alt="${it.alt}" draggable="false" decoding="async" style="--pos:${it.pos || '50% 50%'}"></figure>`; return l; };
+/* a card at offset y (px): the card moves y and its picture a little less (the picture is a touch taller than the card,
+   so it has room to drift without ever showing an edge). Only moves, no zooming, so nothing is redrawn while it slides. */
+function colPlace(l, y, H){
+  H = H || colH();
+  const py = Math.max(-H * .055, Math.min(H * .055, -y * .06));
   l.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : '';
-  l.firstElementChild.style.transform = y ? `translate3d(0,${(-y * .12).toFixed(1)}px,0) scale(${(1 + .25 * f).toFixed(4)})` : '';
+  l.firstElementChild.style.transform = y ? `translate3d(0,${py.toFixed(1)}px,0)` : '';
 }
 function colFinish(){ if (COL.tw){ const t = COL.tw; COL.tw = null; cancelAnimationFrame(t.raf); t.done(); } }
 /* slide from offset y0 (of the current card) to y1, carrying the neighbour with it */
@@ -3168,10 +3172,10 @@ function colTween(cur, nb, d, y0, y1, ms, done){
   colFinish();
   const H = colH(), span = H + COL.gap, t0 = performance.now(), ease = x => 1 - Math.pow(1 - x, 3);
   const cap = $('#capM');
-  const t = COL.tw = {raf:0, done:() => { colPlace(cur, y1); if (nb) colPlace(nb, y1 + d * span); done(); }};
+  const t = COL.tw = {raf:0, done:() => { colPlace(cur, y1, H); if (nb) colPlace(nb, y1 + d * span, H); done(); }};
   const frame = now => {
     const p = Math.min(1, (now - t0) / Math.max(1, ms)), y = y0 + (y1 - y0) * ease(p);
-    colPlace(cur, y); if (nb) colPlace(nb, y + d * span);
+    colPlace(cur, y, H); if (nb) colPlace(nb, y + d * span, H);
     cap.style.opacity = String(Math.max(0, 1 - Math.abs(y) / (span * .35)));
     if (p < 1) t.raf = requestAnimationFrame(frame); else if (COL.tw === t){ COL.tw = null; t.done(); }
   };
@@ -3193,20 +3197,24 @@ function colSwap(it, instant, dir){
 /* drag: follow the thumb, then snap to the next card or back */
 function colDragStart(e){
   colFinish();
-  COL.drag = {y0:e.clientY, y:0, cur:stage.lastElementChild, prev:null, next:null, hist:[[performance.now(), e.clientY]]};
+  const H = colH();
+  COL.drag = {y0:e.clientY, y:0, H, span:H + COL.gap, cur:stage.lastElementChild, prev:null, next:null, raf:0, hist:[[performance.now(), e.clientY]]};
+  /* both neighbours go in now, already decoded, just out of the frame */
+  [['next', 1], ['prev', -1]].forEach(([nb, o]) => { const l = colLayer(ITEMS[(active + o + N) % N]); COL.drag[nb] = l; stage.insertBefore(l, COL.drag.cur); colPlace(l, o * COL.drag.span, H); });
+}
+function colDraw(){
+  const g = COL.drag; if (!g) return; g.raf = 0;
+  colPlace(g.cur, g.y, g.H); colPlace(g.next, g.y + g.span, g.H); colPlace(g.prev, g.y - g.span, g.H);
+  $('#capM').style.opacity = String(Math.max(0, 1 - Math.abs(g.y) / (g.span * .35)));
 }
 function colDragMove(e){
   const g = COL.drag; if (!g || !g.cur) return;
-  const H = colH(), span = H + COL.gap; let y = e.clientY - g.y0;
-  const nb = y < 0 ? 'next' : 'prev', k = (active + (y < 0 ? 1 : -1) + N) % N;
-  if (!g[nb]){ g[nb] = colLayer(ITEMS[k]); stage.insertBefore(g[nb], g.cur); }
-  g.y = y; g.hist.push([performance.now(), e.clientY]); if (g.hist.length > 6) g.hist.shift();
-  colPlace(g.cur, y);
-  if (g.next) colPlace(g.next, y + span); if (g.prev) colPlace(g.prev, y - span);
-  $('#capM').style.opacity = String(Math.max(0, 1 - Math.abs(y) / (span * .35)));
+  g.y = e.clientY - g.y0; g.hist.push([performance.now(), e.clientY]); if (g.hist.length > 8) g.hist.shift();
+  if (!g.raf) g.raf = requestAnimationFrame(colDraw);   /* one draw per screen frame, however many touch events arrive */
 }
 function colDragEnd(){
   const g = COL.drag; COL.drag = null; if (!g || !g.cur) return false;
+  if (g.raf) cancelAnimationFrame(g.raf);
   const H = colH(), span = H + COL.gap, now = performance.now();
   /* speed over the last 100 ms up to the moment you let go: a held thumb has no speed left */
   const h = g.hist.filter(q => now - q[0] < 100), a = h[0], b = h[h.length - 1];
@@ -3223,7 +3231,12 @@ function colDragEnd(){
   return true;
 }
 /* the next and previous covers are fetched ahead, so a drag never shows an empty card */
-function colPreload(){ if (!colMode.matches) return; [1, -1].forEach(o => { const im = new Image(); im.src = `images/${ITEMS[(active + o + N) % N].img}-p.jpg`; }); }
+const colDec = new Map();
+function colPreload(){
+  if (!colMode.matches) return;
+  [1, -1, 2].forEach(o => { const src = `images/${ITEMS[(active + o + N) % N].img}-p.jpg`; if (colDec.has(src)) return;
+    const im = new Image(); im.decoding = 'async'; im.src = src; colDec.set(src, im); if (im.decode) im.decode().catch(() => {}); });
+}
 
 /* ---------- Strip ---------- */
 const film = $('#film');
@@ -3376,6 +3389,7 @@ const mateEyes = mates.map(m => m.querySelector('.mate-eyes')).filter(Boolean);
 const EYE = {px:null, py:null, raf:0, cur:mateEyes.map(() => [0, 0]), back:0};
 function eyeStep(){
   EYE.raf = 0;
+  if (page !== 'team') return;
   const fr = forest.getBoundingClientRect();
   if (!fr.width || fr.bottom < 0 || fr.top > innerHeight) return;
   let moving = false;
@@ -3393,12 +3407,12 @@ function eyeStep(){
   if (moving) EYE.raf = requestAnimationFrame(eyeStep);
 }
 const eyeGo = () => { if (!EYE.raf) EYE.raf = requestAnimationFrame(eyeStep); };
-const eyeAt = e => { clearTimeout(EYE.back); EYE.px = e.clientX; EYE.py = e.clientY; eyeGo(); };
+const eyeAt = e => { if (page !== 'team') return; clearTimeout(EYE.back); EYE.px = e.clientX; EYE.py = e.clientY; eyeGo(); };
 addEventListener('pointermove', eyeAt, {passive:true});
 addEventListener('pointerdown', eyeAt, {passive:true});
 addEventListener('pointerup', e => { if (e.pointerType !== 'mouse'){ clearTimeout(EYE.back); EYE.back = setTimeout(() => { EYE.px = null; eyeGo(); }, 1800); } }, {passive:true});
 document.documentElement.addEventListener('mouseleave', () => { EYE.px = null; eyeGo(); });
-addEventListener('scroll', eyeGo, {passive:true, capture:true});
+addEventListener('scroll', () => { if (page === 'team') eyeGo(); }, {passive:true, capture:true});
 function pickMate(cx, cy){
   let best = -1, bd = Infinity;
   mates.forEach((m, i) => {
@@ -5256,6 +5270,7 @@ function chamLook(){
 }
 const chamGo = () => { if (!CE.raf) CE.raf = requestAnimationFrame(chamLook); };
 function chamAim(e){
+  if (page !== 'team') return;
   const r = chamEye.getBoundingClientRect();
   if (!r.width || r.bottom < -200 || r.top > innerHeight + 200) return;
   clearTimeout(CE.back);
