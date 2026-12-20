@@ -365,6 +365,186 @@ html,body{transition:background-color .8s var(--ease-out)}
   .crew-note svg{width:38px;height:30px}
 }
 
+/* ---------- Team page, third: our stash. Five felt folders of things we keep close; a felt chameleon takes the colour of the folder you point at ---------- */
+.stash{position:relative;margin-top:var(--gap);padding-bottom:var(--gap)}
+.stash-board{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;padding:clamp(26px,4.2vw,52px) clamp(16px,3.4vw,48px) clamp(18px,2.4vw,30px);
+  background:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/46px 46px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/46px 46px,radial-gradient(70% 50% at 50% -6%,rgba(255,214,150,.07),transparent 70%),var(--card);
+  box-shadow:inset 0 0 0 1px var(--pill-line)}
+.stash-board::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--felt);opacity:.05;pointer-events:none}
+.stash-head,.stash-grid{width:100%;max-width:1180px;margin-inline:auto}
+.stash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap}
+.stash-meta{display:flex;align-items:center;gap:14px;flex:none}
+.stash-n{font-size:15px;color:var(--ink-soft);white-space:nowrap}
+.stash-add{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--pill);border:1px solid var(--pill-line);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .2s}
+.stash-add:hover{background:var(--pill-hover)}
+.stash-add svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.stash-grid{list-style:none;margin-top:120px;margin-bottom:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:110px clamp(16px,2vw,30px);align-items:end}
+
+/* a folder: the back (darker, it is the inside), what is filed in it, then the front pocket with its label */
+.fold{position:relative;min-width:0;container-type:inline-size}
+.fold-btn{position:relative;display:block;width:100%;aspect-ratio:480/357;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateY(var(--lift,0px));transition:transform .55s var(--ease-out)}
+.fold.hot .fold-btn{--lift:-7px}
+.fold-btn:focus-visible{outline:2px solid var(--yellow);outline-offset:10px;border-radius:14px}
+.fold-btn img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+.fold-shadow{position:absolute;left:5%;right:5%;bottom:-7%;height:16%;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(12px);transition:transform .55s var(--ease-out),opacity .55s;opacity:.85}
+.fold.hot .fold-shadow{transform:translateY(8px) scale(1.04,1.2);opacity:.65}
+.fold-back{left:0;top:0;width:100%;height:auto;filter:brightness(.68) saturate(1.08)}
+.fold-peek{position:absolute;inset:0}
+.pk-i{left:var(--sx);bottom:var(--sb);height:calc(var(--sh) * 1cqw);width:auto;transform-origin:50% 100%;transform:translateY(0) rotate(var(--sr0));filter:drop-shadow(0 4px 5px rgba(0,0,0,.4));
+  transition:transform .6s cubic-bezier(.3,1.45,.5,1) var(--sdl,0ms),translate .9s cubic-bezier(.3,1.25,.5,1) calc(var(--i,0) * 90ms + 320ms + var(--sdl,0ms)),opacity .3s linear calc(var(--i,0) * 90ms + 320ms + var(--sdl,0ms))}
+.pk-i.ph{border-radius:5px;filter:none;box-shadow:0 0 0 3px #EFE6D6,0 7px 12px rgba(0,0,0,.4)}
+.fold.hot .pk-i{transform:translateY(calc(var(--sup) * -1cqw)) rotate(var(--sr2))}
+.fold.rum .pk-i:nth-child(2){transform:translateY(calc(var(--sup) * -.45cqw)) rotate(calc(var(--sr0) - 2deg))}
+.fold-front{position:absolute;left:1%;bottom:-1%;width:98%;transform-origin:50% 100%;transform:perspective(700px) rotateX(var(--op,0deg));transition:transform .55s var(--ease-out);filter:drop-shadow(0 -5px 7px rgba(0,0,0,.28))}
+.fold-front img{position:relative;width:100%;height:auto}
+.fold.hot .fold-front{--op:-15deg}
+.fold-label{position:absolute;left:9%;right:9%;bottom:15%;display:grid;gap:1px;color:#17151B;text-align:left}
+.fold-label b{font-size:clamp(15px,8.4cqw,20px);font-weight:600;line-height:1.15;letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold-label small{font-size:clamp(12px,6.2cqw,14px);font-weight:500;opacity:.74}
+.fold-live{display:inline-flex;align-items:center;gap:6px}
+.fold-live i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:stashLive 2.6s ease-in-out infinite}
+@keyframes stashLive{50%{opacity:.25}}
+/* folders are filed in as the stash comes into view */
+.stash:not(.in) .fold{opacity:0;translate:0 26px}
+.stash:not(.in) .pk-i{opacity:0;translate:0 -46cqw}
+.fold{transition:opacity .6s ease calc(var(--i) * 90ms),translate .8s var(--ease-out) calc(var(--i) * 90ms)}
+
+/* the chameleon: it holds the colour of the last folder you pointed at */
+.cham{position:relative;min-width:0;display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;pointer-events:none}
+.stash-grid>.cham{grid-column:1/-1;margin-top:-58px}
+.cham-note{display:flex;align-items:flex-end;gap:6px;margin:0 0 54px;font-family:'Caveat',cursive;font-weight:600;font-size:clamp(23px,2.2vw,29px);line-height:1.05;color:var(--yellow);transform:rotate(-3deg)}
+.cham-note svg{width:50px;height:36px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cn-touch{display:none}
+@media (hover:none){ .cn-hover{display:none} .cn-touch{display:inline} }
+.cham-btn{position:relative;flex:none;width:clamp(230px,25vw,320px);aspect-ratio:640/322;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transform:scaleX(var(--face,1));transition:transform .6s var(--ease-out)}
+.cham-btn:focus-visible{outline:2px solid var(--yellow);outline-offset:6px;border-radius:20px}
+.cham-body{position:absolute;inset:0;transform-origin:60% 92%;animation:chamBreathe 4.4s ease-in-out infinite}
+.cham-body img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 14px 12px rgba(0,0,0,.45))}
+.cham-body img.on{opacity:1}
+.cham-btn.hop .cham-body{animation:chamHop .55s var(--ease-out)}
+@keyframes chamBreathe{50%{transform:scale(1.01,1.028)}}
+@keyframes chamHop{40%{transform:translateY(-12%) rotate(-4deg)}}
+
+@media (max-width:1100px){
+  .stash-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(120px,15vw,150px);row-gap:clamp(120px,15vw,150px)}
+  .stash-grid>.cham{grid-column:auto;margin-top:0;flex-direction:column;align-items:center;justify-content:flex-end;gap:0}
+  .cham-note{margin:0 0 4px;align-items:flex-end;font-size:23px;max-width:14ch;text-align:center}
+  .cham-note svg{display:none}
+  .cham-btn{width:118%}
+}
+@media (max-width:720px){
+  .stash-board{padding:26px 16px 22px}
+  .stash-head{display:grid;gap:16px}
+  .stash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:96px 16px;margin-top:92px}
+  .cham-note{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0 auto;font-size:21px}
+  .cham-btn{width:150%;margin-right:-50%}
+}
+@media (prefers-reduced-motion:reduce){
+  .cham-body,.fold-live i{animation:none}
+  .stash:not(.in) .fold,.stash:not(.in) .pk-i{opacity:1;translate:none}
+}
+
+/* an open folder: the felt opens up in front of the page and what is filed in it comes out as cards */
+.sd{position:fixed;inset:0;z-index:44;display:grid;place-items:center;padding:24px}
+.sd-scrim{position:absolute;inset:0;background:rgba(9,8,11,.64);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
+.sd.open .sd-scrim{opacity:1}
+.sd-panel{position:relative;width:min(1000px,100%);max-height:min(calc(100dvh - 80px),860px);margin-top:30px;display:grid;grid-template-rows:auto minmax(0,1fr);border-radius:22px;background:var(--fc);color:#17151B;box-shadow:0 40px 80px -20px rgba(0,0,0,.75),0 12px 24px rgba(0,0,0,.35);outline:none}
+.sd-panel::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--felt);opacity:.3;mix-blend-mode:soft-light;pointer-events:none}
+.sd-panel::after{content:'';position:absolute;inset:9px;border-radius:15px;border:2px dashed rgba(255,248,232,.6);pointer-events:none}
+.sd-tab{position:absolute;left:30px;top:-27px;width:min(230px,36%);height:31px;border-radius:15px 15px 0 0;background:var(--fc)}
+.sd-tab::after{content:'';position:absolute;inset:9px 9px -2px;border:2px dashed rgba(255,248,232,.6);border-bottom:0;border-radius:9px 9px 0 0}
+.sd-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:28px 26px 18px 36px}
+.sd-kick{font-size:14px;font-weight:600;opacity:.72}
+.sd-title{margin-top:2px;font-family:var(--display);font-weight:400;font-size:clamp(36px,4.2vw,52px);line-height:1;letter-spacing:-.01em}
+.sd-sub{margin-top:10px;max-width:54ch;font-size:15px;line-height:1.45;opacity:.84}
+.sd-x{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(23,21,27,.14);transition:background-color .2s}
+.sd-x:hover{background:rgba(23,21,27,.24)}
+.sd-x:focus-visible,.sd-panel a:focus-visible,.sd-panel button:focus-visible{outline:2px solid #17151B;outline-offset:3px}
+.sd-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.sd-body{position:relative;z-index:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 28px 32px 30px;scrollbar-width:thin;scrollbar-color:rgba(23,21,27,.35) transparent}
+.sd-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;align-items:start}
+.sd-grid.walls{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.sci{min-width:0;opacity:0;transform:translateY(60px) rotate(var(--sr,0deg)) scale(.94)}
+.sd.in .sci{opacity:1;transform:none;transition:opacity .35s ease calc(var(--i) * 45ms),transform .7s cubic-bezier(.25,1.3,.5,1) calc(var(--i) * 45ms)}
+.sci.wide{grid-column:span 2}
+.sc{position:relative;height:100%;display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;border-radius:14px;background:#F3ECDF;color:#1B1920;text-decoration:none;box-shadow:0 12px 22px -12px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.12);transition:transform .45s var(--ease-out),box-shadow .3s}
+.sc::after{content:'';position:absolute;inset:6px;border-radius:10px;border:1.5px dashed rgba(110,92,70,.32);pointer-events:none}
+a.sc:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 20px 28px -14px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.12)}
+.sc-ico{width:auto;height:54px;max-width:70px;object-fit:contain;align-self:flex-start;margin-bottom:4px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2))}
+.sc-mono{width:46px;height:46px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;background:var(--fc);font-family:var(--display);font-size:23px;line-height:1;color:#17151B;box-shadow:inset 0 0 0 2px rgba(255,248,232,.65),0 3px 6px -2px rgba(0,0,0,.3)}
+.sc h3{font-family:var(--display);font-weight:400;font-size:21px;line-height:1.15}
+.sc p{font-size:14px;line-height:1.45;color:#4D4853}
+.sc-go{margin-top:auto;padding-top:8px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.sc-go svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease-out)}
+a.sc:hover .sc-go svg{transform:translate(2px,-2px)}
+/* the two timers */
+.sc.tm{gap:4px}
+.sc.tm .sc-btn{align-self:center;min-width:96px;text-align:center}
+.sc-dial{position:relative;width:132px;height:132px;margin:10px auto 6px;display:grid;place-items:center}
+.sc-ball{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFFBF2,#E7D9C0 72%);box-shadow:inset 0 0 0 2px rgba(110,92,70,.22),0 8px 14px -6px rgba(0,0,0,.35)}
+.sc-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.sc-ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.sc-ring .tr{stroke:rgba(110,92,70,.16)}
+.sc-ring .pr{stroke:#17151B;stroke-dasharray:345.6;stroke-dashoffset:345.6}
+.sc-big{position:absolute;font-family:var(--display);font-size:30px;font-variant-numeric:tabular-nums}
+.sc-phase{min-height:1.45em;text-align:center;font-size:14px;font-weight:600}
+.sc-btn{align-self:flex-start;margin-top:auto;height:40px;padding:0 18px;border-radius:999px;background:#1B1920;color:#F3ECDF;font-size:13px;font-weight:600;transition:opacity .2s}
+.sc-btn:hover{opacity:.86}
+/* wallpapers */
+.sw{padding:10px 10px 12px;gap:10px}
+.sw::after{inset:4px}
+.sw-img{position:relative;z-index:1;display:block;border-radius:9px;overflow:hidden;aspect-ratio:2/3;background:#2A2629}
+.sci.wide .sw-img{aspect-ratio:auto;height:calc(100% - 58px);min-height:180px}
+.sw-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease-out)}
+.sci:hover .sw-img img{transform:scale(1.04)}
+.sw-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.sw-row h3{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-row small{display:block;font-size:12.5px;color:#5C5661}
+.sw-dl{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1B1920;color:#F3ECDF;transition:transform .3s var(--ease-out)}
+.sw-dl:hover{transform:translateY(-2px)}
+.sw-dl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* AI news */
+.sn-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 14px;font-size:13.5px;font-weight:500;opacity:.86}
+.sn-re{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;background:rgba(23,21,27,.14);font-size:13px;font-weight:600}
+.sn-re:hover{background:rgba(23,21,27,.24)}
+.sn-re svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sn-re[disabled]{opacity:.5;cursor:default}
+.sn-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sn{flex-direction:row;align-items:center;gap:14px;padding:14px 16px 14px 12px}
+.sn-n{flex:none;width:34px;text-align:center;font-family:var(--display);font-size:24px;opacity:.5;font-variant-numeric:tabular-nums}
+.sn-t{min-width:0;flex:1;display:grid;gap:3px}
+.sn h3{font-size:19px;line-height:1.25}
+.sn small{font-size:13px;color:#5C5661}
+.sn .sc-go{margin:0;padding:0;flex:none}
+.sn-wait{display:grid;justify-items:center;gap:12px;padding:40px 12px;text-align:center;font-size:15px;line-height:1.45}
+.sn-wait img{width:54px;height:auto;animation:snSpin 2.4s linear infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.sn-wait a{color:inherit;font-weight:600}
+@keyframes snSpin{to{transform:rotate(360deg)}}
+@media (max-width:720px){
+  .sd{place-items:end stretch;padding:0}
+  .sd-panel{width:100%;max-height:calc(100dvh - 54px);margin:0;border-radius:24px 24px 0 0}
+  .sd-panel::after{inset:8px 8px -4px;border-radius:17px 17px 0 0}
+  .sd-tab{left:20px;top:-22px;height:26px;width:42%}
+  .sd-head{padding:24px 18px 14px 24px}
+  .sd-body{padding:2px 16px calc(26px + env(safe-area-inset-bottom,0px)) 18px}
+  .sd-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .sc:not(.tm):not(.sw):not(.sn){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:14px;row-gap:3px;padding:16px 16px 14px}
+  .sc:not(.tm):not(.sw):not(.sn)>:not(.sc-ico):not(.sc-mono){grid-column:2}
+  .sc-ico,.sc-mono{grid-row:1 / span 3;margin:0}
+  .sc-ico{height:46px;max-width:54px}
+  .sc h3{font-size:19px}
+  .sc-go{padding-top:4px}
+  .sw-px{display:none}
+  .sd-grid.walls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .sci.wide .sw-img{height:auto;aspect-ratio:3/2;min-height:0}
+  .sn{padding:12px 14px 12px 8px;gap:10px}
+  .sn-n{width:26px;font-size:20px}
+  .sn h3{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){ .sci{opacity:1;transform:none} .sn-wait img{animation:none} }
+.sd{--felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
 /* a team member's page: an inner page like the jam notes, until their story arrives */
 .prof-here{min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prof-nav{margin-left:auto;display:flex;gap:6px}
@@ -1259,6 +1439,18 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
           </footer>
         </div>
       </section>
+      <section class="stash" id="stash" aria-labelledby="stashTitle">
+        <div class="stash-board">
+          <header class="stash-head">
+            <div>
+              <h2 class="t2" id="stashTitle">Our <em>stash</em></h2>
+              <p class="t2-sub">Five felt folders of things we keep close at hand. Open one and help yourself.</p>
+            </div>
+            <div class="stash-meta"><span class="stash-n" id="stashN"></span><button class="stash-add" id="stashAdd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add a find</button></div>
+          </header>
+          <ul class="stash-grid" id="stashGrid" aria-label="Folders"></ul>
+        </div>
+      </section>
     </section>
     <section class="sheet prof" id="prof" aria-label="Team member" tabindex="-1" hidden>
       <div class="sheet-bar">
@@ -1286,6 +1478,17 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
     </section>
   </main>
   <div class="rqd-back" id="rqdBack" hidden></div>
+  <div class="sd" id="sd" hidden>
+    <div class="sd-scrim" data-close></div>
+    <section class="sd-panel" id="sdPanel" role="dialog" aria-modal="true" aria-labelledby="sdTitle" tabindex="-1">
+      <span class="sd-tab" aria-hidden="true"></span>
+      <header class="sd-head">
+        <div><p class="sd-kick" id="sdKick"></p><h2 class="sd-title" id="sdTitle"></h2><p class="sd-sub" id="sdSub"></p></div>
+        <button class="sd-x" id="sdX" type="button" data-close aria-label="Close the folder"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
+      </header>
+      <div class="sd-body" id="sdBody"></div>
+    </section>
+  </div>
   <section class="rqd" id="rqc" role="dialog" aria-modal="true" aria-labelledby="rqcTitle" tabindex="-1" hidden>
     <header class="rqd-head"><h2 id="rqcTitle">New request</h2><button class="rqd-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg></button></header>
     <div class="rqd-body">
@@ -4434,6 +4637,267 @@ new MutationObserver(slideKick).observe(document.documentElement, {attributes:tr
 if (mqPhone.addEventListener) mqPhone.addEventListener('change', slideKick); else mqPhone.addListener(slideKick);
 addEventListener('resize', slideKick); slideKick();
 }
+
+/* ---------- Team page, third: our stash. Five felt folders; open one and what is filed in it comes out as cards ---------- */
+const stashGo = p => { const t = document.querySelector('#tabbar .tab[data-page="' + p + '"]'); if (t) t.click(); };
+const STASH_ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4"/></svg>';
+/* peek: [picture, height (in % of the folder's width), left %, bottom %, tilt, tilt when you point at it, how far it rises] */
+const STASH = [
+  {k:'balance', name:'Balance', c:'#8CAC76', blurb:'Small habits that keep the week human. The first two come with a timer.',
+    peek:[['cup', 44, 1, 44, -8, -14, 12], ['plant', 66, 37, 46, 3, -2, 15], ['moon', 46, 55, 64, 14, 21, 12]],
+    items:[
+      {timer:'breathe', t:'Breathe for a minute', d:'Box breathing: in for four, hold for four, out for four, hold for four.'},
+      {timer:'eyes', t:'20·20·20 eye break', d:'Every 20 minutes, look at something 20 feet away for 20 seconds.'},
+      {ico:'cup', t:'Lunch away from the screen', d:'Close the laptop and eat somewhere else. The brief will still be there.'},
+      {ico:'plant', t:'Stand up every hour', d:'Roll your shoulders, stretch your wrists, refill your water.'},
+      {ico:'moon', t:'Log off on purpose', d:'Write down tomorrow’s first task, then close every tab. Notifications can wait till morning.'}]},
+  {k:'walls', name:'Wallpapers', c:'#AC94D4', blurb:'Our felt covers, sized for your phone, and the forest for your desktop. Free to use, made by us.',
+    peek:[['raccoon', 60, 5, 44, -9, -15, 11, 1], ['bees', 66, 33, 46, 1, -1, 15, 1], ['magpie', 60, 55, 64, 10, 17, 11, 1]],
+    items:[
+      {wall:'ants', t:'Ants'}, {wall:'bees', t:'Bees'}, {wall:'butterflies', t:'Butterflies'},
+      {wall:'chameleon', t:'Chameleon'}, {wall:'magpie', t:'Magpie'}, {wall:'raccoon', t:'Raccoon'},
+      {wall:'spider', t:'Spider'}, {wall:'forest', t:'Felt forest', wide:true}]},
+  {k:'tools', name:'Tools', c:'#DEA828', blurb:'What we open every day to design, build and check the work.',
+    peek:[['pencil', 72, 13, 42, -7, -13, 12], ['brush', 76, 32, 44, 4, -2, 15], ['ruler', 66, 66, 62, 10, 16, 12]],
+    items:[
+      {t:'Figma', d:'Design, prototype and hand off.', u:'https://www.figma.com/'},
+      {t:'Claude', d:'Write, research and build with AI.', u:'https://claude.ai/'},
+      {t:'Canva', d:'Quick social posts and print layouts.', u:'https://www.canva.com/'},
+      {t:'Webflow', d:'Build and publish client websites.', u:'https://webflow.com/'},
+      {t:'BugHerd', d:'Pin feedback straight onto a live page.', u:'https://bugherd.com/'},
+      {t:'Microsoft Clarity', d:'Heatmaps and recordings of this site.', u:'https://clarity.microsoft.com/'}]},
+  {k:'org', name:'Organizers', c:'#E45C60', blurb:'Where the plans, files and dates live, plus our own two boards.',
+    peek:[['notes', 46, 2, 44, -10, -16, 11], ['cal', 58, 32, 46, 2, -2, 15], ['clip', 62, 70, 62, 14, 20, 12]],
+    items:[
+      {t:'ClickUp', d:'Tasks, briefs and due dates.', u:'https://app.clickup.com/'},
+      {t:'Google Calendar', d:'Meetings, and the Thursday jam slot.', u:'https://calendar.google.com/'},
+      {t:'Google Drive', d:'Shared files and handoffs.', u:'https://drive.google.com/'},
+      {ico:'cal', t:'Every Thursday', d:'All our jams, month by month.', go:'calendar'},
+      {ico:'notes', t:'Requests board', d:'Bring a problem to a jam, and follow where it is.', go:'requests'}]},
+  {k:'news', name:'AI news', c:'#489CB0', live:true, blurb:'The AI stories people are talking about from the last three days, fresh each time you open it.',
+    peek:[['paper', 48, 1, 44, -8, -14, 11], ['robot', 50, 35, 48, 3, -3, 15], ['star', 42, 57, 64, 12, 24, 12]]}
+];
+const stashEl = $('#stash'), stashGrid = $('#stashGrid'), sd = $('#sd'), sdPanel = $('#sdPanel'), sdBody = $('#sdBody');
+const escH = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const stashCount = f => f.live ? 'Live' : f.items.length + ' items';
+const peekSrc = (f, p) => p[7] ? `images/${p[0]}-ps.jpg` : `images/stash-${p[0]}.webp`;
+stashGrid.innerHTML = STASH.map((f, i) => `<li class="fold" data-k="${f.k}" style="--i:${i}">
+  <button class="fold-btn" type="button" aria-haspopup="dialog" aria-label="${f.name}, ${stashCount(f)}. Open the folder">
+    <span class="fold-shadow"></span>
+    <img class="fold-back" src="images/stash-${f.k}-back.webp" alt="" width="480" height="357" loading="lazy" decoding="async" draggable="false">
+    <span class="fold-peek">${f.peek.map((p, j) => `<img class="pk-i${p[7] ? ' ph' : ''}" src="${peekSrc(f, p)}" alt="" loading="lazy" decoding="async" draggable="false" style="--sh:${p[1]};--sx:${p[2]}%;--sb:${p[3]}%;--sr0:${p[4]}deg;--sr2:${p[5]}deg;--sup:${p[6]};--sdl:${j * 55}ms">`).join('')}</span>
+    <span class="fold-front"><img src="images/stash-${f.k}-front.webp" alt="" width="480" height="309" loading="lazy" decoding="async" draggable="false"><span class="fold-label"><b>${f.name}</b><small>${f.live ? '<span class="fold-live"><i></i>Live</span>' : stashCount(f)}</small></span></span>
+  </button></li>`).join('') + `<li class="cham">
+  <p class="cham-note" aria-hidden="true"><span class="cn-hover">Point at a folder. I’ll match it.</span><span class="cn-touch">Tap me. I change colour.</span><svg viewBox="0 0 54 40"><path d="M4 8c16-6 34 2 42 22M46 30l-1.5-9M46 30l-8.5-4.5"/></svg></p>
+  <button class="cham-btn" id="chamBtn" type="button" aria-label="The felt chameleon. Change its colour"><span class="cham-body">${['green', ...STASH.map(f => f.k)].map(k => `<img src="images/stash-cham-${k}.webp" data-k="${k}" alt="" width="640" height="322" loading="lazy" decoding="async" draggable="false"${k === 'green' ? ' class="on"' : ''}>`).join('')}</span></button></li>`;
+$('#stashN').textContent = STASH.length + ' folders';
+
+/* the chameleon takes the colour of the folder you point at, and turns to face it */
+const chamBtn = $('#chamBtn'), chamImgs = [...chamBtn.querySelectorAll('img')];
+let chamK = 'green', chamT = 0;
+function chamTo(k){
+  clearTimeout(chamT);
+  if (k !== chamK){ chamK = k; chamImgs.forEach(im => im.classList.toggle('on', im.dataset.k === k)); }
+  if (k !== 'green') chamT = setTimeout(() => chamTo('green'), 9000);
+}
+function chamFace(x){ const r = chamBtn.getBoundingClientRect(); if (r.width) chamBtn.style.setProperty('--face', x > r.left + r.width * .5 ? -1 : 1); }
+function chamHop(){ if (reduce) return; chamBtn.classList.remove('hop'); void chamBtn.offsetWidth; chamBtn.classList.add('hop'); }
+chamBtn.addEventListener('animationend', () => chamBtn.classList.remove('hop'));
+chamBtn.addEventListener('click', () => { const ks = STASH.map(f => f.k), n = ks[(ks.indexOf(chamK) + 1) % ks.length]; chamTo(n); chamHop(); });
+
+/* pointing at a folder: what is filed in it lifts and fans out, the front pocket tips open, the folder leans towards the pointer */
+const FOLDS = [...stashGrid.querySelectorAll('.fold')];
+const fine = matchMedia('(hover:hover) and (pointer:fine)');
+FOLDS.forEach((li, i) => {
+  const btn = li.querySelector('.fold-btn'), f = STASH[i];
+  const hot = on => { li.classList.toggle('hot', on); if (on){ chamTo(f.k); const r = btn.getBoundingClientRect(); chamFace(r.left + r.width / 2); } };
+  btn.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') hot(true); });
+  btn.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || reduce) return;
+    const r = btn.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+    btn.style.setProperty('--ty', (px * 14).toFixed(2) + 'deg'); btn.style.setProperty('--tx', (-py * 10).toFixed(2) + 'deg');
+  });
+  btn.addEventListener('pointerleave', () => { if (SD.li !== li) hot(false); btn.style.removeProperty('--ty'); btn.style.removeProperty('--tx'); });
+  btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) hot(true); });
+  btn.addEventListener('blur', () => { if (SD.li !== li) hot(false); });
+  btn.addEventListener('click', () => { hot(true); setTimeout(() => sdOpen(i), fine.matches || reduce ? 0 : 170); });
+});
+
+/* filed in as the stash scrolls into view; now and then something in a folder gets nudged, as if someone is looking for it */
+let stashSeen = false;
+if ('IntersectionObserver' in window){
+  new IntersectionObserver(es => es.forEach(e => { stashSeen = e.isIntersecting; if (e.isIntersecting) stashEl.classList.add('in'); }), {threshold:.18}).observe(stashEl);
+} else stashEl.classList.add('in');
+setInterval(() => {
+  if (reduce || !stashSeen || document.hidden || !sd.hidden || pTeam.hidden || FOLDS.some(l => l.classList.contains('hot'))) return;
+  const li = FOLDS[Math.floor(Math.random() * FOLDS.length)];
+  li.classList.add('rum'); setTimeout(() => li.classList.remove('rum'), 900);
+}, 5200);
+
+/* the cards inside each folder */
+const DL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>';
+function sdCards(f){
+  if (f.k === 'walls') return `<ul class="sd-grid walls">${f.items.map((w, i) => {
+    const desk = w.wall === 'forest', full = desk ? 'images/forest.jpg' : `images/${w.wall}-p.jpg`, thumb = desk ? 'images/forest-m.jpg' : `images/${w.wall}-p.jpg`;
+    return `<li class="sci${w.wide ? ' wide' : ''}" style="--i:${i};--sr:${(i % 3 - 1) * 3}deg"><div class="sc sw">
+      <span class="sw-img"><img src="${thumb}" alt="" loading="lazy" decoding="async"></span>
+      <div class="sw-row"><div style="min-width:0"><h3>${w.t}</h3><small>${desk ? 'Desktop<span class="sw-px"> · 1536 × 1024</span>' : 'Phone<span class="sw-px"> · 934 × 1400</span>'}</small></div>
+      <a class="sw-dl" href="${full}" download="thursday-jam-${w.wall}.jpg" target="_blank" rel="noopener" aria-label="Download ${w.t}, ${desk ? 'desktop' : 'phone'} wallpaper">${DL}</a></div></div></li>`; }).join('')}</ul>`;
+  if (f.k === 'news') return '<div id="snBox"></div>';
+  return `<ul class="sd-grid">${f.items.map((it, i) => {
+    const st = `style="--i:${i};--sr:${(i % 3 - 1) * 3}deg"`;
+    if (it.timer === 'breathe') return `<li class="sci" ${st}><div class="sc tm" data-timer="breathe"><h3>${it.t}</h3><p>${it.d}</p>
+      <div class="sc-dial" aria-hidden="true"><span class="sc-ball"></span></div><p class="sc-phase" aria-live="polite">Four rounds, about a minute.</p><button class="sc-btn" type="button">Start</button></div></li>`;
+    if (it.timer === 'eyes') return `<li class="sci" ${st}><div class="sc tm" data-timer="eyes"><h3>${it.t}</h3><p>${it.d}</p>
+      <div class="sc-dial" aria-hidden="true"><svg class="sc-ring" viewBox="0 0 132 132"><circle class="tr" cx="66" cy="66" r="55"/><circle class="pr" cx="66" cy="66" r="55"/></svg><span class="sc-big">20</span></div><p class="sc-phase" aria-live="polite">Ready when you are.</p><button class="sc-btn" type="button">Start</button></div></li>`;
+    const top = it.ico ? `<img class="sc-ico" src="images/stash-${it.ico}.webp" alt="" loading="lazy" decoding="async">` : it.u ? `<span class="sc-mono" aria-hidden="true">${it.t[0]}</span>` : '';
+    const go = it.go ? `<span class="sc-go">Go there <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7M6.5 3l3 3-3 3"/></svg></span>` : it.u ? `<span class="sc-go">Open ${STASH_ARROW}</span>` : '';
+    const inner = `${top}<h3>${it.t}</h3><p>${it.d}</p>${go}`;
+    if (it.u) return `<li class="sci" ${st}><a class="sc" href="${it.u}" target="_blank" rel="noopener">${inner}</a></li>`;
+    if (it.go) return `<li class="sci" ${st}><a class="sc" href="#${it.go}" data-go="${it.go}">${inner}</a></li>`;
+    return `<li class="sci" ${st}><div class="sc">${inner}</div></li>`;
+  }).join('')}</ul>`;
+}
+
+/* timers: box breathing (four rounds of four counts) and a 20-second look-away */
+function tmStop(card, msg){
+  const T = card.T; if (!T) return;
+  clearInterval(T.iv); T.anims.forEach(a => a.cancel()); card.T = null;
+  card.querySelector('.sc-btn').textContent = 'Start';
+  card.querySelector('.sc-phase').textContent = msg || (card.dataset.timer === 'eyes' ? 'Ready when you are.' : 'Four rounds, about a minute.');
+  const big = card.querySelector('.sc-big'); if (big) big.textContent = '20';
+}
+function tmStart(card){
+  const ph = card.querySelector('.sc-phase'), btn = card.querySelector('.sc-btn'), T = card.T = {anims:[], iv:0};
+  btn.textContent = 'Stop';
+  if (card.dataset.timer === 'breathe'){
+    const P = ['Breathe in', 'Hold', 'Breathe out', 'Hold']; let n = 0;
+    if (!reduce) T.anims.push(card.querySelector('.sc-ball').animate([{transform:'scale(1)'}, {transform:'scale(1.95)', offset:.25}, {transform:'scale(1.95)', offset:.5}, {transform:'scale(1)', offset:.75}, {transform:'scale(1)'}], {duration:16000, iterations:4, easing:'ease-in-out'}));
+    ph.textContent = P[0] + ' · 4';
+    let c = 4;
+    T.iv = setInterval(() => { c--; if (c === 0){ n++; c = 4; if (n >= 16){ tmStop(card, 'That’s a minute. Nice.'); return; } } ph.textContent = P[n % 4] + ' · ' + c; }, 1000);
+  } else {
+    let s = 20; const big = card.querySelector('.sc-big');
+    T.anims.push(card.querySelector('.sc-ring .pr').animate([{strokeDashoffset:345.6}, {strokeDashoffset:0}], {duration:20000, easing:'linear', fill:'forwards'}));
+    ph.textContent = 'Look at something far away.';
+    T.iv = setInterval(() => { s--; big.textContent = s; if (s <= 0) tmStop(card, 'Done. Back to it.'); }, 1000);
+  }
+}
+sdBody.addEventListener('click', e => {
+  const b = e.target.closest('.sc-btn'); if (b){ const card = b.closest('.sc'); card.T ? tmStop(card) : tmStart(card); return; }
+  const a = e.target.closest('a[data-go]'); if (a){ e.preventDefault(); const p = a.dataset.go; sdClose(true); setTimeout(() => stashGo(p), reduce ? 0 : 360); }
+});
+
+/* AI news: on the public site from Hacker News; inside Claude from a web search, shared by everyone for six hours */
+const NEWS = {items:null, at:0, busy:false, err:'', src:''};
+const agoT = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch(e){ return ''; } };
+const AI_RE = /\b(AI|A\.I\.|AGI|LLMs?|GPT[-\w.]*|ChatGPT|Claude|Gemini|OpenAI|Anthropic|DeepMind|Llama|Mistral|Copilot|machine learning|neural|chatbots?|agents?|diffusion|transformers?)\b/i;
+function snRender(){
+  const box = $('#snBox'); if (!box) return;
+  if (NEWS.items && NEWS.items.length){
+    box.innerHTML = `<div class="sn-top"><span>${NEWS.src} · updated ${agoT(NEWS.at)}</span><button class="sn-re" id="snRe" type="button"${NEWS.busy ? ' disabled' : ''}><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M12 7a5 5 0 1 1-1.5-3.6M12 2v3h-3"/></svg>${NEWS.busy ? 'Looking…' : 'Refresh'}</button></div>
+      <ol class="sn-list">${NEWS.items.map((n, i) => `<li class="sci" style="--i:${i}"><a class="sc sn" href="${escH(n.url)}" target="_blank" rel="noopener"><span class="sn-n" aria-hidden="true">${i + 1}</span><span class="sn-t"><h3>${escH(n.title)}</h3><small>${escH(n.source)}${n.at ? ' · ' + agoT(n.at) : ''}${n.pts ? ' · ' + n.pts + ' points' : ''}</small></span><span class="sc-go" aria-hidden="true">${STASH_ARROW}</span></a></li>`).join('')}</ol>`;
+    requestAnimationFrame(() => sd.classList.add('in'));
+  } else if (NEWS.busy) box.innerHTML = `<div class="sn-wait" role="status"><img src="images/stash-star.webp" alt="">Finding the latest AI news…</div>`;
+  else box.innerHTML = `<div class="sn-wait" role="status"><img src="images/stash-robot.webp" alt="" style="animation:none">${NEWS.err || 'No AI news came back just now.'}${NEWS.final ? '' : '<button class="sn-re" id="snRe" type="button">Try again</button>'}</div>`;
+  const re = $('#snRe'); if (re) re.addEventListener('click', () => newsLoad(true));
+}
+async function newsWeb(){
+  const since = Math.floor(Date.now() / 1000) - 3 * 86400;
+  const r = await fetch(`https://hn.algolia.com/api/v1/search?query=AI&tags=story&numericFilters=created_at_i>${since},points>15&hitsPerPage=60`);
+  if (!r.ok) throw new Error('http');
+  const hits = ((await r.json()).hits || []).filter(h => h.title && AI_RE.test(h.title));
+  hits.sort((a, b) => (b.points || 0) - (a.points || 0));
+  return hits.slice(0, 8).map(h => ({title:h.title, url:h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, source:hostOf(h.url) || 'news.ycombinator.com', at:(h.created_at_i || 0) * 1000, pts:h.points || 0}));
+}
+const newsAsk = () => `Search the web for the most important news about AI from the last three days (today is ${new Date().toDateString()}): new models, products, research, and rules. Pick 8 different stories from reliable news sites or the companies' own posts. Reply with JSON only, in this shape: {"items":[{"title":"the headline, under 110 characters","source":"the publication's name","url":"https link to the story","date":"YYYY-MM-DD"}]}`;
+function newsClean(v){
+  const out = [];
+  for (const n of (v && Array.isArray(v.items) ? v.items : [])){
+    if (!n || typeof n.title !== 'string' || typeof n.url !== 'string' || !/^https:\/\/[^\s"<>]+$/.test(n.url)) continue;
+    const at = typeof n.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(n.date) ? Date.parse(n.date.slice(0, 10) + 'T12:00:00Z') : 0;
+    out.push({title:n.title.trim().slice(0, 140), url:n.url, source:(typeof n.source === 'string' && n.source.trim() ? n.source.trim() : hostOf(n.url)).slice(0, 40), at:Number.isFinite(at) && at < Date.now() + 864e5 ? at : 0});
+    if (out.length === 8) break;
+  }
+  return out;
+}
+async function newsClaude(force){
+  const C = window.claude; let db = null, shared = null;
+  if (C && C.use) try { db = await C.use('db'); } catch(e){}
+  if (db && !force) try { const s = await db.doc('news/ai').get(); if (s.exists) shared = s.data(); } catch(e){}
+  if (shared && Array.isArray(shared.items) && shared.items.length && Date.now() - (shared.at || 0) < 6 * 36e5) return shared;
+  const sample = C && C.use ? await C.use('sample') : null;
+  let web = false; if (sample) try { web = !!(await sample.limits()).webSearch; } catch(e){}
+  if (!web){ if (shared && shared.items) return shared; throw new Error('no-search'); }
+  const items = newsClean(await sample.json(newsAsk(), {webSearch:true, modelTier:'default'}));
+  if (!items.length) throw new Error('bad-answer');
+  const d = {items, at:Date.now()};
+  if (db) try { await db.doc('news/ai').set(d); } catch(e){}
+  return d;
+}
+async function newsLoad(force){
+  if (NEWS.busy) return;
+  if (!force && NEWS.items && Date.now() - NEWS.at < 30 * 6e4){ snRender(); return; }
+  NEWS.busy = true; NEWS.err = ''; NEWS.final = false; snRender();
+  try {
+    if (WEB){ NEWS.items = await newsWeb(); NEWS.at = Date.now(); NEWS.src = 'From Hacker News'; }
+    else { const d = await newsClaude(force); NEWS.items = d.items; NEWS.at = d.at; NEWS.src = 'From a web search'; }
+    if (!NEWS.items.length) NEWS.err = 'No AI stories in the last three days. Try again later.';
+  } catch(e){
+    NEWS.final = !!(e && e.message === 'no-search');
+    NEWS.err = NEWS.final
+      ? `Live AI news needs Claude’s web search, which isn’t on here. <a href="${PUBLIC_URL}" target="_blank" rel="noopener">The public site</a> shows it from Hacker News.`
+      : 'Couldn’t reach the news just now. Try again in a minute.';
+  } finally { NEWS.busy = false; snRender(); }
+}
+
+/* opening a folder: the felt grows out of the folder you picked; closing folds it back in */
+const SD = {i:-1, li:null, anim:null};
+function sdFrom(li){
+  const fr = li.querySelector('.fold-btn').getBoundingClientRect(), pr = sdPanel.getBoundingClientRect();
+  return `translate(${(fr.left + fr.width / 2 - (pr.left + pr.width / 2)).toFixed(1)}px, ${(fr.top + fr.height / 2 - (pr.top + pr.height / 2)).toFixed(1)}px) scale(${(fr.width / pr.width).toFixed(3)}, ${(fr.height / pr.height).toFixed(3)})`;
+}
+function sdOpen(i){
+  const f = STASH[i], li = FOLDS[i];
+  if (SD.anim){ SD.anim.cancel(); SD.anim = null; }
+  SD.i = i; SD.li = li;
+  sd.style.setProperty('--fc', f.c);
+  $('#sdKick').textContent = stashCount(f);
+  $('#sdTitle').textContent = f.name; $('#sdSub').textContent = f.blurb;
+  sdBody.innerHTML = sdCards(f); sdBody.scrollTop = 0;
+  sd.classList.remove('open', 'in'); sd.hidden = false;
+  if (!reduce) SD.anim = sdPanel.animate([{transform:sdFrom(li), opacity:.5}, {opacity:1, offset:.28}, {transform:'none', opacity:1}], {duration:560, easing:'cubic-bezier(.2,.85,.25,1)'});
+  requestAnimationFrame(() => { sd.classList.add('open'); setTimeout(() => { if (SD.li === li) sd.classList.add('in'); }, reduce ? 0 : 230); });
+  $('#sdX').focus({preventScroll:true});
+  if (f.k === 'news') newsLoad(false);
+}
+function sdClose(quiet){
+  if (sd.hidden || !SD.li) return;
+  const li = SD.li;
+  sdBody.querySelectorAll('.sc.tm').forEach(c => tmStop(c));
+  sd.classList.remove('open', 'in');
+  const done = () => { if (SD.li !== li) return; sd.hidden = true; sdBody.innerHTML = ''; SD.li = null; SD.i = -1; if (SD.anim){ SD.anim.cancel(); SD.anim = null; }
+    li.classList.remove('hot'); if (!quiet) li.querySelector('.fold-btn').focus({preventScroll:true}); };
+  if (reduce) return done();
+  if (SD.anim) SD.anim.cancel();
+  SD.anim = sdPanel.animate([{transform:'none', opacity:1}, {transform:sdFrom(li), opacity:0}], {duration:340, easing:'cubic-bezier(.55,0,.75,.2)', fill:'forwards'});
+  SD.anim.onfinish = done;
+}
+sd.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => sdClose()));
+sd.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); sdClose(); return; }
+  if (e.key !== 'Tab') return;
+  const fs = [...sdPanel.querySelectorAll('button:not([disabled]),a[href]')].filter(x => x.offsetParent !== null);
+  if (!fs.length) return;
+  if (e.shiftKey && document.activeElement === fs[0]){ e.preventDefault(); fs[fs.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === fs[fs.length - 1]){ e.preventDefault(); fs[0].focus(); }
+});
+/* "Add a find": a request on the Requests board, marked as something to try */
+$('#stashAdd').addEventListener('click', () => {
+  stashGo('requests');
+  setTimeout(() => { openNew(); if (!R.locked){ setKind('try'); if (!reqText.value.trim()) reqText.value = 'For the stash: '; reqText.dispatchEvent(new Event('input', {bubbles:true})); reqText.focus(); reqText.setSelectionRange(reqText.value.length, reqText.value.length); } }, reduce ? 0 : 420);
+});
 
 /* ---------- Links: #jams, #calendar, #requests, #team, or a jam's notes ---------- */
 function route(){
