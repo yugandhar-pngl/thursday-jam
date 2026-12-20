@@ -554,6 +554,63 @@ html,body{transition:background-color .8s var(--ease-out)}
 }
 @media (prefers-reduced-motion:reduce){ .jar.hop .jar-fruit,.pt-dust i,.pt-spot{animation:none} .pt-dust{display:none} }
 
+/* ---------- Footer for Calendar and Team: the page is a card with a curved bottom edge, and the footer waits behind it, like the phone menu's panel over its band ---------- */
+.pg-cover{position:relative;z-index:1;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gut-r));padding:0 var(--gut-r) 18px var(--gut);background:var(--page);border-radius:0 0 34px 34px;box-shadow:0 26px 40px -18px rgba(0,0,0,.75)}
+.p-cal .pg-cover{padding-bottom:0}
+.pg-foot{position:sticky;bottom:0;z-index:0;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gut-r));margin-top:-34px;padding:calc(34px + clamp(20px,3vw,36px)) clamp(18px,4vw,56px) calc(clamp(18px,2.4vw,28px) + env(safe-area-inset-bottom,0px));overflow:hidden;isolation:isolate;
+  background:radial-gradient(60% 90% at 50% 120%,rgba(255,214,150,.09),transparent 70%),#211640;color:#D2CEFF;
+  --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pg-foot::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--felt);opacity:.07;pointer-events:none}
+.pf-in{max-width:1180px;margin-inline:auto}
+/* the hunt: a line of felt ants on a cotton thread, and the felt pangolin close behind, nose down */
+.pf-scene{position:relative;height:clamp(118px,11vw,138px);margin:0 calc(-1 * clamp(18px,4vw,56px));overflow:hidden}
+.pf-thread{position:absolute;left:0;right:0;bottom:12px;height:13px;border-radius:7px;background:#34266B;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.pf-thread::after{content:'';position:absolute;left:0;right:0;top:5px;border-top:1.6px dashed rgba(243,236,223,.55)}
+.pf-parade{position:absolute;left:0;bottom:21px;display:flex;align-items:flex-end;gap:clamp(12px,1.6vw,22px);will-change:transform;animation:pfMarch 34s linear -15s infinite paused}
+.pg-foot.run .pf-parade,.pg-foot.run .pf-ant,.pg-foot.run .pf-pango,.pg-foot.run .pf-pango img{animation-play-state:running}
+@keyframes pfMarch{from{transform:translateX(-100%)}to{transform:translateX(var(--fw,1400px))}}
+.pf-ant{display:block;flex:none;height:40px;width:auto;transform-origin:50% 100%;animation:pfStep .42s steps(2,jump-none) infinite paused;animation-delay:calc(var(--i) * -.13s)}
+.pf-ant.leaf{height:62px;margin-bottom:-1px}
+@keyframes pfStep{0%{transform:translateY(0) rotate(-1.6deg)}100%{transform:translateY(-1.5px) rotate(1.6deg)}}
+.pf-pango{position:relative;flex:none;margin-right:clamp(30px,5vw,80px);height:84px;aspect-ratio:348/150;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:pfStalk 6.5s ease-in-out infinite paused}
+.pf-pango:focus-visible{outline:2px solid var(--yellow);outline-offset:4px;border-radius:12px}
+.pf-pango img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;transform-origin:85% 90%;animation:pfSniff 2.2s ease-in-out infinite paused;filter:drop-shadow(0 5px 4px rgba(0,0,0,.4))}
+.pf-pango .ball{opacity:0;width:auto;height:66%;left:auto;right:14%;transform-origin:50% 50%;animation:none}
+@keyframes pfStalk{0%,100%{transform:translateX(0)}45%{transform:translateX(18px)}60%{transform:translateX(18px)}}
+@keyframes pfSniff{0%,100%{transform:rotate(0)}40%{transform:rotate(-2.6deg) translateY(1px)}55%{transform:rotate(-1.2deg)}}
+/* tapped, the pangolin curls into a ball and rolls a little way, then carries on */
+.pf-pango.curl .walk{opacity:0}
+.pf-pango.curl .ball{opacity:1;animation:pfRoll 1.5s cubic-bezier(.3,.7,.3,1) both}
+@keyframes pfRoll{0%{transform:translateX(0) rotate(0)}70%{transform:translateX(34px) rotate(300deg)}100%{transform:translateX(30px) rotate(280deg)}}
+.pf-pango.curl{animation-play-state:paused!important}
+/* the words, the two logos and the version */
+.pf-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin-top:clamp(18px,2.6vw,30px)}
+.pf-studio{font-family:var(--display);font-weight:300;font-size:clamp(40px,6.4vw,86px);line-height:.98;letter-spacing:-.02em;color:#D2CEFF}
+.pf-studio em{font-style:italic}
+.pf-logos{display:flex;align-items:center;gap:clamp(16px,2vw,26px);padding-bottom:clamp(4px,.8vw,10px)}
+.pf-logos svg{display:block;height:auto}
+.pf-pl{width:clamp(108px,10vw,138px);fill:#FFFFFF}
+.pf-jam{width:clamp(62px,5.6vw,78px)}
+.pf-logos i{width:1px;height:40px;background:rgba(210,206,255,.28)}
+.pf-base{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:clamp(18px,2.4vw,28px);padding-top:16px;border-top:1.5px dashed rgba(210,206,255,.22);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9C95D6}
+.pf-ver{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;background:#2E2160;color:#D2CEFF;letter-spacing:.06em;text-transform:none;box-shadow:inset 0 0 0 1.5px rgba(210,206,255,.2)}
+.pf-ver::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--yellow)}
+@media (max-width:720px){
+  .pg-cover{border-radius:0 0 30px 30px}
+  .pg-foot{margin-top:-30px;padding-top:calc(30px + 18px)}
+  .pf-scene{height:104px}
+  .pf-ant{height:31px}
+  .pf-ant.leaf{height:48px}
+  .pf-pango{height:64px}
+  .pf-parade{animation-duration:26s;animation-delay:-9s}
+  .pf-row{display:grid;gap:18px}
+  .pf-base{letter-spacing:.1em;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pf-parade{animation:none;transform:translateX(4vw)}
+  .pf-ant,.pf-pango,.pf-pango img{animation:none}
+}
+
 /* an open folder: the felt opens up in front of the page and what is filed in it comes out as cards */
 .sd{position:fixed;inset:0;z-index:44;display:grid;place-items:center;padding:24px}
 .sd-scrim{position:absolute;inset:0;background:rgba(9,8,11,.64);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
@@ -1478,7 +1535,7 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
     </section>
 
     <section class="page p-cal pad" id="pCal" aria-label="Calendar" hidden>
-      <div class="cal">
+      <div class="pg-cover"><div class="cal">
         <div class="cal-head">
           <div>
             <h1 class="cal-title">Every <em>Thursday</em></h1>
@@ -1509,10 +1566,11 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
           </section>
         </div>
         <div class="cv" id="cvList" hidden><div id="calList"></div></div>
-      </div>
+      </div></div>
     </section>
 
     <section class="page p-team" id="pTeam" aria-label="Team" hidden>
+      <div class="pg-cover">
       <h1 class="sr">The Creative Studio</h1>
       <div class="forest" id="forest">
         <div class="fx-pan" id="fxPan">
@@ -1587,6 +1645,7 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
           <p class="sr" id="ptSay" role="status" aria-live="polite"></p>
         </div>
       </section>
+      </div>
     </section>
     <section class="sheet prof" id="prof" aria-label="Team member" tabindex="-1" hidden>
       <div class="sheet-bar">
@@ -3296,6 +3355,7 @@ const TEAM = [
   {id:'sohini', name:'Sohini', role:'Graphic Designer', rail:'58.59%', dx:'49.3%'},
   {id:'mayur', name:'Mayur', role:'UI Designer', rail:'58.79%', dx:'50.8%'},
   {id:'yugandhar', name:'Yugandhar', role:'UI Designer', rail:'61%', dx:'48.5%'}];
+const crewTop = () => crew.getBoundingClientRect().top - pTeam.getBoundingClientRect().top - pTeam.clientTop + pTeam.scrollTop;
 const pTeam = $('#pTeam'), crew = $('#crew'), wall = $('#wall'), rollCol = $('#rollCol'), crewNote = $('#crewNote'), fxDown = $('#fxDown');
 const frameIn = m => `<img class="bc-back" src="images/balc-${m.id}.webp" alt="" draggable="false" decoding="async"><img class="pf-mate" src="images/felt-${m.id}.webp" alt="" draggable="false" decoding="async"><img class="bc-rail" src="images/balc-${m.id}-rail.webp" alt="" draggable="false" decoding="async">`;
 const balcVars = m => `--rail:${m.rail};--dx:${m.dx}`;
@@ -3311,7 +3371,7 @@ const sstep = (a, b, x) => { const t = c01((x - a) / (b - a)); return t * t * (3
 const outBack = t => 1 + 2 * (t - 1) ** 3 + (t - 1) ** 2;
 function crewTarget(){
   const run = crew.offsetHeight - pTeam.clientHeight;
-  const t = run > 0 ? c01((pTeam.scrollTop - crew.offsetTop) / run) : 0;
+  const t = run > 0 ? c01((pTeam.scrollTop - crewTop()) / run) : 0;
   return t * (CR.phone ? 4.3 : 5);
 }
 /* one number drives the whole stage: P runs 0 to 5 (desktop) or 0 to 4.3 (phone) across the pinned scroll */
@@ -3355,7 +3415,7 @@ function motesSeen(){
   else if (seen && FX.on && !reduce && !MO.raf && !document.hidden) MO.raf = requestAnimationFrame(motesTick);
 }
 pTeam.addEventListener('scroll', () => { crewWake(); motesSeen(); fxDown.classList.toggle('gone', pTeam.scrollTop > 40); }, {passive:true});
-fxDown.addEventListener('click', () => pTeam.scrollTo({top:crew.offsetTop, behavior:reduce ? 'auto' : 'smooth'}));
+fxDown.addEventListener('click', () => pTeam.scrollTo({top:crewTop(), behavior:reduce ? 'auto' : 'smooth'}));
 if (mqPhone.addEventListener) mqPhone.addEventListener('change', crewSize);
 addEventListener('resize', () => { if (page === 'team') crewSize(); });
 
@@ -5285,6 +5345,51 @@ addEventListener('resize', () => { ptLaySpools(); if (ptAct >= 0) ptTabsTo(PT_JA
 ptStage.style.setProperty('--k', (JARS[0].offsetWidth / J3 || .57).toFixed(4));
 ptActivate(0);
 requestAnimationFrame(ptFrame);
+
+/* ---------- Footer for Calendar and Team: waits behind the page's curved bottom edge. The felt pangolin follows a line of ants along a cotton thread ---------- */
+const SITE_VERSION = '0.01';
+const PF_ANTS = ['ant-a', 'ant-leaf-a', 'ant-b', 'ant-leaf-b', 'ant-c', 'ant-leaf-c', 'ant-a', 'ant-leaf-b'];
+const pfHTML = () => `<footer class="pg-foot" aria-label="Thursday JAM, by The Creative Studio">
+  <div class="pf-in">
+    <div class="pf-scene">
+      <span class="pf-thread" aria-hidden="true"></span>
+      <div class="pf-parade">
+        <button class="pf-pango" type="button" aria-label="The felt pangolin. Tap it to make it curl up"><img class="walk" src="images/rq-pangolin.webp" alt="" loading="lazy" decoding="async" draggable="false"><img class="ball" src="images/rq-pangolin-ball.webp" alt="" loading="lazy" decoding="async" draggable="false"></button>
+        ${PF_ANTS.map((a, i) => `<img class="pf-ant${a.includes('leaf') ? ' leaf' : ''}" style="--i:${i}" src="images/${a}.webp" alt="" loading="lazy" decoding="async" draggable="false">`).join('')}
+      </div>
+    </div>
+    <div class="pf-row">
+      <p class="pf-studio">The Creative <em>Studio</em></p>
+      <div class="pf-logos">
+        <svg class="pf-pl" viewBox="51.5 316.1 159.5 65.5" role="img" aria-label="Pangolin"><use href="#pLP"></use></svg>
+        <i aria-hidden="true"></i>
+        <svg class="pf-jam" viewBox="0 0 373.6 335" role="img" aria-label="Thursday JAM"><use href="#isoMark"></use></svg>
+      </div>
+    </div>
+    <div class="pf-base"><span class="pf-ver" title="Site version">v${SITE_VERSION}</span></div>
+  </div>
+</footer>`;
+const PG_FOOT = ['pCal', 'pTeam'].map(id => {
+  const page = $('#' + id), cover = page.querySelector('.pg-cover');
+  cover.insertAdjacentHTML('afterend', pfHTML());
+  return {page, foot:page.querySelector('.pg-foot')};
+});
+/* the parade only marches while the footer can be seen */
+function pfCheck(P){
+  const {page, foot} = P;
+  if (page.hidden) return;
+  const showing = page.scrollTop + page.clientHeight > page.scrollHeight - foot.offsetHeight - 30;
+  if (showing !== foot.classList.contains('run')){ foot.classList.toggle('run', showing); if (showing) foot.style.setProperty('--fw', foot.clientWidth + 'px'); }
+}
+PG_FOOT.forEach(P => {
+  P.page.addEventListener('scroll', () => pfCheck(P), {passive:true});
+  new ResizeObserver(() => { P.foot.style.setProperty('--fw', P.foot.clientWidth + 'px'); pfCheck(P); }).observe(P.page);
+  const pango = P.foot.querySelector('.pf-pango');
+  pango.addEventListener('click', () => {
+    if (pango.classList.contains('curl') || reduce) return;
+    pango.classList.add('curl'); setTimeout(() => pango.classList.remove('curl'), 1700);
+  });
+});
 
 /* ---------- Links: #jams, #calendar, #requests, #team, or a jam's notes ---------- */
 function route(){
