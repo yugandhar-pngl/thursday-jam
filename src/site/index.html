@@ -189,7 +189,22 @@ h1,h2,h3,p,ol,ul,figure{margin:0}
 .stage{position:relative;height:100%;overflow:hidden;cursor:pointer;touch-action:none;border-radius:4px;background:var(--pill)}
 .layer{position:absolute;inset:0;background:var(--page)}
 /* phones and tablets: each moving cover and the caption get their own layer, so a drag only moves pictures and never repaints them */
-@media (max-width:899px){ .stage .layer{will-change:transform;backface-visibility:hidden} .stage .p-fig{inset:-6% 0} .cap-m{will-change:opacity} }
+.feed{display:none}
+/* phones and tablets: a feed of cover cards, scrolled by the browser and snapped one card at a time */
+@media (max-width:899px){
+  .p-jams .stage,.p-jams .scrim,.p-jams .cap-m,.p-jams .count-m{display:none!important}
+  .feed{display:block;height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;border-radius:12px}
+  .feed::-webkit-scrollbar{display:none}
+  .fc{height:100%;padding-bottom:12px;box-sizing:content-box;scroll-snap-align:start;scroll-snap-stop:always}
+  .fc:last-child{padding-bottom:0}
+  .fc-in{position:relative;display:block;height:100%;border-radius:12px;overflow:hidden;background:var(--pill);cursor:pointer;-webkit-tap-highlight-color:transparent;isolation:isolate}
+  .fc-in:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
+  .fc-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+  .fc-scrim{position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(180deg,rgba(17,16,20,0) 0%,rgba(17,16,20,.5) 42%,rgba(17,16,20,.9) 100%);pointer-events:none}
+  .fc-n{position:absolute;right:12px;top:12px;padding:6px 10px;border-radius:999px;background:rgba(17,16,20,.82);color:var(--ink);font-size:12px;line-height:14px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  .fc-cap{position:absolute;left:18px;right:18px;bottom:16px;display:grid;gap:8px}
+}
+@media (max-width:720px){ .feed,.fc-in{border-radius:18px} }
 .p-fig{position:absolute;inset:0;margin:0;overflow:hidden;will-change:transform}
 .p-fig img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block;user-select:none;-webkit-user-drag:none}
 /* phone and tablet: the button sits on the cover, bottom left; a counter sits top right */
@@ -3135,7 +3150,7 @@ function setHeader(){
 const stage = $('#stage');
 let coverAnims = [];
 function swapCover(it, instant, dir){
-  if (colMode.matches){ colSwap(it, instant, dir); return; }
+  if (feedOn()) return;   /* phones and tablets scroll a feed of cards instead */
   coverAnims.forEach(a => { try { a.finish(); } catch(e){} });
   coverAnims = [];
   while (stage.children.length > 1) stage.firstElementChild.remove();
@@ -3151,92 +3166,45 @@ function swapCover(it, instant, dir){
   a.onfinish = () => { if (stage.lastElementChild === layer) while (stage.children.length > 1) stage.firstElementChild.remove(); };
 }
 
-/* ---------- Phones and tablets: the covers sit in a column inside the frame. It moves with your thumb and snaps to the
-   next cover; the picture drifts a little slower than its card, for depth. Desktop keeps the wipe above. ---------- */
-const colMode = matchMedia('(max-width:899px)');
-const COL = {gap:12, tw:null, drag:null};
-const colH = () => stage.clientHeight || 1;
-const colLayer = it => { const l = document.createElement('div'); l.className = 'layer'; l.dataset.img = it.img;
-  l.innerHTML = `<figure class="p-fig"><img src="images/${it.img}-p.jpg" alt="${it.alt}" draggable="false" decoding="async" style="--pos:${it.pos || '50% 50%'}"></figure>`; return l; };
-/* a card at offset y (px): the card moves y and its picture a little less (the picture is a touch taller than the card,
-   so it has room to drift without ever showing an edge). Only moves, no zooming, so nothing is redrawn while it slides. */
-function colPlace(l, y, H){
-  H = H || colH();
-  const py = Math.max(-H * .055, Math.min(H * .055, -y * .06));
-  l.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : '';
-  l.firstElementChild.style.transform = y ? `translate3d(0,${py.toFixed(1)}px,0)` : '';
+/* ---------- Phones and tablets: every cover is its own card in a column you scroll like a feed, and each card snaps into place.
+   The browser does the scrolling itself, so it moves as smoothly as the phone can. Desktop keeps the wipe above. ---------- */
+const feedMQ = matchMedia('(max-width:899px)');
+const feedOn = () => feedMQ.matches;
+const feed = document.createElement('div'); feed.className = 'feed'; feed.id = 'feed'; feed.setAttribute('role', 'list'); feed.setAttribute('aria-label', 'Jam covers');
+stage.after(feed);
+let feedIO = null;
+function buildFeed(){
+  feed.innerHTML = ITEMS.map((it, i) => `<div class="fc" role="listitem"><div class="fc-in" role="button" tabindex="0" data-i="${i}" aria-label="${short(JAMS[it.jam].date)}: ${it.now.replace(/"/g, '&quot;')}. ${it.cta}">
+  <img src="images/${it.img}-p.jpg" alt="${it.alt}"${i > 1 ? ' loading="lazy"' : ''} decoding="async" draggable="false" style="--pos:${it.pos || '50% 50%'}">
+  <span class="fc-scrim" aria-hidden="true"></span><span class="fc-n" aria-hidden="true">${i + 1} / ${N}</span>
+  <span class="fc-cap" aria-hidden="true"><span class="cap-title">${it.title}</span><span class="cta-line">${it.cta} ${CHEV}</span></span></div></div>`).join('');
+  /* the card that fills most of the frame is the one that's on: the strip below and the top bar follow it */
+  if (feedIO) feedIO.disconnect();
+  feedIO = new IntersectionObserver(es => es.forEach(e => {
+    if (!feedOn() || e.intersectionRatio < .6) return;
+    const i = [...feed.children].indexOf(e.target);
+    if (i >= 0 && i !== active) setActive(i, {placed:true, fromFeed:true});
+  }), {root:feed, threshold:[.6]});
+  [...feed.children].forEach(c => feedIO.observe(c));
 }
-function colFinish(){ if (COL.tw){ const t = COL.tw; COL.tw = null; cancelAnimationFrame(t.raf); t.done(); } }
-/* slide from offset y0 (of the current card) to y1, carrying the neighbour with it */
-function colTween(cur, nb, d, y0, y1, ms, done){
-  colFinish();
-  const H = colH(), span = H + COL.gap, t0 = performance.now(), ease = x => 1 - Math.pow(1 - x, 3);
-  const cap = $('#capM');
-  const t = COL.tw = {raf:0, done:() => { colPlace(cur, y1, H); if (nb) colPlace(nb, y1 + d * span, H); done(); }};
-  const frame = now => {
-    const p = Math.min(1, (now - t0) / Math.max(1, ms)), y = y0 + (y1 - y0) * ease(p);
-    colPlace(cur, y, H); if (nb) colPlace(nb, y + d * span, H);
-    cap.style.opacity = String(Math.max(0, 1 - Math.abs(y) / (span * .35)));
-    if (p < 1) t.raf = requestAnimationFrame(frame); else if (COL.tw === t){ COL.tw = null; t.done(); }
-  };
-  t.raf = requestAnimationFrame(frame);
+/* a change made another way (the strip, the arrow keys): scroll the feed to that card */
+function feedTo(i, opts = {}){
+  if (!feedOn() || opts.fromFeed || !feed.children[i]) return;
+  feed.scrollTo({top:feed.children[i].offsetTop, behavior:opts.instant || reduce ? 'auto' : 'smooth'});
 }
-/* keep only one card in the frame */
-function colOnly(l){ [...stage.children].forEach(c => { if (c !== l) c.remove(); }); colPlace(l, 0); $('#capM').style.opacity = ''; }
-/* a change made any other way (wheel, keys, the strip, a sideways swipe): the next card slides in from below, or the previous from above */
-function colSwap(it, instant, dir){
-  colFinish();
-  const cur = stage.lastElementChild;
-  if (cur && cur.dataset.img === it.img && !COL.drag){ colOnly(cur); return; }
-  const nl = colLayer(it); stage.appendChild(nl);
-  if (instant || reduce || !cur){ colOnly(nl); return; }
-  const d = dir < 0 ? -1 : 1, span = colH() + COL.gap;
-  colPlace(nl, d * span);
-  colTween(cur, nl, d, 0, -d * span, 520, () => colOnly(nl));
+feed.addEventListener('click', e => { const c = e.target.closest('.fc-in'); if (c) openItem(ITEMS[+c.dataset.i]); });
+/* a safety net for the snap: if a scroll ever stops between two cards, finish the move to the nearest one */
+let feedT = 0;
+function feedSettle(){
+  if (!feedOn() || !feed.children.length) return;
+  const step = feed.children[1] ? feed.children[1].offsetTop : feed.clientHeight, i = Math.max(0, Math.min(N - 1, Math.round(feed.scrollTop / step))), top = feed.children[i].offsetTop;
+  if (Math.abs(feed.scrollTop - top) > 1) feed.scrollTo({top, behavior:reduce ? 'auto' : 'smooth'});
 }
-/* drag: follow the thumb, then snap to the next card or back */
-function colDragStart(e){
-  colFinish();
-  const H = colH();
-  COL.drag = {y0:e.clientY, y:0, H, span:H + COL.gap, cur:stage.lastElementChild, prev:null, next:null, raf:0, hist:[[performance.now(), e.clientY]]};
-  /* both neighbours go in now, already decoded, just out of the frame */
-  [['next', 1], ['prev', -1]].forEach(([nb, o]) => { const l = colLayer(ITEMS[(active + o + N) % N]); COL.drag[nb] = l; stage.insertBefore(l, COL.drag.cur); colPlace(l, o * COL.drag.span, H); });
-}
-function colDraw(){
-  const g = COL.drag; if (!g) return; g.raf = 0;
-  colPlace(g.cur, g.y, g.H); colPlace(g.next, g.y + g.span, g.H); colPlace(g.prev, g.y - g.span, g.H);
-  $('#capM').style.opacity = String(Math.max(0, 1 - Math.abs(g.y) / (g.span * .35)));
-}
-function colDragMove(e){
-  const g = COL.drag; if (!g || !g.cur) return;
-  g.y = e.clientY - g.y0; g.hist.push([performance.now(), e.clientY]); if (g.hist.length > 8) g.hist.shift();
-  if (!g.raf) g.raf = requestAnimationFrame(colDraw);   /* one draw per screen frame, however many touch events arrive */
-}
-function colDragEnd(){
-  const g = COL.drag; COL.drag = null; if (!g || !g.cur) return false;
-  if (g.raf) cancelAnimationFrame(g.raf);
-  const H = colH(), span = H + COL.gap, now = performance.now();
-  /* speed over the last 100 ms up to the moment you let go: a held thumb has no speed left */
-  const h = g.hist.filter(q => now - q[0] < 100), a = h[0], b = h[h.length - 1];
-  const v = h.length > 1 ? (b[1] - a[1]) / Math.max(16, now - a[0]) : 0;   /* px per ms, + is down */
-  const go = Math.abs(g.y) > H * .18 || (Math.abs(v) > .45 && Math.sign(v) === Math.sign(g.y));
-  const d = g.y < 0 ? 1 : -1, nb = d > 0 ? g.next : g.prev, other = d > 0 ? g.prev : g.next;
-  if (other) other.remove();
-  if (go && nb){
-    const ms = Math.max(200, 420 * (1 - Math.abs(g.y) / span));
-    colTween(g.cur, nb, d, g.y, -d * span, ms, () => { colOnly(nb); setActive(active + d, {dir:d, placed:true}); });
-  } else {
-    colTween(g.cur, nb, d, g.y, 0, 300, () => colOnly(g.cur));
-  }
-  return true;
-}
-/* the next and previous covers are fetched ahead, so a drag never shows an empty card */
-const colDec = new Map();
-function colPreload(){
-  if (!colMode.matches) return;
-  [1, -1, 2].forEach(o => { const src = `images/${ITEMS[(active + o + N) % N].img}-p.jpg`; if (colDec.has(src)) return;
-    const im = new Image(); im.decoding = 'async'; im.src = src; colDec.set(src, im); if (im.decode) im.decode().catch(() => {}); });
-}
+if ('onscrollend' in window) feed.addEventListener('scrollend', feedSettle);
+else feed.addEventListener('scroll', () => { clearTimeout(feedT); feedT = setTimeout(feedSettle, 160); }, {passive:true});
+/* turning a tablet or resizing a window across the line: show the same jam in the other layout */
+feedMQ.addEventListener('change', () => { if (feedOn()) feedTo(active, {instant:true}); else swapCover(ITEMS[active], true); });
+feed.addEventListener('keydown', e => { const c = e.target.closest('.fc-in'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openItem(ITEMS[+c.dataset.i]); } });
 
 /* ---------- Strip ---------- */
 const film = $('#film');
@@ -3292,7 +3260,7 @@ function setActive(i, opts = {}){
     ['#capTitle', '#ctaM'].forEach((s, k) => $(s).animate([{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:440, delay:140 + k * 60, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards'}));
   }
   if (!opts.placed) swapCover(it, opts.instant, opts.dir || 1);
-  centerThumb(); colPreload();
+  centerThumb(); feedTo(active, opts);
 }
 const step = d => setActive(active + d, {dir:d});
 const firstOf = g => ITEMS.findIndex(it => it.jam === g);
@@ -3304,7 +3272,7 @@ $('#capM').addEventListener('click', e => { e.stopPropagation(); if (moved){ mov
 /* wheel: one card per scroll gesture, so a trackpad flick never skips three cards */
 let wAcc = 0, wLock = false, wLast = 0, wT = 0;
 addEventListener('wheel', e => {
-  if (page !== 'jams' || sheetOpen || e.ctrlKey) return;
+  if (page !== 'jams' || sheetOpen || e.ctrlKey || feedOn()) return;
   e.preventDefault();
   let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
   if (e.deltaMode === 1) d *= 16; else if (e.deltaMode === 2) d *= innerHeight;
@@ -3317,20 +3285,14 @@ addEventListener('wheel', e => {
 
 /* swipe the cover in any direction; a tap opens the notes */
 let sw = null, moved = false;
-[stage, $('#capM')].forEach(el => el.addEventListener('pointerdown', e => { if (e.button !== 0) return; sw = {x:e.clientX, y:e.clientY, col:false}; moved = false; }));
-addEventListener('pointermove', e => {
-  if (!sw) return;
-  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
-  if (!moved && Math.hypot(dx, dy) > 8){ moved = true; if (colMode.matches && page === 'jams' && Math.abs(dy) > Math.abs(dx)){ sw.col = true; colDragStart({clientY:sw.y}); } }
-  if (sw.col) colDragMove(e);
-});
+[stage, $('#capM')].forEach(el => el.addEventListener('pointerdown', e => { if (e.button !== 0) return; sw = {x:e.clientX, y:e.clientY}; moved = false; }));
+addEventListener('pointermove', e => { if (sw && Math.hypot(e.clientX - sw.x, e.clientY - sw.y) > 8) moved = true; });
 addEventListener('pointerup', e => {
   if (!sw) return;
-  const dx = e.clientX - sw.x, dy = e.clientY - sw.y, col = sw.col; sw = null;
-  if (col){ colDragEnd(); return; }
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
   if (Math.max(Math.abs(dx), Math.abs(dy)) > 45) step(Math.abs(dx) > Math.abs(dy) ? -Math.sign(dx) : -Math.sign(dy));
 });
-addEventListener('pointercancel', () => { if (sw && sw.col){ COL.drag && (COL.drag.y = 0); colDragEnd(); } sw = null; });
+addEventListener('pointercancel', () => { sw = null; });
 stage.addEventListener('click', () => { if (moved){ moved = false; return; } openItem(ITEMS[active]); });
 
 addEventListener('keydown', e => {
@@ -5844,7 +5806,7 @@ function ldTick(){
 }
 
 /* ---------- Start ---------- */
-buildFilm();
+buildFilm(); buildFeed();
 fitThumbs();
 buildCalendar();
 buildList();
