@@ -193,7 +193,7 @@ h1,h2,h3,p,ol,ul,figure{margin:0}
 /* phones and tablets: a feed of cover cards, scrolled by the browser and snapped one card at a time */
 @media (max-width:899px){
   .p-jams .stage,.p-jams .scrim,.p-jams .cap-m,.p-jams .count-m{display:none!important}
-  .feed{display:block;height:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;border-radius:12px}
+  .feed{display:block;height:100%;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;border-radius:12px}
   .feed::-webkit-scrollbar{display:none}
   .fc{height:100%;padding-bottom:12px;box-sizing:content-box;scroll-snap-align:start;scroll-snap-stop:always}
   .fc:last-child{padding-bottom:0}
@@ -1677,7 +1677,7 @@ function feedTo(i, opts = {}){
   if (!feedOn() || opts.fromFeed || !feed.children[i]) return;
   feed.scrollTo({top:feed.children[i].offsetTop, behavior:opts.instant || reduce ? 'auto' : 'smooth'});
 }
-feed.addEventListener('click', e => { const c = e.target.closest('.fc-in'); if (c) openItem(ITEMS[+c.dataset.i]); });
+feed.addEventListener('click', e => { if (performance.now() - fxBlock < 450) return; const c = e.target.closest('.fc-in'); if (c) openItem(ITEMS[+c.dataset.i]); });
 /* a safety net for the snap: if a scroll ever stops between two cards, finish the move to the nearest one */
 let feedT = 0;
 function feedSettle(){
@@ -1713,6 +1713,65 @@ function feedNudgeSoon(ms){ clearTimeout(feedNudgeT); feedNudgeT = setTimeout(fe
 function feedTouched(){ if (feedUsed) return; feedUsed = true; clearTimeout(feedNudgeT); feedAnims.forEach(a => a.cancel()); feedAnims = []; }
 ['pointerdown', 'wheel', 'keydown'].forEach(t => feed.addEventListener(t, feedTouched, {passive:true}));
 feed.addEventListener('scroll', () => { if (feed.scrollTop > 2) feedTouched(); }, {passive:true});
+/* swiping sideways changes the card too, like a carousel: the card follows the finger with the next one coming in beside it.
+   Left = next jam, right = previous. Up and down stay the phone's own scrolling */
+let fx = null, fxBlock = 0, fxBusy = false;
+const FX_GAP = 12, FX_EASE = 'cubic-bezier(.2,.8,.3,1)';
+const fxCard = i => feed.children[i] ? feed.children[i].firstElementChild : null;
+const fxStep = () => feed.children[1] ? feed.children[1].offsetTop : feed.clientHeight;
+/* place the neighbour beside the current card: sideways by a card width, and up or down by its place in the list */
+const fxSide = (el, dir, x) => { el.style.transform = `translate(${dir * (feed.clientWidth + FX_GAP) + x}px, ${-dir * fxStep()}px)`; };
+feed.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' || fxBusy || !feedOn() || !e.isPrimary) return;
+  fx = {x:e.clientX, y:e.clientY, id:e.pointerId, i:active, on:false, dx:0, vx:0, px:e.clientX, pt:performance.now(), nb:null, nd:0};
+}, {passive:true});
+feed.addEventListener('pointermove', e => {
+  if (!fx || e.pointerId !== fx.id) return;
+  const dx = e.clientX - fx.x, dy = e.clientY - fx.y, now = performance.now();
+  if (!fx.on){
+    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    fx.el = fxCard(fx.i); if (!fx.el){ fx = null; return; }
+    fx.on = true; fx.x = e.clientX; fx.el.style.transition = 'none';
+  }
+  const d = e.clientX - fx.x, dir = d < 0 ? 1 : -1, n = fx.i + dir, has = n >= 0 && n < N;
+  if (now > fx.pt) fx.vx = fx.vx * .4 + ((e.clientX - fx.px) / (now - fx.pt)) * .6;
+  fx.px = e.clientX; fx.pt = now;
+  fx.dx = has ? d : d * .3;
+  fx.el.style.transform = `translateX(${fx.dx}px)`;
+  if (fx.nd !== dir || !has){ if (fx.nb){ fx.nb.style.transition = 'none'; fx.nb.style.transform = ''; } fx.nb = has ? fxCard(n) : null; fx.nd = has ? dir : 0; if (fx.nb) fx.nb.style.transition = 'none'; }
+  if (fx.nb) fxSide(fx.nb, dir, fx.dx);
+}, {passive:true});
+function fxEnd(e, cancel){
+  if (!fx || e.pointerId !== fx.id) return;
+  const f = fx; fx = null;
+  if (!f.on) return;
+  fxBlock = performance.now();
+  const dir = f.dx < 0 ? 1 : -1, n = f.i + dir, w = feed.clientWidth;
+  /* far enough, or a quick flick the same way; a flick back the other way at the end cancels */
+  const recent = performance.now() - f.pt < 120, fast = recent && Math.abs(f.vx) > .45;
+  const flick = fast && Math.sign(f.vx) === Math.sign(f.dx), back = fast && Math.sign(f.vx) !== Math.sign(f.dx);
+  const go = !cancel && f.nb && f.nd === dir && !back && (Math.abs(f.dx) > w * .2 || flick);
+  const t = reduce ? 'none' : `transform .3s ${FX_EASE}`;
+  if (!go){
+    f.el.style.transition = t; f.el.style.transform = '';
+    if (f.nb){ const nb = f.nb; nb.style.transition = t; fxSide(nb, f.nd, 0); setTimeout(() => { nb.style.transition = 'none'; nb.style.transform = ''; }, reduce ? 0 : 320); }
+    return;
+  }
+  fxBusy = true;
+  const nb = f.nb, el = f.el;
+  el.style.transition = t; el.style.transform = `translateX(${-dir * (w + FX_GAP)}px)`;
+  nb.style.transition = t; nb.style.transform = `translate(0px, ${-dir * fxStep()}px)`;
+  setTimeout(() => {
+    /* the new card is now where the old one was: move the scroll to it and drop the offsets in the same frame */
+    el.style.transition = nb.style.transition = 'none';
+    feed.scrollTo({top:feed.children[n].offsetTop, behavior:'auto'});
+    el.style.transform = nb.style.transform = '';
+    setActive(n, {placed:true, fromFeed:true});
+    fxBusy = false;
+  }, reduce ? 0 : 310);
+}
+feed.addEventListener('pointerup', e => fxEnd(e, false));
+feed.addEventListener('pointercancel', e => fxEnd(e, true));
 
 /* ---------- Strip ---------- */
 const film = $('#film');
