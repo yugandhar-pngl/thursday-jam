@@ -449,6 +449,9 @@ html,body{transition:background-color .8s var(--ease-out)}
 .cham-body{position:absolute;inset:0;transform-origin:60% 92%;animation:chamBreathe 4.4s ease-in-out infinite}
 .cham-body img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 14px 12px rgba(0,0,0,.45))}
 .cham-body img.on{opacity:1}
+/* its eyeball keeps one colour while the skin around it changes, and the pupil follows the pointer */
+.cham-eye{position:absolute;left:7.5%;top:23.602%;width:8.75%;height:17.391%;border-radius:50%;overflow:hidden;pointer-events:none;background:url(images/stash-cham-eye.png) center/100% 100% no-repeat}
+.cham-eye i{position:absolute;inset:0;background:url(images/stash-cham-pupil.png) 50% 50%/42.857% 42.857% no-repeat;transform:translate(calc(var(--px, -8.3) / 56 * 100%), calc(var(--py, 2.2) / 56 * 100%))}
 .cham-btn.hop .cham-body{animation:chamHop .55s var(--ease-out)}
 @keyframes chamBreathe{50%{transform:scale(1.01,1.028)}}
 @keyframes chamHop{40%{transform:translateY(-12%) rotate(-4deg)}}
@@ -5148,12 +5151,35 @@ stashGrid.innerHTML = STASH.map((f, i) => `<li class="fold" data-k="${f.k}" styl
   </button>
   <p class="fold-lock" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="9" rx="2.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/><circle cx="10" cy="13.4" r="1.2"/></svg><b>Locked for now</b><span>Expect the files on ${STASH_UNTIL}.</span></p></li>`).join('') + `<li class="cham">
   <p class="cham-note" aria-hidden="true"><span class="cn-hover">Point at a folder. I’ll match it.</span><span class="cn-touch">Tap me. I change colour.</span><svg viewBox="0 0 54 40"><path d="M4 8c16-6 34 2 42 22M46 30l-1.5-9M46 30l-8.5-4.5"/></svg></p>
-  <button class="cham-btn" id="chamBtn" type="button" aria-label="The felt chameleon. Change its colour"><span class="cham-body">${['green', ...STASH.map(f => f.k)].map(k => `<img src="images/stash-cham-${k}.webp" data-k="${k}" alt="" width="640" height="322" loading="lazy" decoding="async" draggable="false"${k === 'green' ? ' class="on"' : ''}>`).join('')}</span></button></li>`;
+  <button class="cham-btn" id="chamBtn" type="button" aria-label="The felt chameleon. Change its colour"><span class="cham-body">${['green', ...STASH.map(f => f.k)].map(k => `<img src="images/stash-cham-${k}.webp" data-k="${k}" alt="" width="640" height="322" loading="lazy" decoding="async" draggable="false"${k === 'green' ? ' class="on"' : ''}>`).join('')}<span class="cham-eye" aria-hidden="true"><i></i></span></span></button></li>`;
 $('#stashN').textContent = STASH.length + ' folders';
 
 /* the chameleon takes the colour of the folder you point at */
 const chamBtn = $('#chamBtn'), chamImgs = [...chamBtn.querySelectorAll('img')];
 let chamK = 'green', chamT = 0;
+/* the chameleon's eye follows the pointer (or a finger), and goes back to looking ahead when it leaves */
+const chamEye = chamBtn.querySelector('.cham-eye');
+const CE = {x:-8.3, y:2.2, tx:-8.3, ty:2.2, raf:0, back:0};
+function chamLook(){
+  CE.raf = 0; const k = reduce ? 1 : .2;
+  CE.x += (CE.tx - CE.x) * k; CE.y += (CE.ty - CE.y) * k;
+  chamEye.style.setProperty('--px', CE.x.toFixed(2)); chamEye.style.setProperty('--py', CE.y.toFixed(2));
+  if (Math.abs(CE.tx - CE.x) > .03 || Math.abs(CE.ty - CE.y) > .03) CE.raf = requestAnimationFrame(chamLook);
+}
+const chamGo = () => { if (!CE.raf) CE.raf = requestAnimationFrame(chamLook); };
+function chamAim(e){
+  const r = chamEye.getBoundingClientRect();
+  if (!r.width || r.bottom < -200 || r.top > innerHeight + 200) return;
+  clearTimeout(CE.back);
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy);
+  const f = Math.min(1, d / (r.width * 3 + 120)), R = 14;
+  CE.tx = d > 1 ? dx / d * f * R : 0; CE.ty = d > 1 ? dy / d * f * R : 0; chamGo();
+}
+const chamRest = () => { CE.tx = -8.3; CE.ty = 2.2; chamGo(); };
+addEventListener('pointermove', chamAim, {passive:true});
+addEventListener('pointerdown', chamAim, {passive:true});
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse'){ clearTimeout(CE.back); CE.back = setTimeout(chamRest, 2000); } }, {passive:true});
+document.documentElement.addEventListener('mouseleave', chamRest);
 function chamTo(k){
   clearTimeout(chamT);
   if (k !== chamK){ chamK = k; chamImgs.forEach(im => im.classList.toggle('on', im.dataset.k === k)); }
