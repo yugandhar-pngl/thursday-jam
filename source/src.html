@@ -503,6 +503,7 @@ a.sc:hover .sc-go svg{transform:translate(2px,-2px)}
 .sw-row small{display:block;font-size:12.5px;color:#5C5661}
 .sw-dl{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1B1920;color:#F3ECDF;transition:transform .3s var(--ease-out)}
 .sw-dl:hover{transform:translateY(-2px)}
+.sw-dl[disabled]{opacity:.5}
 .sw-dl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* AI news */
 .sn-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 14px;font-size:13.5px;font-weight:500;opacity:.86}
@@ -3201,7 +3202,8 @@ function sdCards(f){
     return `<li class="sci${w.wide ? ' wide' : ''}" style="--i:${i};--sr:${(i % 3 - 1) * 3}deg"><div class="sc sw">
       <span class="sw-img"><img src="${thumb}" alt="" loading="lazy" decoding="async"></span>
       <div class="sw-row"><div style="min-width:0"><h3>${w.t}</h3><small>${desk ? 'Desktop<span class="sw-px"> · 1536 × 1024</span>' : 'Phone<span class="sw-px"> · 934 × 1400</span>'}</small></div>
-      <a class="sw-dl" href="${full}" download="thursday-jam-${w.wall}.jpg" target="_blank" rel="noopener" aria-label="Download ${w.t}, ${desk ? 'desktop' : 'phone'} wallpaper">${DL}</a></div></div></li>`; }).join('')}</ul>`;
+      ${WEB ? `<a class="sw-dl" href="${full}" download="thursday-jam-${w.wall}.jpg" aria-label="Download ${w.t}, ${desk ? 'desktop' : 'phone'} wallpaper">${DL}</a>`
+            : `<button class="sw-dl" type="button" data-dl="${full}" data-fn="thursday-jam-${w.wall}.jpg" aria-label="Download ${w.t}, ${desk ? 'desktop' : 'phone'} wallpaper"${STASH_DL === null ? ' hidden' : ''}>${DL}</button>`}</div></div></li>`; }).join('')}</ul>`;
   if (f.k === 'news') return '<div id="snBox"></div>';
   return `<ul class="sd-grid">${f.items.map((it, i) => {
     const st = `style="--i:${i};--sr:${(i % 3 - 1) * 3}deg"`;
@@ -3242,7 +3244,18 @@ function tmStart(card){
     T.iv = setInterval(() => { s--; big.textContent = s; if (s <= 0) tmStop(card, 'Done. Back to it.'); }, 1000);
   }
 }
+/* inside Claude a page can't hand over a file by itself: the wallpaper goes through the downloads capability, which asks the viewer first */
+let STASH_DL;
+async function wallSave(btn){
+  const d = await (window.claude && window.claude.use ? window.claude.use('downloads') : null);
+  if (!d){ STASH_DL = null; sdBody.querySelectorAll('[data-dl]').forEach(b => b.hidden = true); return; }
+  btn.disabled = true;
+  try { const blob = await (await fetch(btn.dataset.dl)).blob(); await d.save({filename:btn.dataset.fn, data:blob}); }
+  catch(e){ if (e && ['unavailable', 'host_unavailable', 'not_granted', 'capability_disabled', 'capability_removed'].includes(e.code)){ STASH_DL = null; sdBody.querySelectorAll('[data-dl]').forEach(b => b.hidden = true); } }
+  finally { btn.disabled = false; }
+}
 sdBody.addEventListener('click', e => {
+  const w = e.target.closest('[data-dl]'); if (w){ wallSave(w); return; }
   const b = e.target.closest('.sc-btn'); if (b){ const card = b.closest('.sc'); card.T ? tmStop(card) : tmStart(card); return; }
   const a = e.target.closest('a[data-go]'); if (a){ e.preventDefault(); const p = a.dataset.go; sdClose(true); setTimeout(() => stashGo(p), reduce ? 0 : 360); }
 });
