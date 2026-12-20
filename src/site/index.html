@@ -527,6 +527,10 @@ html,body{transition:background-color .8s var(--ease-out)}
 .jar.live .j3img{visibility:hidden}
 .j3light{position:absolute;left:-10%;top:-8%;width:120%;height:112%;pointer-events:none;background:var(--j3L);-webkit-mask:var(--mk) 0 0/100% 100% no-repeat;mask:var(--mk) 0 0/100% 100% no-repeat;display:none}
 .jar.live .j3light{display:block}
+/* on touch screens the jar turns by playing ready-drawn frames of this same 3D jar (19 steps, 0 to 180 degrees): phones can't draw the live 3D one well */
+.j3f{position:absolute;left:-10%;top:-8%;width:120%;height:112%;pointer-events:none;display:none;background-repeat:no-repeat;background-size:500% 400%}
+.jar.live .j3f{display:block}
+.ff .jar.live .j3light,.ff .jar .j3s{display:none}
 .jar:not(.live) .j3s{display:none}
 .j3s{position:absolute;left:0;top:0;width:300px;height:522px;transform-origin:0 0;transform:scale3d(var(--k,.57),var(--k,.57),var(--k,.57)) translateY(-8px);transform-style:preserve-3d;pointer-events:none}
 .j3t,.j3r{position:absolute;inset:0;transform-style:preserve-3d}
@@ -5455,8 +5459,22 @@ const ptShade = a => {   /* light from the front left: the shade and the shine o
   const L = Math.max(0, Math.cos((a + 40) * RAD));
   return [Math.min(.82, .64 * (1 - (.28 + .72 * L)) + .2 * Math.pow(Math.abs(Math.sin(a * RAD)), 6)), .3 * Math.exp(-Math.pow((a + 24) / 10, 2)) + .1 * Math.exp(-Math.pow((a + 24) / 28, 2))];
 };
+const PT_FF = matchMedia('(hover:none), (pointer:coarse)').matches;
+if (PT_FF) ptStage.classList.add('ff');
+/* load a jar's frames ahead of time (the jar in front, and any jar about to turn) */
+function ptPreload(k){
+  const P = PJ[k]; if (!PT_FF) return Promise.resolve();
+  if (!P.fready){ const im = new Image(); P.fready = new Promise(ok => { im.onload = () => { P.fok = true; ok(); }; im.onerror = ok; }); im.src = `images/j3-turn-${ptSlug(PT_JARS[k])}.webp`; P.fimg = im; }
+  return P.fready;
+}
 function ptBuild3d(k){
   const P = PJ[k]; if (P.built) return; P.built = true;
+  if (PT_FF){
+    P.f = document.createElement('span'); P.f.className = 'j3f'; P.f.setAttribute('aria-hidden', 'true');
+    P.f.style.backgroundImage = `url(images/j3-turn-${ptSlug(PT_JARS[k])}.webp)`;
+    P.el.insertBefore(P.f, P.el.querySelector('.j3s'));
+    P.lit = -1; ptRelight(P); return;
+  }
   const j = PT_JARS[k], b = PT_BUILD[j.img] || {}, out = [], f = n => +n.toFixed(2);
   const GL = 'images/j3-glass.webp', NK = 'images/j3-neck.webp', LD = 'images/j3-lid.webp', JM = b.jam ? `images/j3-jam-${b.jam}.webp` : '';
   const FROST = 'linear-gradient(rgba(222,230,240,.2),rgba(222,230,240,.2))';
@@ -5499,6 +5517,11 @@ function ptBuild3d(k){
   P.lit = -1; ptRelight(P);
 }
 function ptRelight(P){
+  if (PT_FF){
+    if (!P.f) return;
+    const i = Math.max(0, Math.min(18, Math.round(P.ang / 10))); if (i === P.lit) return; P.lit = i;
+    P.f.style.backgroundPosition = `${(i % 5) * 25}% ${(Math.floor(i / 5) * 100 / 3).toFixed(3)}%`; return;
+  }
   const t = Math.round(P.ang * 4) / 4; if (t === P.lit) return; P.lit = t;
   P.r3.style.transform = `rotateY(${t}deg)`;
 }
@@ -5529,7 +5552,9 @@ function ptTabsTo(st){
 let ptS = reduce ? 0 : -4.2, ptT = 0, ptAct = -1, ptSeen = false, ptLast = 0, ptTilt = 0, ptTiltT = 0, ptRaf = 0, ptDrag = false, ptPend = -1, ptStarted = reduce;
 const smooth = x => x * x * (3 - 2 * x), clampT = v => Math.max(0, Math.min(PT_JARS.length - 1, v));
 function ptTurn(i, on){
-  const j = PJ[i]; ptLive(i, true);
+  const j = PJ[i];
+  if (PT_FF && on && !j.fok){ ptPreload(i).then(() => { j.fok = true; if (ptAct === i || j.tgt) ptTurn(i, true); }); return; }   /* wait for its frames, then turn */
+  ptLive(i, true);
   j.a0 = j.ang; j.t0 = performance.now(); j.tgt = on ? 180 : 0; j.el.setAttribute('aria-pressed', String(on));
   if (on){ const d = PT_JARS[i]; ptSay.textContent = `${d.t}. ${PT_STAGES[d.st].name}. ${d.d}`;
     if (d.fruit && !reduce){ j.el.classList.remove('hop'); void j.el.offsetWidth; j.el.classList.add('hop'); setTimeout(() => j.el.classList.remove('hop'), 800); } }
@@ -5538,7 +5563,7 @@ function ptTurn(i, on){
 function ptActivate(i){
   if (i === ptAct) return;
   if (ptAct >= 0 && PJ[ptAct].tgt) ptTurn(ptAct, false);
-  ptAct = i;
+  ptAct = i; ptPreload(i);
   JARS.forEach((el, k) => k === i ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current'));
   ptTabsTo(PT_JARS[i].st);
 }
