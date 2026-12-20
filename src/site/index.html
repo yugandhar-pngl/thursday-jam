@@ -3231,6 +3231,29 @@ else feed.addEventListener('scroll', () => { clearTimeout(feedT); feedT = setTim
 /* turning a tablet or resizing a window across the line: show the same jam in the other layout */
 feedMQ.addEventListener('change', () => { if (feedOn()) feedTo(active, {instant:true}); else swapCover(ITEMS[active], true); });
 feed.addEventListener('keydown', e => { const c = e.target.closest('.fc-in'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openItem(ITEMS[+c.dataset.i]); } });
+/* a nudge on phones: the first card lifts so the next one peeks in from below, then lands again, so people see the cards scroll up.
+   Plays when the Jams page opens, once more if nobody has scrolled a few seconds later, and never again once they have */
+let feedUsed = false, feedNudges = 0, feedNudgeT = 0, feedAnims = [];
+function feedNudge(){
+  clearTimeout(feedNudgeT);
+  if (reduce || feedUsed || feedNudges >= 2 || !feedOn() || page !== 'jams' || sheetOpen || profOpen || document.hidden || feed.scrollTop > 2 || !feed.children[1]) return;
+  const h = feed.clientHeight; if (!h) return;
+  feedNudges++;
+  const up = `translateY(${-Math.round(h * .26)}px)`, hop = `translateY(${-Math.round(h * .03)}px)`, rest = 'translateY(0)';
+  feedAnims = [...feed.children].slice(0, 2).map(c => c.animate([
+    {transform:rest, easing:'cubic-bezier(.3,.05,.2,1)'},
+    {transform:up, offset:.36},
+    {transform:up, offset:.5, easing:'cubic-bezier(.55,0,.75,.4)'},
+    {transform:rest, offset:.8, easing:'cubic-bezier(.2,.6,.4,1)'},
+    {transform:hop, offset:.9, easing:'cubic-bezier(.5,0,.7,.6)'},
+    {transform:rest}
+  ], {duration:1500}));
+  feedAnims[0].onfinish = () => { feedAnims = []; if (feedNudges < 2) feedNudgeT = setTimeout(feedNudge, 7000); };
+}
+function feedNudgeSoon(ms){ clearTimeout(feedNudgeT); feedNudgeT = setTimeout(feedNudge, ms); }
+function feedTouched(){ if (feedUsed) return; feedUsed = true; clearTimeout(feedNudgeT); feedAnims.forEach(a => a.cancel()); feedAnims = []; }
+['pointerdown', 'wheel', 'keydown'].forEach(t => feed.addEventListener(t, feedTouched, {passive:true}));
+feed.addEventListener('scroll', () => { if (feed.scrollTop > 2) feedTouched(); }, {passive:true});
 
 /* ---------- Strip ---------- */
 const film = $('#film');
@@ -3346,6 +3369,7 @@ function showPage(p, opts = {}){
   setHeader();
   if (!opts.keepHash){ try { history.replaceState(null, '', '#' + p); } catch(e){} }
   if (p === 'jams') requestAnimationFrame(() => { fitThumbs(); centerThumb(); });
+  if (p === 'jams' && changed && ready) feedNudgeSoon(900);
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (sheetOpen) closeSheet(true); if (profOpen) closeProf(true); showPage(t.dataset.page); }));
 const mqTabs = matchMedia('(min-width:721px)');
@@ -5819,6 +5843,7 @@ function finish(){
   ready = true;
   setTimeout(() => { loader.classList.add('out'); $('#app').classList.add('ready'); }, reduce ? 0 : 480);
   setTimeout(() => { waveAllAt = performance.now(); peekStart(); }, reduce ? 0 : 1300);
+  setTimeout(() => feedNudgeSoon(0), reduce ? 0 : 2100);
   setTimeout(() => { loader.remove(); if (SHEETS[location.hash.slice(1)]) route(); }, reduce ? 0 : 1460);
 }
 function ldTick(){
