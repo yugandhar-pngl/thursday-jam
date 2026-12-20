@@ -417,7 +417,7 @@ html,body{transition:background-color .8s var(--ease-out)}
 .cham-note svg{width:50px;height:36px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .cn-touch{display:none}
 @media (hover:none){ .cn-hover{display:none} .cn-touch{display:inline} }
-.cham-btn{position:relative;flex:none;width:clamp(230px,25vw,320px);aspect-ratio:640/322;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transform:scaleX(var(--face,1));transition:transform .6s var(--ease-out)}
+.cham-btn{position:relative;flex:none;width:clamp(230px,25vw,320px);aspect-ratio:640/322;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .cham-btn:focus-visible{outline:2px solid var(--yellow);outline-offset:6px;border-radius:20px}
 .cham-body{position:absolute;inset:0;transform-origin:60% 92%;animation:chamBreathe 4.4s ease-in-out infinite}
 .cham-body img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 14px 12px rgba(0,0,0,.45))}
@@ -444,6 +444,20 @@ html,body{transition:background-color .8s var(--ease-out)}
   .cham-body,.fold-live i{animation:none}
   .stash:not(.in) .fold,.stash:not(.in) .pk-i{opacity:1;translate:none}
 }
+
+/* locked for now: a felt note over the folder */
+.fold-lock{position:absolute;z-index:3;left:50%;top:16%;width:max-content;max-width:min(230px,calc(100cqw + 40px));display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:1px;padding:12px 15px 12px 12px;border-radius:14px;background:#F3ECDF;color:#1B1920;text-align:left;
+  box-shadow:0 16px 26px -12px rgba(0,0,0,.7),0 3px 6px rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translateX(calc(-50% + var(--nx,0px))) translateY(10px) scale(.86) rotate(-2deg);transition:opacity .2s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.fold-lock::after{content:'';position:absolute;inset:5px;border-radius:10px;border:1.5px dashed rgba(110,92,70,.35)}
+.fold-lock svg{grid-row:1 / span 2;width:30px;height:30px;padding:5px;border-radius:50%;background:#1B1920;fill:none;stroke:#F3ECDF;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fold-lock svg circle{fill:#F3ECDF;stroke:none}
+.fold-lock b{font-size:14px;font-weight:600;line-height:1.25}
+.fold-lock span{font-size:13px;line-height:1.35;color:#4D4853}
+.fold.lock .fold-lock{opacity:1;transform:translateX(calc(-50% + var(--nx,0px))) translateY(0) scale(1) rotate(-2deg)}
+.fold.nope .fold-btn{animation:stashNope .5s ease}
+@keyframes stashNope{20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}}
+@media (max-width:720px){ .fold-lock{top:8%;padding:10px 12px 10px 10px;column-gap:8px} .fold-lock svg{width:26px;height:26px} .fold-lock b{font-size:13px} .fold-lock span{font-size:12px} }
+@media (prefers-reduced-motion:reduce){ .fold.nope .fold-btn{animation:none} .fold-lock{transition:opacity .2s} }
 
 /* an open folder: the felt opens up in front of the page and what is filed in it comes out as cards */
 .sd{position:fixed;inset:0;z-index:44;display:grid;place-items:center;padding:24px}
@@ -1208,6 +1222,7 @@ __LOADER__
             <div class="stash-meta"><span class="stash-n" id="stashN"></span><button class="stash-add" id="stashAdd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add a find</button></div>
           </header>
           <ul class="stash-grid" id="stashGrid" aria-label="Folders"></ul>
+          <p class="sr" id="stashMsg" role="status" aria-live="polite"></p>
         </div>
       </section>
     </section>
@@ -3137,22 +3152,26 @@ const STASH = [
   {k:'news', name:'AI news', c:'#489CB0', live:true, blurb:'The AI stories people are talking about from the last three days, fresh each time you open it.',
     peek:[['paper', 48, 1, 44, -8, -14, 11], ['robot', 50, 35, 48, 3, -3, 15], ['star', 42, 57, 64, 12, 24, 12]]}
 ];
+/* locked for now: hovering still plays, a click says when the files arrive. Set STASH_LOCKED to false to open the folders */
+const STASH_LOCKED = true, STASH_UNTIL = '2\u00a0January\u00a02027';
+if (STASH_LOCKED) $('#stash .t2-sub').textContent = 'Five felt folders of things we keep close at hand. Point at one to peek inside.';
 const stashEl = $('#stash'), stashGrid = $('#stashGrid'), sd = $('#sd'), sdPanel = $('#sdPanel'), sdBody = $('#sdBody');
 const escH = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const stashCount = f => f.live ? 'Live' : f.items.length + ' items';
 const peekSrc = (f, p) => p[7] ? `images/${p[0]}-ps.jpg` : `images/stash-${p[0]}.webp`;
 stashGrid.innerHTML = STASH.map((f, i) => `<li class="fold" data-k="${f.k}" style="--i:${i}">
-  <button class="fold-btn" type="button" aria-haspopup="dialog" aria-label="${f.name}, ${stashCount(f)}. Open the folder">
+  <button class="fold-btn" type="button" aria-label="${f.name}. ${STASH_LOCKED ? 'Locked until ' + STASH_UNTIL : stashCount(f) + '. Open the folder'}"${STASH_LOCKED ? '' : ' aria-haspopup="dialog"'}>
     <span class="fold-shadow"></span>
     <img class="fold-back" src="images/stash-${f.k}-back.webp" alt="" width="480" height="357" loading="lazy" decoding="async" draggable="false">
     <span class="fold-peek">${f.peek.map((p, j) => `<img class="pk-i${p[7] ? ' ph' : ''}" src="${peekSrc(f, p)}" alt="" loading="lazy" decoding="async" draggable="false" style="--sh:${p[1]};--sx:${p[2]}%;--sb:${p[3]}%;--sr0:${p[4]}deg;--sr2:${p[5]}deg;--sup:${p[6]};--sdl:${j * 55}ms">`).join('')}</span>
     <span class="fold-front"><img src="images/stash-${f.k}-front.webp" alt="" width="480" height="309" loading="lazy" decoding="async" draggable="false"><span class="fold-label"><b>${f.name}</b><small>${f.live ? '<span class="fold-live"><i></i>Live</span>' : stashCount(f)}</small></span></span>
-  </button></li>`).join('') + `<li class="cham">
+  </button>
+  <p class="fold-lock" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="9" rx="2.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/><circle cx="10" cy="13.4" r="1.2"/></svg><b>Locked for now</b><span>Expect the files on ${STASH_UNTIL}.</span></p></li>`).join('') + `<li class="cham">
   <p class="cham-note" aria-hidden="true"><span class="cn-hover">Point at a folder. I’ll match it.</span><span class="cn-touch">Tap me. I change colour.</span><svg viewBox="0 0 54 40"><path d="M4 8c16-6 34 2 42 22M46 30l-1.5-9M46 30l-8.5-4.5"/></svg></p>
   <button class="cham-btn" id="chamBtn" type="button" aria-label="The felt chameleon. Change its colour"><span class="cham-body">${['green', ...STASH.map(f => f.k)].map(k => `<img src="images/stash-cham-${k}.webp" data-k="${k}" alt="" width="640" height="322" loading="lazy" decoding="async" draggable="false"${k === 'green' ? ' class="on"' : ''}>`).join('')}</span></button></li>`;
 $('#stashN').textContent = STASH.length + ' folders';
 
-/* the chameleon takes the colour of the folder you point at, and turns to face it */
+/* the chameleon takes the colour of the folder you point at */
 const chamBtn = $('#chamBtn'), chamImgs = [...chamBtn.querySelectorAll('img')];
 let chamK = 'green', chamT = 0;
 function chamTo(k){
@@ -3160,7 +3179,6 @@ function chamTo(k){
   if (k !== chamK){ chamK = k; chamImgs.forEach(im => im.classList.toggle('on', im.dataset.k === k)); }
   if (k !== 'green') chamT = setTimeout(() => chamTo('green'), 9000);
 }
-function chamFace(x){ const r = chamBtn.getBoundingClientRect(); if (r.width) chamBtn.style.setProperty('--face', x > r.left + r.width * .5 ? -1 : 1); }
 function chamHop(){ if (reduce) return; chamBtn.classList.remove('hop'); void chamBtn.offsetWidth; chamBtn.classList.add('hop'); }
 chamBtn.addEventListener('animationend', () => chamBtn.classList.remove('hop'));
 chamBtn.addEventListener('click', () => { const ks = STASH.map(f => f.k), n = ks[(ks.indexOf(chamK) + 1) % ks.length]; chamTo(n); chamHop(); });
@@ -3170,7 +3188,7 @@ const FOLDS = [...stashGrid.querySelectorAll('.fold')];
 const fine = matchMedia('(hover:hover) and (pointer:fine)');
 FOLDS.forEach((li, i) => {
   const btn = li.querySelector('.fold-btn'), f = STASH[i];
-  const hot = on => { li.classList.toggle('hot', on); if (on){ chamTo(f.k); const r = btn.getBoundingClientRect(); chamFace(r.left + r.width / 2); } };
+  const hot = on => { li.classList.toggle('hot', on); if (on) chamTo(f.k); };
   btn.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') hot(true); });
   btn.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch' || reduce) return;
@@ -3180,8 +3198,26 @@ FOLDS.forEach((li, i) => {
   btn.addEventListener('pointerleave', () => { if (SD.li !== li) hot(false); btn.style.removeProperty('--ty'); btn.style.removeProperty('--tx'); });
   btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) hot(true); });
   btn.addEventListener('blur', () => { if (SD.li !== li) hot(false); });
-  btn.addEventListener('click', () => { hot(true); setTimeout(() => sdOpen(i), fine.matches || reduce ? 0 : 170); });
+  btn.addEventListener('click', () => {
+    hot(true);
+    if (!STASH_LOCKED){ setTimeout(() => sdOpen(i), fine.matches || reduce ? 0 : 170); return; }
+    stashLocked(li, !fine.matches);
+  });
 });
+
+/* a locked folder: it gives a little shake and a felt note says when the files arrive */
+const stashMsg = $('#stashMsg');
+function stashLocked(li, touch){
+  const note = li.querySelector('.fold-lock'), board = stashEl.querySelector('.stash-board');
+  FOLDS.forEach(l => { if (l !== li){ l.classList.remove('lock'); clearTimeout(l.lockT); } });
+  li.classList.remove('nope'); void li.offsetWidth; li.classList.add('nope', 'lock');
+  /* keep the note inside the board: measured unscaled, from the folder's centre */
+  const f = li.getBoundingClientRect(), w = note.offsetWidth + 6, bd = board.getBoundingClientRect(), pad = 10, l = f.left + f.width / 2 - w / 2, r = l + w;
+  note.style.setProperty('--nx', Math.round(l < bd.left + pad ? bd.left + pad - l : r > bd.right - pad ? bd.right - pad - r : 0) + 'px');
+  stashMsg.textContent = ''; setTimeout(() => { stashMsg.textContent = `${STASH[FOLDS.indexOf(li)].name} is locked for now. Expect the files on ${STASH_UNTIL}.`; }, 60);
+  clearTimeout(li.lockT);
+  li.lockT = setTimeout(() => { li.classList.remove('lock'); if (touch) li.classList.remove('hot'); }, 3200);
+}
 
 /* filed in as the stash scrolls into view; now and then something in a folder gets nudged, as if someone is looking for it */
 let stashSeen = false;
