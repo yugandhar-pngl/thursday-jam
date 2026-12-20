@@ -601,6 +601,7 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pf-logos i{width:1px;height:40px;background:rgba(210,206,255,.28)}
 .pf-base{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 28px;margin-top:clamp(14px,2vw,22px);padding-top:14px;border-top:1.5px dashed rgba(210,206,255,.22);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9C95D6}
 .pf-note{flex:1 1 300px;max-width:52ch;margin:0;font-size:14px;font-weight:400;line-height:1.5;letter-spacing:0;text-transform:none;color:#A9A3DB;text-wrap:pretty}
+.pf-note .nw{white-space:nowrap}
 .pf-ver{position:relative;margin-left:auto;display:block;width:150px;aspect-ratio:300/92;background:url(images/foot-tag.webp) 0 0/100% 100% no-repeat;transform:rotate(-3deg);transform-origin:12% 50%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:pfSway 5s ease-in-out infinite}
 .pf-ver span{position:absolute;left:21%;right:4%;top:0;bottom:0;display:grid;place-items:center;font-family:'Caveat',cursive;font-weight:700;font-size:25px;letter-spacing:.01em;text-transform:none;color:#2A2430}
 @keyframes pfSway{50%{transform:rotate(1.5deg)}}
@@ -4025,7 +4026,7 @@ const pfHTML = () => `<footer class="pg-foot" aria-label="Thursday JAM, by The C
         <svg class="pf-jam" viewBox="0 0 373.6 335" role="img" aria-label="Thursday JAM"><use href="#isoMark"></use></svg>
       </div>
     </div>
-    <div class="pf-base"><p class="pf-note">${WEB ? 'No need to report bugs. Microsoft Clarity shows us where you get stuck, and we fix it within a week.' : 'No need to report bugs. Microsoft Clarity shows us where people get stuck on the public site, and we fix it within a week.'}</p><span class="pf-ver" title="Site version"><span>v${SITE_VERSION}</span></span></div>
+    <div class="pf-base"><p class="pf-note">${WEB ? 'No need to report bugs. Microsoft Clarity shows us where you get stuck, and we fix it every Thursday.' : 'No need to report bugs. Microsoft Clarity shows us where people get stuck on the public site, and we fix it every Thursday.'} <span class="nw">Current version: v${SITE_VERSION}.</span></p><span class="pf-ver" title="Site version"><span>v${SITE_VERSION}</span></span></div>
   </div>
 </footer>`;
 const PG_FOOT = ['pCal', 'pTeam'].map(id => {
