@@ -3578,7 +3578,17 @@ async function omPlace(name){
   if (!g) throw new Error('not-found');
   return {name:st ? st[0] : String(g.name || name).slice(0, 40), lat:g.latitude, lon:g.longitude};
 }
-const myPos = () => new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({lat:p.coords.latitude, lon:p.coords.longitude}), no, {timeout:12000, maximumAge:30 * 60e3}) : no(new Error('no-geo')));
+const myPos = () => new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({lat:p.coords.latitude, lon:p.coords.longitude}), no, {enableHighAccuracy:true, timeout:15000, maximumAge:10 * 60e3}) : no(new Error('no-geo')));
+/* the name of the place at your location (BigDataCloud's free lookup made for browsers); the time zone's city is not used,
+   because every place in India would then read "Kolkata" */
+async function omWhere(lat, lon){
+  try {
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&localityLanguage=en`, {signal:WX.ctrl.signal});
+    const j = await r.json();
+    const n = [j?.city, j?.locality, j?.principalSubdivision].find(v => typeof v === 'string' && v.trim());
+    return n ? wxTidy(n).slice(0, 40) : '';
+  } catch(e){ if (e?.name === 'AbortError') throw e; return ''; }
+}
 async function wxSyncWeb(force){
   if (WX.busy){ if (force){ WX.again = true; try { WX.ctrl && WX.ctrl.abort(); } catch(e){} } return; }
   WX.busy = true; WX.ctrl = new AbortController();
@@ -3592,12 +3602,12 @@ async function wxSyncWeb(force){
     let at;
     if (here) at = {...await myPos(), name:''};
     else try { at = await omPlace(place); } catch(e){ if (mine || place === 'Kerala' || e?.name === 'AbortError') throw e; place = 'Kerala'; at = KERALA; }
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at.lat.toFixed(3)}&longitude=${at.lon.toFixed(3)}&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=auto&forecast_days=1`, {signal:WX.ctrl.signal});
+    const [r, near] = await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at.lat.toFixed(3)}&longitude=${at.lon.toFixed(3)}&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=auto&forecast_days=1`, {signal:WX.ctrl.signal}), here ? omWhere(at.lat, at.lon) : '']);
     const w = await r.json(), code = Number(w?.current?.weather_code), tz = typeof w.timezone === 'string' ? w.timezone : '';
     if (!Number.isFinite(code)) throw new Error('bad-answer');
     if (savedPlace() !== mine) return;
     const hhmm = v => typeof v === 'string' && /T\d{2}:\d{2}/.test(v) ? v.slice(11, 16) : null;
-    const city = here ? (tz.split('/').pop() || 'Here').replace(/_/g, ' ') : at.name;
+    const city = here ? (near || 'Your location') : at.name;
     wxSet({place, label:here ? city : (/^kerala$/i.test(place) ? 'Kerala' : at.name), city, tz, cond:WMO(code), tempC:Number.isFinite(w.current.temperature_2m) ? Math.round(w.current.temperature_2m * 10) / 10 : null, sunrise:hhmm(w.daily?.sunrise?.[0]), sunset:hhmm(w.daily?.sunset?.[0]), at:Date.now()});
   } catch(e){
     if (!WX.again && e?.message === 'not-found' && mine && !here){
