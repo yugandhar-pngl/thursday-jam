@@ -757,6 +757,63 @@ button.lr:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
   .strip{padding-top:4px}
 }
 
+/* ---------- Phones: an edge-to-edge sky header, a curved page sheet below it, and a menu in Pangolin indigo ---------- */
+.mnav-btn,.mnav{display:none}
+.wx-pin{display:none}
+@media (max-width:720px){
+  #app{grid-template-rows:auto minmax(0,1fr);gap:0;padding-top:0;padding-bottom:max(10px, env(safe-area-inset-bottom,0px))}
+  .tabs{display:none}
+  .top.pad{padding-left:0;padding-right:0}
+  .top .bar-pill{gap:10px;border:0;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px, env(safe-area-inset-right,0px)) 26px max(14px, env(safe-area-inset-left,0px))}
+  .top .bar-pill::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:19px;z-index:0;background:var(--page);border-radius:20px 20px 0 0;pointer-events:none}
+  .top-logo{width:52px}
+  .peek{--ph:min(70px,calc((100vw - 210px) / 3.1))}
+  .wx-pop{top:calc(100% - 12px)}
+  /* where: the place shows first, then folds down to a pin */
+  .wx-label{position:relative;overflow:hidden;max-width:min(210px,100%);transition:opacity 1s .4s,background-color .2s,max-width .6s var(--ease-out),padding .6s var(--ease-out)}
+  .wx-label>b,.wx-label>.wx-t,.wx-label>.wx-cond,.wx-label>svg:not(.wx-pin){transition:opacity .35s}
+  .wx-pin{display:block;position:absolute;left:13px;top:50%;width:14px;height:14px;translate:0 -50%;opacity:0;transition:opacity .4s .2s}
+  .wx.mini .wx-label{max-width:40px;padding:0 13px}
+  .wx.mini .wx-label>b,.wx.mini .wx-label>.wx-t,.wx.mini .wx-label>.wx-cond,.wx.mini .wx-label>svg:not(.wx-pin),.wx.mini .wx-spin{opacity:0}
+  .wx.mini .wx-pin{opacity:1}
+  .wx.mini .wx-label.busy .wx-pin{display:block}
+  /* the menu button: a word and the candy box */
+  .mnav-btn{display:flex;flex:none;align-items:center;gap:9px;height:40px;padding:0 13px 0 15px;border-radius:999px;background:rgba(17,16,20,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ink);font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+  .mnav-btn svg{width:15px;height:15px;fill:currentColor}
+  .mnav-btn:active{background:rgba(17,16,20,.85)}
+  .mnav-btn:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+  @media (max-width:359px){ .mnav-btn{width:40px;padding:0;justify-content:center} .mnav-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} }
+  /* the menu: indigo, the pages numbered in the big serif, a curved edge over a darker band with the logo */
+  .mnav:not([hidden]){display:block;position:fixed;inset:0;z-index:70}
+  .mnav-sheet{height:100%;display:flex;flex-direction:column;background:#211640;transform:translateY(-100%);transition:transform .55s var(--ease)}
+  .mnav.open .mnav-sheet{transform:none}
+  .mnav-panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:#332466;color:#9787CC;border-radius:0 0 34px 34px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(20px, env(safe-area-inset-right,0px)) 22px max(20px, env(safe-area-inset-left,0px))}
+  .mnav-top{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:62px;padding-bottom:10px;border-bottom:1px solid rgba(151,135,204,.32)}
+  .mnav-cap,.mnav-x,.mnav-more button,.mnav-foot{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+  .mnav-x{display:flex;align-items:center;gap:9px;height:40px;margin-right:-6px;padding:0 6px;color:inherit}
+  .mnav-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+  .mnav-list{list-style:none;margin:0;padding:22px 0 26px;display:grid;gap:2px}
+  .mnav-list li{opacity:0;translate:0 14px;transition:opacity .45s var(--ease-out),translate .45s var(--ease-out)}
+  .mnav.open .mnav-list li{opacity:1;translate:0 0;transition-delay:calc(.2s + var(--i) * 55ms)}
+  .mnav-list button{display:flex;align-items:baseline;gap:16px;width:100%;padding:5px 0;text-align:left;color:inherit;-webkit-tap-highlight-color:transparent}
+  .mnav-n{flex:none;width:22px;font-size:12px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  .mnav-t{font-family:var(--display);font-size:clamp(40px,12.4vw,54px);font-weight:400;line-height:1.06;letter-spacing:-.02em}
+  .mnav-list [aria-current="page"] .mnav-t{font-style:italic}
+  .mnav-list button:active .mnav-t{opacity:.7}
+  .mnav-more{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:10px 0 16px;border-top:1px solid rgba(151,135,204,.32)}
+  .mnav-more button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:48px;padding:10px 0;text-align:left;color:inherit;line-height:1.3}
+  .mnav-more button span{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.8}
+  .mnav-more button span:empty{display:none}
+  .mnav-cta{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:999px;background:#9787CC;color:#332466;font-size:15px;font-weight:600}
+  .mnav-cta svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .mnav-cta:active{opacity:.85}
+  .mnav-x:focus-visible,.mnav-list button:focus-visible,.mnav-more button:focus-visible,.mnav-cta:focus-visible{outline:2px solid #9787CC;outline-offset:3px;border-radius:8px}
+  .mnav-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px max(22px, env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(22px, env(safe-area-inset-left,0px));color:#9787CC;opacity:0;transition:opacity .4s .25s}
+  .mnav.open .mnav-foot{opacity:1}
+  .mnav-foot .iso{width:58px;height:auto;flex:none}
+}
+@media (max-width:720px) and (prefers-reduced-motion:reduce){ .mnav-sheet,.mnav-list li,.mnav-foot{transition:none!important} }
+
 /* date block used in the notes */
 .tc-date{display:flex;align-items:flex-start;gap:14px;flex:none}
 .tc-num{font-family:var(--display);font-weight:300;line-height:.78;letter-spacing:-.04em}
@@ -787,8 +844,9 @@ __LOADER__
       <div class="wx-art" id="wxArt" aria-hidden="true" hidden><div class="wx-sky"></div><img class="wx-orb wx-sun" id="wxSun" src="images/sky-sun.webp" alt="" draggable="false"><img class="wx-orb wx-moon" id="wxMoon" src="images/sky-moon.webp" alt="" draggable="false" hidden></div>
       <a class="top-logo" href="#jams" id="brand" aria-label="Thursday JAM by Pangolin, back to the first card"><svg class="iso" viewBox="0 0 373.6 387.9" aria-hidden="true" focusable="false"><use href="#isoLogo"></use></svg></a>
       <ul class="peek" id="peek" aria-label="The Creative Studio says hi"></ul>
-      <div class="wx" id="wx" hidden><button class="wx-label" id="wxLabel" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="wxPop"><b></b><span class="wx-t"></span><span class="wx-cond"></span><span class="wx-spin" aria-hidden="true"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button></div>
+      <div class="wx" id="wx" hidden><button class="wx-label" id="wxLabel" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="wxPop"><svg class="wx-pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.6s4.6-4.3 4.6-7.8a4.6 4.6 0 1 0-9.2 0c0 3.5 4.6 7.8 4.6 7.8z"/><circle cx="8" cy="6.8" r="1.6"/></svg><b></b><span class="wx-t"></span><span class="wx-cond"></span><span class="wx-spin" aria-hidden="true"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button></div>
       <div class="top-tabs" id="topTabs"></div>
+      <button class="mnav-btn" id="mnavBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mnav"><span>Menu</span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="3" r="1.55"/><circle cx="8" cy="3" r="1.55"/><circle cx="13" cy="3" r="1.55"/><circle cx="3" cy="8" r="1.55"/><circle cx="8" cy="8" r="1.55"/><circle cx="13" cy="8" r="1.55"/><circle cx="3" cy="13" r="1.55"/><circle cx="8" cy="13" r="1.55"/><circle cx="13" cy="13" r="1.55"/></svg></button>
     </div>
     <div class="wx-pop" id="wxPop" role="dialog" aria-label="Choose the place for the sky" hidden>
       <label for="wxPlaceIn">Show the sky for</label>
@@ -980,6 +1038,26 @@ __LOADER__
   </section>
   <p class="rq-toast" id="rqToast" role="status"><i aria-hidden="true"></i><span></span></p>
 
+  <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="mnav-sheet">
+      <div class="mnav-panel">
+        <div class="mnav-top"><span class="mnav-cap">Thursday JAM</span><button class="mnav-x" id="mnavX" type="button"><span>Close</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
+        <ol class="mnav-list">
+          <li style="--i:0"><button type="button" data-page="jams"><span class="mnav-n">01</span><span class="mnav-t">Jams</span></button></li>
+          <li style="--i:1"><button type="button" data-page="calendar"><span class="mnav-n">02</span><span class="mnav-t">Calendar</span></button></li>
+          <li style="--i:2"><button type="button" data-page="requests"><span class="mnav-n">03</span><span class="mnav-t">Requests</span></button></li>
+          <li style="--i:3"><button type="button" data-page="team"><span class="mnav-n">04</span><span class="mnav-t">Team</span></button></li>
+        </ol>
+        <div class="mnav-more">
+          <button type="button" id="mnavNotes">Latest notes<span></span></button>
+          <button type="button" id="mnavCrew">Meet the crew</button>
+          <button type="button" id="mnavSky">Sky<span></span></button>
+        </div>
+        <button class="mnav-cta" id="mnavReq" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New request</button>
+      </div>
+      <div class="mnav-foot"><span>The Creative Studio</span><svg class="iso" viewBox="0 0 373.6 387.9" aria-hidden="true" focusable="false"><use href="#isoLogo"></use></svg></div>
+    </div>
+  </div>
   <nav class="tabs pad" id="bottomTabs" aria-label="Pages">
     <div class="tabbar" id="tabbar" role="tablist" aria-label="Pages">
       <button class="tab on" id="tabJams" type="button" role="tab" aria-selected="true" aria-controls="pJams" data-page="jams"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5.5" width="10" height="12" rx="2"></rect><path d="M7 2.5h8a2 2 0 0 1 2 2v10"></path></svg>Jams</button>
@@ -2695,6 +2773,58 @@ $('#calList').addEventListener('click', e => {
   $('#calView').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v, true); });
   let saved = 'grid'; try { saved = localStorage.getItem('tj-calview') || 'grid'; } catch(e){}
   setView(saved, false);
+}
+
+/* ---------- Phones: the menu ---------- */
+{
+const mnav = $('#mnav'), mnavBtn = $('#mnavBtn'), mqPhone = matchMedia('(max-width:720px)');
+const goPage = p => { const t = document.querySelector('#tabbar .tab[data-page="' + p + '"]'); if (t) t.click(); };
+const latest = () => { const t = iso(TODAY), past = JAMS.filter(j => j.date <= t); return past[past.length - 1] || JAMS[0]; };
+const dm = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+let mnavT = 0, mnavBack = null;
+function mnavOpen(){
+  if (!mqPhone.matches || !mnav.hidden) return;
+  clearTimeout(mnavT); mnavBack = document.activeElement;
+  const cur = document.documentElement.dataset.page || 'jams';
+  mnav.querySelectorAll('.mnav-list button').forEach(b => b.dataset.page === cur ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const j = latest(); $('#mnavNotes span').textContent = dm(j.date);
+  const sky = $('#wxLabel b'); $('#mnavSky').hidden = wx.hidden; $('#mnavSky span').textContent = sky ? sky.textContent : '';
+  mnav.hidden = false; mnavBtn.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => requestAnimationFrame(() => mnav.classList.add('open')));
+  setTimeout(() => (mnav.querySelector('[aria-current="page"]') || $('#mnavX')).focus({preventScroll:true}), 60);
+}
+function mnavClose(then){
+  if (mnav.hidden) return;
+  mnav.classList.remove('open'); mnavBtn.setAttribute('aria-expanded', 'false');
+  clearTimeout(mnavT);
+  mnavT = setTimeout(() => { mnav.hidden = true; if (then) then(); else if (mnavBack && mnavBack.focus) mnavBack.focus({preventScroll:true}); }, reduce ? 0 : 420);
+}
+mnavBtn.addEventListener('click', mnavOpen);
+$('#mnavX').addEventListener('click', () => mnavClose());
+mnav.querySelectorAll('.mnav-list button').forEach(b => b.addEventListener('click', () => { const p = b.dataset.page; mnavClose(() => { goPage(p); mnavBtn.focus({preventScroll:true}); }); }));
+$('#mnavNotes').addEventListener('click', () => mnavClose(() => { const id = latest().id; if (location.hash === '#' + id) route(); else location.hash = id; }));
+$('#mnavCrew').addEventListener('click', () => mnavClose(() => { goPage('team'); setTimeout(() => { const d = $('#fxDown'); if (d) d.click(); }, 450); }));
+$('#mnavSky').addEventListener('click', () => mnavClose(() => { if (!wx.hidden) wxLabel.click(); }));
+$('#mnavReq').addEventListener('click', () => mnavClose(() => { goPage('requests'); setTimeout(() => { const n = $('#rqNew'); if (n) n.click(); }, 420); }));
+mnav.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ e.preventDefault(); mnavClose(); return; }
+  if (e.key !== 'Tab') return;
+  const f = [...mnav.querySelectorAll('button:not([hidden])')].filter(b => b.offsetParent);
+  if (!f.length) return;
+  if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
+});
+const mnavMq = () => { if (!mqPhone.matches && !mnav.hidden){ mnav.classList.remove('open'); mnav.hidden = true; mnavBtn.setAttribute('aria-expanded', 'false'); } };
+if (mqPhone.addEventListener) mqPhone.addEventListener('change', mnavMq); else mqPhone.addListener(mnavMq);
+
+/* the place shows for a few seconds, then folds to a pin; a new place shows again first */
+let miniT = 0, lastPlace = '';
+const fold = () => { clearTimeout(miniT); wx.classList.remove('mini'); miniT = setTimeout(() => { if (mqPhone.matches && wxPop.hidden) wx.classList.add('mini'); else fold(); }, 5500); };
+new MutationObserver(() => {
+  if (!wx.classList.contains('on')) return;
+  const t = ($('#wxLabel b') || {}).textContent || '';
+  if (t !== lastPlace || !miniT){ lastPlace = t; fold(); }
+}).observe(wx, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class']});
 }
 
 /* ---------- Links: #jams, #calendar, #requests, #team, or a jam's notes ---------- */
