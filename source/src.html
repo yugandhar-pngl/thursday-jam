@@ -138,6 +138,22 @@ h1,h2,h3,p,ol,ul,figure{margin:0}
 .wx-msg{margin-top:8px;font-size:13px;line-height:1.5;color:var(--ink-soft)}
 .wx-msg:empty{display:none}
 .wx-note{margin-top:8px;font-size:13px;line-height:1.5;color:var(--ink-mute)}
+.wx-list{margin:8px 0 0;padding:5px;list-style:none;border-radius:12px;background:#1F1E25;border:1px solid #34333B;max-height:min(318px,50vh);overflow-y:auto;overscroll-behavior:contain}
+.wx-list[hidden]{display:none}
+.wx-opt{display:flex;align-items:center;gap:11px;min-height:48px;padding:7px 9px;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wx-opt.on{background:#2D2A3C}
+.wx-opin{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#332466;color:#D2CEFF}
+.wx-opin svg{width:15px;height:15px}
+.wx-ot{flex:1;min-width:0}
+.wx-on,.wx-os{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-on{font-size:15px;line-height:1.3;color:var(--ink)}
+.wx-on mark{background:none;color:var(--yellow);font-weight:600}
+.wx-os{margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--ink-soft)}
+.wx-tm{flex:none;font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.wx-hint{display:flex;justify-content:space-between;gap:8px;padding:7px 9px 3px;font-size:12px;color:var(--ink-soft);cursor:default}
+.wx-empty{padding:10px 9px;font-size:13px;line-height:1.45;color:var(--ink-soft);cursor:default}
+.wx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (hover:none){ .wx-hint{display:none} }
 @media (prefers-reduced-motion:reduce){ .wx-sun,.wx-star,.wx-cloud,.wx-drop,.wx-bolt,.wx-fog,.wx-sky,.wx-spin{animation:none!important} .wx-cloud{transform:translateX(var(--rx,30cqw))} .wx-drop{display:none} }
 
 
@@ -1234,7 +1250,8 @@ __LOADER__
     </div>
     <div class="wx-pop" id="wxPop" role="dialog" aria-label="Choose the place for the sky" hidden>
       <label for="wxPlaceIn">Show the sky for</label>
-      <div class="wx-row"><input id="wxPlaceIn" type="text" maxlength="60" placeholder="A city or state" autocomplete="off"><button class="wx-save" id="wxSave" type="button">Show</button></div>
+      <div class="wx-row"><input id="wxPlaceIn" type="text" maxlength="60" placeholder="A city or state" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wxList"><button class="wx-save" id="wxSave" type="button">Show</button></div>
+      <ul class="wx-list" id="wxList" role="listbox" aria-label="Matching places" hidden></ul><span class="wx-sr" id="wxSr" aria-live="polite"></span>
       <p class="wx-msg" id="wxMsg" aria-live="polite"></p>
       <button class="wx-here" id="wxHere" type="button">Use my time zone instead</button>
       <p class="wx-note">The sky follows the place the site was last opened from. Claude looks up the weather there with a web search every half hour.</p>
@@ -1995,7 +2012,7 @@ function wxDraw(){
   const n = CLOUDS_FOR[wxArt.dataset.cond]; wxClouds.forEach((c, i) => c.classList.toggle('in', i < n));
   wxArt.querySelector('.wx-bolt').style.setProperty('--bx', (30 + Math.random() * 30).toFixed(0) + '%');
   /* the label shows the place you picked straight away, with a spinner until its weather arrives */
-  const place = match ? (d.label || d.place || 'Kerala') : mine === '@here' ? 'Your location' : mine;
+  const place = wxShort(match ? (d.label || d.place || 'Kerala') : mine === '@here' ? 'Your location' : mine);
   const t = match && typeof d.tempC === 'number' ? Math.round(d.tempC) + '°' : '';
   const cond = !match ? (WX.fail === mine ? 'No live weather yet' : 'Looking up…') : WX.data ? COND_TXT[wxArt.dataset.cond] : '';
   wxLabel.classList.toggle('busy', WX.busy && !match);
@@ -2013,7 +2030,7 @@ function wxClean(v, place){
   if (tz) try { new Intl.DateTimeFormat('en-GB', {timeZone:tz}); } catch(e){ tz = ''; }
   const city = typeof v.city === 'string' ? v.city.slice(0, 40) : '';
   const temp = typeof v.tempC === 'number' && v.tempC > -70 && v.tempC < 60 ? Math.round(v.tempC * 10) / 10 : null;
-  return {place, label:(place.startsWith('the main city') ? city : place).slice(0, 40) || city || 'Here', city, tz, cond:v.cond, tempC:temp,
+  return {place, label:wxShort(place.startsWith('the main city') ? city : place).slice(0, 40) || city || 'Here', city, tz, cond:v.cond, tempC:temp,
     sunrise:hm(v.sunrise) !== null ? v.sunrise : null, sunset:hm(v.sunset) !== null ? v.sunset : null, at:Date.now()};
 }
 const wxAsk = place => `What is the weather right now in this place: "${place}"? If it is a state or region, use its largest city; if it names a time zone, use that zone's main city. Search the web for a current report. Reply with JSON only: {"city": the city you used, "tz": its IANA time zone, "cond": one of "clear", "partly", "cloudy", "rain", "storm", "snow", "fog", "tempC": the current temperature in Celsius as a number, or null, "sunrise": today's local sunrise as "HH:MM", "sunset": today's local sunset as "HH:MM"}.`;
@@ -2022,12 +2039,20 @@ const sameZone = (a, b) => !a || !b || a === b || minsIn(a) === minsIn(b);
 const WEB = !!window.JAM_WEB, CLAUDE_URL = 'https://claude.ai/artifact/56ZdaDcHaom3Y2Z4CoaavN';
 const WMO = c => c <= 1 ? 'clear' : c === 2 ? 'partly' : c === 3 ? 'cloudy' : c === 45 || c === 48 ? 'fog' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 95 ? 'storm' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : 'partly';
 const KERALA = {name:'Kerala', lat:9.9312, lon:76.2673};
+const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search?language=en&format=json&';
 async function omPlace(name){
   if (/^kerala$/i.test(name)) return KERALA;
-  const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(name), {signal:WX.ctrl.signal});
-  const g = (await r.json()).results?.[0];
-  if (!g || !Number.isFinite(g.latitude)) throw new Error('not-found');
-  return {name:String(g.name || name).slice(0, 40), lat:g.latitude, lon:g.longitude};
+  try { const k = JSON.parse(localStorage.getItem('jam-wx-geo') || 'null'); if (k && k.q === name && Number.isFinite(k.lat) && Number.isFinite(k.lon)) return {name:String(k.name).slice(0, 40), lat:k.lat, lon:k.lon}; } catch(e){}
+  /* an Indian state from the built-in list: its main city's weather, under the state's name */
+  const st = WX_PLACES.find(p => p[1] === 'State' && wxFold(p[0]) === wxFold(name));
+  const parts = (st ? st[5] + ', ' + st[0] : name).split(',').map(x => x.trim()).filter(Boolean);
+  const r = await fetch(GEO_URL + 'count=10&name=' + encodeURIComponent(parts[0] || name), {signal:WX.ctrl.signal});
+  const list = ((await r.json()).results || []).filter(g => Number.isFinite(g.latitude) && Number.isFinite(g.longitude));
+  /* "Hyderabad, Pakistan": the result whose region or country matches the words after the comma */
+  const want = parts.slice(1).map(wxFold), score = g => want.filter(w => [g.admin1, g.admin2, g.country, g.country_code].some(v => v && wxFold(v).startsWith(w))).length;
+  const g = list.reduce((b, x) => !b || score(x) > score(b) ? x : b, null);
+  if (!g) throw new Error('not-found');
+  return {name:st ? st[0] : String(g.name || name).slice(0, 40), lat:g.latitude, lon:g.longitude};
 }
 const myPos = () => new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({lat:p.coords.latitude, lon:p.coords.longitude}), no, {timeout:12000, maximumAge:30 * 60e3}) : no(new Error('no-geo')));
 async function wxSyncWeb(force){
@@ -2105,6 +2130,7 @@ addEventListener('resize', () => { if (!wx.hidden) wxDraw(); });
 /* change the place */
 const wxIn = $('#wxPlaceIn');
 function wxOpen(open){
+  wxListClose();
   wxPop.hidden = !open; wxLabel.setAttribute('aria-expanded', String(open)); $('.top').classList.toggle('pop', open);
   if (!open) return;
   const r = wxLabel.getBoundingClientRect(), h = $('.top').getBoundingClientRect();
@@ -2117,8 +2143,148 @@ function wxPick(v){
   WX.fail = ''; wxMsg.textContent = ''; wxOpen(false); wxDraw(); wxSync(true); wxLabel.focus({preventScroll:true});
 }
 wxLabel.addEventListener('click', () => wxOpen(wxPop.hidden));
-$('#wxSave').addEventListener('click', () => { const v = wxIn.value.replace(/["<>`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60); if (v) wxPick(v); else wxIn.focus(); });
-wxIn.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#wxSave').click(); } else if (e.key === 'Escape'){ wxOpen(false); wxLabel.focus(); } });
+const wxTidy = v => String(v).replace(/["<>`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+$('#wxSave').addEventListener('click', () => { const v = wxTidy(wxIn.value); if (v) wxPick(v); else wxIn.focus(); });
+/* ---------- suggestions while typing: a built-in list of places (instant, and the only source inside Claude),
+   plus Open-Meteo's place search on the public site for anything the list doesn't have ---------- */
+const WX_TZ = ["Asia/Kolkata", "Asia/Dubai", "Asia/Qatar", "Asia/Muscat", "Asia/Riyadh", "Asia/Kuwait", "Asia/Bahrain", "Asia/Singapore", "Asia/Kuala_Lumpur", "Asia/Bangkok", "Asia/Jakarta", "Asia/Makassar", "Asia/Manila", "Asia/Ho_Chi_Minh", "Asia/Hong_Kong", "Asia/Shanghai", "Asia/Taipei", "Asia/Seoul", "Asia/Tokyo", "Asia/Colombo", "Asia/Kathmandu", "Asia/Thimphu", "Asia/Dhaka", "Asia/Karachi", "Asia/Kabul", "Indian/Maldives", "Asia/Tashkent", "Asia/Almaty", "Asia/Tehran", "Asia/Baghdad", "Asia/Amman", "Asia/Beirut", "Asia/Jerusalem", "Europe/Istanbul", "Africa/Cairo", "Africa/Nairobi", "Africa/Lagos", "Africa/Accra", "Africa/Addis_Ababa", "Africa/Johannesburg", "Africa/Casablanca", "Africa/Dar_es_Salaam", "Africa/Kampala", "Indian/Mauritius", "Europe/London", "Europe/Dublin", "Europe/Paris", "Europe/Berlin", "Europe/Amsterdam", "Europe/Brussels", "Europe/Zurich", "Europe/Vienna", "Europe/Prague", "Europe/Warsaw", "Europe/Budapest", "Europe/Copenhagen", "Europe/Stockholm", "Europe/Oslo", "Europe/Helsinki", "Atlantic/Reykjavik", "Europe/Madrid", "Europe/Lisbon", "Europe/Rome", "Europe/Athens", "Europe/Bucharest", "Europe/Sofia", "Europe/Belgrade", "Europe/Zagreb", "Europe/Kyiv", "Europe/Moscow", "America/New_York", "America/Detroit", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "Pacific/Honolulu", "America/Anchorage", "America/Toronto", "America/Vancouver", "America/Edmonton", "America/Mexico_City", "America/Cancun", "America/Havana", "America/Bogota", "America/Lima", "America/Santiago", "America/Argentina/Buenos_Aires", "America/Sao_Paulo", "Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Perth", "Australia/Adelaide", "Pacific/Auckland", "Pacific/Fiji"];
+const WX_PLACES = "Kochi|Kerala|India|0|Cochin,Ernakulam|;Hyderabad|Telangana|India|0|Secunderabad|;Bengaluru|Karnataka|India|0|Bangalore|;Chennai|Tamil Nadu|India|0|Madras|;Mumbai|Maharashtra|India|0|Bombay|;New Delhi|Delhi|India|0||;Kolkata|West Bengal|India|0|Calcutta|;Pune|Maharashtra|India|0|Poona|;Thiruvananthapuram|Kerala|India|0|Trivandrum|;Kozhikode|Kerala|India|0|Calicut|;Thrissur|Kerala|India|0|Trichur|;Kannur|Kerala|India|0|Cannanore|;Kollam|Kerala|India|0|Quilon|;Alappuzha|Kerala|India|0|Alleppey|;Kottayam|Kerala|India|0||;Palakkad|Kerala|India|0|Palghat|;Malappuram|Kerala|India|0||;Munnar|Kerala|India|0||;Ahmedabad|Gujarat|India|0||;Surat|Gujarat|India|0||;Vadodara|Gujarat|India|0|Baroda|;Rajkot|Gujarat|India|0||;Gandhinagar|Gujarat|India|0||;Jaipur|Rajasthan|India|0||;Jodhpur|Rajasthan|India|0||;Udaipur|Rajasthan|India|0||;Lucknow|Uttar Pradesh|India|0||;Kanpur|Uttar Pradesh|India|0||;Agra|Uttar Pradesh|India|0||;Varanasi|Uttar Pradesh|India|0|Banaras,Benares|;Prayagraj|Uttar Pradesh|India|0|Allahabad|;Noida|Uttar Pradesh|India|0||;Ghaziabad|Uttar Pradesh|India|0||;Gurugram|Haryana|India|0|Gurgaon|;Faridabad|Haryana|India|0||;Chandigarh|Chandigarh|India|0||;Amritsar|Punjab|India|0||;Ludhiana|Punjab|India|0||;Jalandhar|Punjab|India|0||;Shimla|Himachal Pradesh|India|0||;Dehradun|Uttarakhand|India|0||;Rishikesh|Uttarakhand|India|0||;Srinagar|Jammu and Kashmir|India|0||;Jammu|Jammu and Kashmir|India|0||;Leh|Ladakh|India|0||;Bhopal|Madhya Pradesh|India|0||;Indore|Madhya Pradesh|India|0||;Gwalior|Madhya Pradesh|India|0||;Jabalpur|Madhya Pradesh|India|0||;Raipur|Chhattisgarh|India|0||;Nagpur|Maharashtra|India|0||;Nashik|Maharashtra|India|0||;Aurangabad|Maharashtra|India|0|Chhatrapati Sambhajinagar|;Thane|Maharashtra|India|0||;Navi Mumbai|Maharashtra|India|0||;Kolhapur|Maharashtra|India|0||;Panaji|Goa|India|0|Panjim|;Margao|Goa|India|0|Madgaon|;Mysuru|Karnataka|India|0|Mysore|;Mangaluru|Karnataka|India|0|Mangalore|;Hubballi|Karnataka|India|0|Hubli|;Belagavi|Karnataka|India|0|Belgaum|;Coimbatore|Tamil Nadu|India|0||;Madurai|Tamil Nadu|India|0||;Tiruchirappalli|Tamil Nadu|India|0|Trichy|;Salem|Tamil Nadu|India|0||;Tirunelveli|Tamil Nadu|India|0||;Vellore|Tamil Nadu|India|0||;Ooty|Tamil Nadu|India|0|Udhagamandalam|;Puducherry|Puducherry|India|0|Pondicherry|;Visakhapatnam|Andhra Pradesh|India|0|Vizag|;Vijayawada|Andhra Pradesh|India|0||;Guntur|Andhra Pradesh|India|0||;Tirupati|Andhra Pradesh|India|0||;Amaravati|Andhra Pradesh|India|0||;Warangal|Telangana|India|0||;Bhubaneswar|Odisha|India|0||;Cuttack|Odisha|India|0||;Puri|Odisha|India|0||;Patna|Bihar|India|0||;Gaya|Bihar|India|0||;Ranchi|Jharkhand|India|0||;Jamshedpur|Jharkhand|India|0||;Guwahati|Assam|India|0||;Shillong|Meghalaya|India|0||;Gangtok|Sikkim|India|0||;Darjeeling|West Bengal|India|0||;Siliguri|West Bengal|India|0||;Imphal|Manipur|India|0||;Aizawl|Mizoram|India|0||;Agartala|Tripura|India|0||;Kohima|Nagaland|India|0||;Itanagar|Arunachal Pradesh|India|0||;Port Blair|Andaman and Nicobar Islands|India|0|Sri Vijaya Puram|;Kavaratti|Lakshadweep|India|0||;Kerala|State|India|0||Kochi;Telangana|State|India|0||Hyderabad;Karnataka|State|India|0||Bengaluru;Tamil Nadu|State|India|0||Chennai;Maharashtra|State|India|0||Mumbai;West Bengal|State|India|0||Kolkata;Gujarat|State|India|0||Ahmedabad;Rajasthan|State|India|0||Jaipur;Uttar Pradesh|State|India|0||Lucknow;Punjab|State|India|0||Ludhiana;Haryana|State|India|0||Gurugram;Goa|State|India|0||Panaji;Andhra Pradesh|State|India|0||Visakhapatnam;Odisha|State|India|0||Bhubaneswar;Bihar|State|India|0||Patna;Assam|State|India|0||Guwahati;Madhya Pradesh|State|India|0||Indore;Dubai|Dubai|United Arab Emirates|1||;Abu Dhabi|Abu Dhabi|United Arab Emirates|1||;Sharjah|Sharjah|United Arab Emirates|1||;Doha||Qatar|2||;Muscat||Oman|3||;Riyadh||Saudi Arabia|4||;Jeddah||Saudi Arabia|4||;Kuwait City||Kuwait|5||;Manama||Bahrain|6||;Singapore||Singapore|7||;Kuala Lumpur||Malaysia|8||;Bangkok||Thailand|9||;Jakarta||Indonesia|10||;Bali||Indonesia|11||;Manila||Philippines|12||;Ho Chi Minh City||Vietnam|13||;Hanoi||Vietnam|9||;Hong Kong||China|14||;Shanghai||China|15||;Beijing||China|15||;Shenzhen|Guangdong|China|15||;Taipei||Taiwan|16||;Seoul||South Korea|17||;Tokyo||Japan|18||;Osaka||Japan|18||;Kyoto||Japan|18||;Colombo||Sri Lanka|19||;Kandy||Sri Lanka|19||;Kathmandu||Nepal|20||;Thimphu||Bhutan|21||;Dhaka||Bangladesh|22||;Chittagong||Bangladesh|22||;Karachi|Sindh|Pakistan|23||;Hyderabad|Sindh|Pakistan|23||;Lahore|Punjab|Pakistan|23||;Islamabad||Pakistan|23||;Kabul||Afghanistan|24||;Male||Maldives|25||;Tashkent||Uzbekistan|26||;Almaty||Kazakhstan|27||;Tehran||Iran|28||;Baghdad||Iraq|29||;Amman||Jordan|30||;Beirut||Lebanon|31||;Tel Aviv||Israel|32||;Jerusalem||Israel|32||;Istanbul||Turkey|33||;Ankara||Turkey|33||;Cairo||Egypt|34||;Nairobi||Kenya|35||;Lagos||Nigeria|36||;Accra||Ghana|37||;Addis Ababa||Ethiopia|38||;Johannesburg|Gauteng|South Africa|39||;Cape Town|Western Cape|South Africa|39||;Casablanca||Morocco|40||;Marrakesh||Morocco|40||;Dar es Salaam||Tanzania|41||;Kampala||Uganda|42||;Mauritius||Mauritius|43||;London|England|United Kingdom|44||;Manchester|England|United Kingdom|44||;Birmingham|England|United Kingdom|44||;Leeds|England|United Kingdom|44||;Liverpool|England|United Kingdom|44||;Bristol|England|United Kingdom|44||;Cambridge|England|United Kingdom|44||;Oxford|England|United Kingdom|44||;Edinburgh|Scotland|United Kingdom|44||;Glasgow|Scotland|United Kingdom|44||;Cardiff|Wales|United Kingdom|44||;Belfast|Northern Ireland|United Kingdom|44||;Dublin||Ireland|45||;Paris|\u00cele-de-France|France|46||;Lyon||France|46||;Nice||France|46||;Berlin||Germany|47||;Munich|Bavaria|Germany|47||;Frankfurt|Hesse|Germany|47||;Hamburg||Germany|47||;Amsterdam||Netherlands|48||;Rotterdam||Netherlands|48||;Brussels||Belgium|49||;Zurich||Switzerland|50||;Geneva||Switzerland|50||;Vienna||Austria|51||;Prague||Czechia|52||;Warsaw||Poland|53||;Krakow||Poland|53||;Budapest||Hungary|54||;Copenhagen||Denmark|55||;Stockholm||Sweden|56||;Oslo||Norway|57||;Helsinki||Finland|58||;Reykjavik||Iceland|59||;Madrid||Spain|60||;Barcelona|Catalonia|Spain|60||;Lisbon||Portugal|61||;Porto||Portugal|61||;Rome|Lazio|Italy|62||;Milan|Lombardy|Italy|62||;Venice|Veneto|Italy|62||;Florence|Tuscany|Italy|62||;Naples|Campania|Italy|62||;Athens||Greece|63||;Hydra|Attica|Greece|63||;Bucharest||Romania|64||;Sofia||Bulgaria|65||;Belgrade||Serbia|66||;Zagreb||Croatia|67||;Kyiv||Ukraine|68||;Moscow||Russia|69||;Saint Petersburg||Russia|69||;New York|New York|United States|70||;Boston|Massachusetts|United States|70||;Washington|District of Columbia|United States|70||;Philadelphia|Pennsylvania|United States|70||;Atlanta|Georgia|United States|70||;Miami|Florida|United States|70||;Orlando|Florida|United States|70||;Charlotte|North Carolina|United States|70||;Raleigh|North Carolina|United States|70||;Detroit|Michigan|United States|71||;Chicago|Illinois|United States|72||;Dallas|Texas|United States|72||;Houston|Texas|United States|72||;Austin|Texas|United States|72||;Minneapolis|Minnesota|United States|72||;Denver|Colorado|United States|73||;Phoenix|Arizona|United States|74||;Las Vegas|Nevada|United States|75||;Los Angeles|California|United States|75||;San Francisco|California|United States|75||;San Jose|California|United States|75||;San Diego|California|United States|75||;Seattle|Washington|United States|75||;Portland|Oregon|United States|75||;Honolulu|Hawaii|United States|76||;Anchorage|Alaska|United States|77||;Toronto|Ontario|Canada|78||;Ottawa|Ontario|Canada|78||;Montreal|Quebec|Canada|78||;Vancouver|British Columbia|Canada|79||;Calgary|Alberta|Canada|80||;Mexico City||Mexico|81||;Cancun|Quintana Roo|Mexico|82||;Havana||Cuba|83||;Bogota||Colombia|84||;Lima||Peru|85||;Santiago||Chile|86||;Buenos Aires||Argentina|87||;Sao Paulo||Brazil|88||;Rio de Janeiro||Brazil|88||;Sydney|New South Wales|Australia|89||;Melbourne|Victoria|Australia|90||;Brisbane|Queensland|Australia|91||;Perth|Western Australia|Australia|92||;Adelaide|South Australia|Australia|93||;Canberra|Australian Capital Territory|Australia|89||;Auckland||New Zealand|94||;Wellington||New Zealand|94||;Fiji||Fiji|95||".split(';').map(s => s.split('|'));
+function wxFold(s){ return String(s || '').normalize('NFC').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function wxShort(s){ s = String(s || ''); return s.split(',')[0].trim() || s; }
+const wxList = $('#wxList'), wxSr = $('#wxSr');
+const WXS = {hits:[], on:-1, web:[], wait:false, geo:new Map(), t:0, ctrl:null};
+const WX_PIN = '<span class="wx-opin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>';
+function wxTime(tz){ try { return tz ? new Intl.DateTimeFormat('en-IN', {timeZone:tz, hour:'numeric', minute:'2-digit', hour12:true}).format(new Date()) : ''; } catch(e){ return ''; } }
+/* what goes in the box when a place is picked: the name, then its region and country, so the right Hyderabad is looked up */
+function wxValue(name, region, country){
+  const out = [name];
+  [region, country].forEach(v => { if (v && v !== 'State' && !out.some(o => wxFold(o) === wxFold(v))) out.push(v); });
+  return wxTidy(out.join(', '));
+}
+/* typed "hyderabad, pak": the name part, and the words after commas that must match the region or country */
+function wxQuery(q){ const parts = q.split(',').map(x => wxFold(x).trim()); return {name:parts[0], more:parts.slice(1).filter(Boolean)}; }
+const wxMore = (more, fields) => more.every(w => fields.some(v => v && wxFold(v).split(/[\s,-]+/).concat(wxFold(v)).some(x => x.startsWith(w))));
+function wxLocal(q){
+  const {name:f, more} = wxQuery(q), out = [];
+  if (!f) return out;
+  WX_PLACES.forEach((p, i) => {
+    const [name, region, country, z, alt] = p, n = wxFold(name);
+    let rank = -1, at = -1, also = '';
+    if (n.startsWith(f)){ rank = 0; at = 0; }
+    else if (alt && (also = alt.split(',').find(a => wxFold(a).startsWith(f)) || '')) rank = 1;
+    else { const m = n.match(new RegExp('(^|[\\s-])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))); if (m){ rank = 2; at = m.index + m[1].length; } }
+    if (rank < 0 || !wxMore(more, [region, country])) return;
+    const state = region === 'State';
+    out.push({rank, i, name, at, len:f.length, tz:WX_TZ[+z], sub:(also ? 'Also ' + also + ' · ' : '') + (state ? 'State, India' : [region, country].filter((v, k) => v && (k || v !== name)).join(', ')),
+      value:wxValue(name, state ? '' : region, state ? '' : country), key:n + '|' + wxFold(country)});
+  });
+  return out.sort((a, b) => a.rank - b.rank || a.i - b.i);
+}
+function wxSuggest(){
+  const q = wxIn.value.trim();
+  if (!q){ wxListClose(); return; }
+  WXS.wait = false;
+  if (WEB){
+    const k = wxQuery(q).name;
+    clearTimeout(WXS.t);
+    if (k.length < 2) WXS.web = [];
+    else if (WXS.geo.has(k)) WXS.web = WXS.geo.get(k);
+    else { WXS.web = []; WXS.wait = true; WXS.t = setTimeout(() => wxGeo(k), 220); }
+  }
+  wxMerge();
+}
+async function wxGeo(k){
+  try { WXS.ctrl && WXS.ctrl.abort(); } catch(e){}
+  const ctrl = WXS.ctrl = new AbortController();
+  let list = null;
+  try {
+    const r = await fetch(GEO_URL + 'count=8&name=' + encodeURIComponent(k), {signal:ctrl.signal});
+    list = ((await r.json()).results || []).filter(g => g && g.name && Number.isFinite(g.latitude) && Number.isFinite(g.longitude)).map(g => {
+      const name = String(g.name).slice(0, 40), region = String(g.admin1 || '').slice(0, 40), country = String(g.country || '').slice(0, 40);
+      const n = wxFold(name), at = n.startsWith(k) ? 0 : -1;
+      return {name, at, len:k.length, tz:typeof g.timezone === 'string' ? g.timezone : '', sub:[region, country].filter((v, j) => v && (j || v !== name)).join(', '),
+        value:wxValue(name, region, country), lat:g.latitude, lon:g.longitude, region, country, key:n + '|' + wxFold(country)};
+    });
+    WXS.geo.set(k, list);
+  } catch(e){ if (e?.name === 'AbortError') return; list = []; }
+  if (wxQuery(wxIn.value.trim()).name !== k) return;
+  WXS.web = list; WXS.wait = false; wxMerge();
+}
+function wxMerge(){
+  const q = wxIn.value.trim(), {name:f, more} = wxQuery(q), seen = new Set(), hits = [];
+  wxLocal(q).concat(WXS.web.filter(h => wxMore(more, [h.region, h.country]))).forEach(h => {
+    const k2 = wxFold(h.name) + '|' + wxFold(h.sub.split(',').pop());
+    if (hits.length < 5 && !seen.has(h.key) && !seen.has(k2)){ seen.add(h.key); seen.add(k2); hits.push(h); }
+  });
+  WXS.hits = hits;
+  const exact = hits.findIndex(h => wxFold(h.name) === f);
+  WXS.on = hits.length ? (exact > 0 ? exact : 0) : -1;
+  wxDrawList();
+  if (!WXS.wait) wxSr.textContent = hits.length ? `${hits.length} ${hits.length > 1 ? 'places' : 'place'} found. Use the up and down arrows to choose.` : 'No places found.';
+}
+function wxDrawList(){
+  const hits = WXS.hits;
+  wxList.textContent = '';
+  if (!hits.length){
+    const li = document.createElement('li');
+    li.className = 'wx-empty'; li.setAttribute('role', 'presentation');
+    li.textContent = WXS.wait ? 'Looking for places…' : WEB ? 'No places found. Check the spelling, or press Show to try it anyway.' : 'Not in the list. Press Show and Claude will look it up.';
+    wxList.append(li);
+  }
+  hits.forEach((h, i) => {
+    const li = document.createElement('li');
+    li.className = 'wx-opt' + (i === WXS.on ? ' on' : '');
+    li.id = 'wxOpt' + i; li.dataset.i = i;
+    li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === WXS.on));
+    li.innerHTML = WX_PIN + '<span class="wx-ot"><span class="wx-on"></span><span class="wx-os"></span></span><span class="wx-tm"></span>';
+    const nm = li.querySelector('.wx-on');
+    if (h.at >= 0){ const mk = document.createElement('mark'); mk.textContent = h.name.slice(h.at, h.at + h.len); nm.append(h.name.slice(0, h.at), mk, h.name.slice(h.at + h.len)); }
+    else nm.textContent = h.name;
+    li.querySelector('.wx-os').textContent = h.sub;
+    li.querySelector('.wx-tm').textContent = wxTime(h.tz);
+    wxList.append(li);
+  });
+  if (hits.length){
+    const li = document.createElement('li');
+    li.className = 'wx-hint'; li.setAttribute('role', 'presentation'); li.setAttribute('aria-hidden', 'true');
+    li.innerHTML = '<span>\u2191 \u2193 to move, Enter to pick</span><span></span>';
+    li.lastChild.textContent = `${hits.length} ${hits.length > 1 ? 'places' : 'place'}`;
+    wxList.append(li);
+  }
+  wxList.hidden = false;
+  wxIn.setAttribute('aria-expanded', 'true');
+  if (WXS.on >= 0) wxIn.setAttribute('aria-activedescendant', 'wxOpt' + WXS.on); else wxIn.removeAttribute('aria-activedescendant');
+}
+function wxListClose(){
+  clearTimeout(WXS.t);
+  if (wxList.hidden) return;
+  wxList.hidden = true; wxList.textContent = ''; WXS.hits = []; WXS.on = -1;
+  wxIn.setAttribute('aria-expanded', 'false'); wxIn.removeAttribute('aria-activedescendant');
+}
+function wxChoose(h){
+  try { if (Number.isFinite(h.lat)) localStorage.setItem('jam-wx-geo', JSON.stringify({q:h.value, name:h.name, lat:h.lat, lon:h.lon})); } catch(e){}
+  wxIn.value = h.value; wxListClose(); wxPick(h.value);
+}
+wxIn.addEventListener('input', wxSuggest);
+wxIn.addEventListener('keydown', e => {
+  const open = !wxList.hidden, n = WXS.hits.length;
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey){
+    if (!open){ if (wxIn.value.trim()){ e.preventDefault(); wxSuggest(); } return; }
+    if (!n) return;
+    e.preventDefault();
+    WXS.on = e.key === 'ArrowDown' ? (WXS.on + 1) % n : (WXS.on <= 0 ? n - 1 : WXS.on - 1);
+    wxDrawList();
+    $('#wxOpt' + WXS.on)?.scrollIntoView({block:'nearest'});
+  } else if (e.key === 'Enter'){ e.preventDefault(); if (open && WXS.on >= 0) wxChoose(WXS.hits[WXS.on]); else $('#wxSave').click(); }
+  else if (e.key === 'Escape'){ e.preventDefault(); if (open) wxListClose(); else { wxOpen(false); wxLabel.focus(); } }
+  else if (e.key === 'Tab') wxListClose();
+});
+/* a press on a row keeps the focus in the box; the click picks it */
+wxList.addEventListener('pointerdown', e => e.preventDefault());
+wxList.addEventListener('click', e => { const li = e.target.closest('.wx-opt'); if (li) wxChoose(WXS.hits[+li.dataset.i]); });
+wxList.addEventListener('pointermove', e => { const li = e.target.closest('.wx-opt'); if (li && e.pointerType === 'mouse' && +li.dataset.i !== WXS.on){ WXS.on = +li.dataset.i; wxDrawList(); } });
+wxPop.addEventListener('pointerdown', e => { if (!wxList.contains(e.target) && e.target !== wxIn) wxListClose(); });
+wxIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== wxIn) wxListClose(); }, 0));
 $('#wxHere').addEventListener('click', () => wxPick(WEB ? '@here' : ''));
 if (WEB){ $('#wxHere').textContent = 'Use my location'; $('#wxPop .wx-note').textContent = 'Weather from Open-Meteo. Until you pick a place, the sky follows your time zone (Kerala for India). Your pick stays on this device.'; }
 document.addEventListener('pointerdown', e => { if (!wxPop.hidden && !wxPop.contains(e.target) && !wxLabel.contains(e.target)) wxOpen(false); });
