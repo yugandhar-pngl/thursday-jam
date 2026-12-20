@@ -2563,6 +2563,7 @@ function watchRail(){
     hereNow.innerHTML = i < 0 ? (secs.length ? 'Overview' : (title ? title.textContent : '')) : secs[i].name;
     $('#sheetDate').textContent = dateText + (secs.length && i >= 0 ? ` \u00B7 ${i + 1} of ${secs.length}` : '');
     jumpList.querySelectorAll('button').forEach((b, k) => { if (k === i + 1) b.setAttribute('aria-current', 'location'); else b.removeAttribute('aria-current'); });
+    placeLit();
   };
   const pick = () => {
     const y = scroller.getBoundingClientRect().top + scroller.clientHeight * .3;
@@ -2576,6 +2577,16 @@ function watchRail(){
   scroller.addEventListener('scroll', pick, {passive:true});
   pick();
 }
+/* the yellow piece of the rail's hairline sits beside the section that is marked */
+function placeLit(){
+  const ol = notes.querySelector('.d-rail ol'), a = ol && ol.querySelector('a.on');
+  if (!a || !a.offsetHeight) return;
+  ol.style.setProperty('--lt', (a.offsetTop + 7) + 'px');
+  ol.style.setProperty('--lh', Math.max(10, a.offsetHeight - 14) + 'px');
+  if (!ol.classList.contains('lit')) requestAnimationFrame(() => requestAnimationFrame(() => ol.classList.add('lit')));
+}
+addEventListener('resize', placeLit);
+document.fonts && document.fonts.ready.then(placeLit);
 function toggleJump(open){
   open = open ?? jump.hidden;
   if (open && here.disabled) return;

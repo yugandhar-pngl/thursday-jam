@@ -208,12 +208,12 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
   .d-hero.has-fig{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}
   .d-rail{display:block;position:sticky;top:28px;align-self:start;padding-top:2px}
   .d-rail ol{margin:14px 0 0;padding:0;list-style:none;display:grid;position:relative}
-  .d-rail ol::before{content:"";position:absolute;left:4px;top:14px;bottom:14px;width:1px;background:var(--n-line-2)}
-  .d-rail a{position:relative;display:block;padding:8px 0 8px 22px;font-size:14px;line-height:1.3;color:var(--n-fg-3);text-decoration:none;transition:color .2s}
-  .d-rail a::before{content:"";position:absolute;left:0;top:13px;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--n-line-2);background:var(--n-bg);transition:background-color .2s,border-color .2s,transform .2s}
-  .d-rail a:hover{color:var(--n-fg)}
-  .d-rail a.past{color:var(--n-fg-2)}
-  .d-rail a.past::before{background:var(--n-fg-3);border-color:var(--n-fg-3)}
+  /* a faint hairline down the side; a short yellow piece of it sits beside the section you're on and slides as you read */
+  .d-rail ol::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--n-line-2)}
+  .d-rail ol::after{content:"";position:absolute;left:-.5px;top:var(--lt,0);width:2px;height:var(--lh,0);border-radius:1px;background:var(--n-accent)}
+  .d-rail ol.lit::after{transition:top .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1)}
+  @media (prefers-reduced-motion:reduce){ .d-rail ol.lit::after{transition:none} }
+  .d-rail a{position:relative;display:block;padding:8px 0 8px 16px;font-size:14px;line-height:1.3;color:var(--n-fg-3);text-decoration:none;transition:color .2s}
+  .d-rail a:hover{color:var(--n-fg-2)}
   .d-rail a.on{color:var(--n-fg);font-weight:600}
-  .d-rail a.on::before{background:var(--n-accent);border-color:var(--n-accent);transform:scale(1.25)}
 }
