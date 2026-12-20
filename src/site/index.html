@@ -49,7 +49,7 @@ h1,h2,h3,p,ol,ul,figure{margin:0}
 
 /* ---------- Frame ---------- */
 #app{height:100%;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gap);padding-top:max(9px, env(safe-area-inset-top,0px));overflow:hidden}
-.top{position:relative;z-index:5;min-width:0;display:flex;align-items:center;gap:10px}
+.top{position:relative;z-index:8;min-width:0;display:flex;align-items:center;gap:10px}
 .top .bar-pill{flex:1;min-width:0;overflow:hidden}
 /* beside the logo: the four of us, head to chest, saying hi */
 /* inside the strip, beside the logo, the four of us stand on its bottom edge for the first 10 seconds of a visit */
@@ -785,8 +785,9 @@ button.lr:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
   @media (max-width:359px){ .mnav-btn{width:40px;padding:0;justify-content:center} .mnav-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} }
   /* the menu: indigo, the pages numbered in the big serif, a curved edge over a darker band with the logo */
   .mnav:not([hidden]){display:block;position:fixed;inset:0;z-index:70}
-  .mnav-sheet{height:100%;display:flex;flex-direction:column;background:#211640;transform:translateY(-100%);transition:transform .55s var(--ease)}
-  .mnav.open .mnav-sheet{transform:none}
+  .mnav-sheet{height:100%;display:flex;flex-direction:column;background:#211640;clip-path:circle(0px at var(--ox,100%) var(--oy,0px));transition:clip-path .6s cubic-bezier(.65,0,.25,1)}
+  .mnav.open .mnav-sheet{clip-path:circle(var(--or,150vmax) at var(--ox,100%) var(--oy,0px))}
+  .mnav.closing .mnav-sheet{transition-duration:.45s}
   .mnav-panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:#332466;color:#9787CC;border-radius:0 0 34px 34px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(20px, env(safe-area-inset-right,0px)) 22px max(20px, env(safe-area-inset-left,0px))}
   .mnav-top{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:62px;padding-bottom:10px;border-bottom:1px solid rgba(151,135,204,.32)}
   .mnav-cap,.mnav-x,.mnav-more button,.mnav-foot{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
@@ -4330,15 +4331,19 @@ function mnavOpen(){
   mnav.querySelectorAll('.mnav-list button').forEach(b => b.dataset.page === cur ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const j = latest(); $('#mnavNotes span').textContent = dm(j.date);
   const sky = $('#wxLabel b'); $('#mnavSky').hidden = wx.hidden; $('#mnavSky span').textContent = sky ? sky.textContent : '';
+  const r = mnavBtn.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+  mnav.style.setProperty('--ox', ox + 'px'); mnav.style.setProperty('--oy', oy + 'px');
+  mnav.style.setProperty('--or', Math.ceil(Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) + 24) + 'px');
+  mnav.classList.remove('closing');
   mnav.hidden = false; mnavBtn.setAttribute('aria-expanded', 'true');
   requestAnimationFrame(() => requestAnimationFrame(() => mnav.classList.add('open')));
   setTimeout(() => (mnav.querySelector('[aria-current="page"]') || $('#mnavX')).focus({preventScroll:true}), 60);
 }
 function mnavClose(then){
   if (mnav.hidden) return;
-  mnav.classList.remove('open'); mnavBtn.setAttribute('aria-expanded', 'false');
+  mnav.classList.add('closing'); mnav.classList.remove('open'); mnavBtn.setAttribute('aria-expanded', 'false');
   clearTimeout(mnavT);
-  mnavT = setTimeout(() => { mnav.hidden = true; if (then) then(); else if (mnavBack && mnavBack.focus) mnavBack.focus({preventScroll:true}); }, reduce ? 0 : 420);
+  mnavT = setTimeout(() => { mnav.hidden = true; mnav.classList.remove('closing'); if (then) then(); else if (mnavBack && mnavBack.focus) mnavBack.focus({preventScroll:true}); }, reduce ? 0 : 420);
 }
 mnavBtn.addEventListener('click', mnavOpen);
 $('#mnavX').addEventListener('click', () => mnavClose());
