@@ -8,6 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali&family=Noto+Serif+Devanagari&family=Noto+Serif+Telugu&display=swap&text=%E0%A4%AE%E0%A4%AF%E0%A4%B0%E0%A5%82%E0%A6%82%E0%A6%A8%E0%A6%AE%E0%A6%B6%E0%A6%B8%E0%A6%B9%E0%A6%BE%E0%A6%BF%E0%A7%80%E0%A7%81%E0%A7%8B%E0%B0%82%E0%B0%97%E0%B0%A7%E0%B0%AF%E0%B0%B0%E0%B1%81%E0%B1%8D">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Caveat:wght@500;600;700&display=swap">
 <style>
 /* Thursday JAM: one dark screen. Top bar (logo, where you are, and on desktop the page tabs), the page, and on phones a tab bar at the bottom.
@@ -359,7 +360,13 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pf-frame::after{content:'';position:absolute;z-index:1;inset:0;background:radial-gradient(40% 30% at var(--dx,50%) calc(var(--rail,58%) - 12%),rgba(255,214,150,.35),transparent 70%);mix-blend-mode:soft-light;opacity:var(--po,0);pointer-events:none}
 .pf-plate{margin-top:16px;text-align:center;opacity:var(--po,0);transform:translateY(calc((1 - var(--po,0)) * 12px))}
 .pf.away .pf-plate{visibility:hidden}
-.pf-name{font-family:var(--display);font-size:clamp(22px,2.1vw,28px);line-height:1.1}
+.pf-name{display:grid;justify-items:center;align-items:center;font-family:var(--display);font-size:clamp(22px,2.1vw,28px);line-height:1.1}
+/* each name turns into its own script now and then: Assamese, Bengali, Marathi, Telugu */
+.pf-name > span{grid-area:1/1;transition:opacity .8s var(--ease-out),filter .8s var(--ease-out),transform .8s var(--ease-out)}
+.pf-name .nm-nat{font-family:'Noto Serif Bengali','Noto Serif Devanagari','Noto Serif Telugu',var(--display);font-size:.9em;line-height:1.45;opacity:0;filter:blur(6px);transform:translateY(.3em)}
+.pf-name.alt .nm-en{opacity:0;filter:blur(6px);transform:translateY(-.3em)}
+.pf-name.alt .nm-nat{opacity:1;filter:none;transform:none}
+@media (prefers-reduced-motion:reduce){ .pf-name > span{filter:none!important;transform:none!important} }
 .pf-role{margin-top:3px;font-size:14px;line-height:1.35;color:var(--ink-soft)}
 .pf-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:2px;padding:0 6px;color:var(--yellow);font-size:14px;font-weight:600;text-decoration:none}
 .pf-link:hover{text-decoration:underline;text-underline-offset:4px}
@@ -1850,19 +1857,34 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && MO.
 
 /* ---------- Team, below the forest: the crew steps into their frames as you scroll ---------- */
 const TEAM = [
-  {id:'himangshu', name:'Himangshu', role:'Senior Graphic Designer', rail:'56.77%', dx:'50.3%'},
-  {id:'sohini', name:'Sohini', role:'Graphic Designer', rail:'58.59%', dx:'49.3%'},
-  {id:'mayur', name:'Mayur', role:'UI Designer', rail:'58.79%', dx:'50.8%'},
-  {id:'yugandhar', name:'Yugandhar', role:'UI Designer', rail:'61%', dx:'48.5%'}];
+  {id:'himangshu', nat:'হিমাংশু', lang:'as', name:'Himangshu', role:'Senior Graphic Designer', rail:'56.77%', dx:'50.3%'},
+  {id:'sohini', nat:'সোহিনী', lang:'bn', name:'Sohini', role:'Graphic Designer', rail:'58.59%', dx:'49.3%'},
+  {id:'mayur', nat:'मयूर', lang:'mr', name:'Mayur', role:'UI Designer', rail:'58.79%', dx:'50.8%'},
+  {id:'yugandhar', nat:'యుగంధర్', lang:'te', name:'Yugandhar', role:'UI Designer', rail:'61%', dx:'48.5%'}];
 const crewTop = () => crew.getBoundingClientRect().top - pTeam.getBoundingClientRect().top - pTeam.clientTop + pTeam.scrollTop;
 const pTeam = $('#pTeam'), crew = $('#crew'), wall = $('#wall'), rollCol = $('#rollCol'), crewNote = $('#crewNote'), fxDown = $('#fxDown');
 const frameIn = m => `<img class="bc-back" src="images/balc-${m.id}.webp" alt="" draggable="false" decoding="async"><img class="pf-mate" src="images/felt-${m.id}.webp?v=${m.id === 'himangshu' ? 3 : 2}" alt="" draggable="false" decoding="async"><img class="bc-rail" src="images/balc-${m.id}-rail.webp" alt="" draggable="false" decoding="async">`;
 const balcVars = m => `--rail:${m.rail};--dx:${m.dx}`;
 wall.innerHTML = TEAM.map((m, i) => `<li class="pf away" style="--i:${i}">
   <a class="pf-frame" href="#team-${m.id}" style="${balcVars(m)}" aria-label="${m.name}, ${m.role}. Say hi to ${m.name}">${frameIn(m)}</a>
-  <div class="pf-plate"><p class="pf-name">${m.name}</p><p class="pf-role">${m.role}</p><a class="pf-link" href="#team-${m.id}" tabindex="-1" aria-hidden="true">Say hi ${CHEV}</a></div>
+  <div class="pf-plate"><p class="pf-name"><span class="nm-en">${m.name}</span><span class="nm-nat" lang="${m.lang}" aria-hidden="true">${m.nat}</span></p><p class="pf-role">${m.role}</p><a class="pf-link" href="#team-${m.id}" tabindex="-1" aria-hidden="true">Say hi ${CHEV}</a></div>
 </li>`).join('');
 const pfs = [...wall.children];
+const nameEls = pfs.map(li => li.querySelector('.pf-name'));
+const NM = {alt:false, t:0, on:false};
+function nameTick(){
+  NM.alt = !NM.alt;
+  nameEls.forEach((el, i) => setTimeout(() => el.classList.toggle('alt', NM.alt), i * 220));
+  NM.t = setTimeout(nameTick, NM.alt ? 2800 : 4200);
+}
+/* watched one balcony at a time: on a phone the row slides sideways, so the row itself can be off screen while a balcony is on it */
+const nmSeen = new Set();
+const nmIO = new IntersectionObserver(es => {
+  es.forEach(e => e.isIntersecting ? nmSeen.add(e.target) : nmSeen.delete(e.target));
+  if (nmSeen.size && !NM.on){ NM.on = true; NM.t = setTimeout(nameTick, 1600); }
+  else if (!nmSeen.size && NM.on){ NM.on = false; clearTimeout(NM.t); }
+});
+pfs.forEach(li => nmIO.observe(li));
 const mqPhone = matchMedia('(max-width:720px)');
 const CR = {p:0, tp:0, raf:0, phone:mqPhone.matches, last:TEAM.map(() => 0), rot:0, prev:0, fw:0};
 const c01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
