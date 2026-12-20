@@ -261,7 +261,7 @@ h1,h2,h3,p,ol,ul,figure{margin:0}
 /* ---------- Team page: the four felt characters in a felt forest ---------- */
 html,body{transition:background-color .8s var(--ease-out)}
 .p-team{overflow:hidden;padding:0 var(--gut-r) 0 var(--gut)}
-.forest{position:relative;height:100%;overflow:hidden;border-radius:14px;background:#14241A;container-type:size;--mx:0;--my:0;--lx:50%;--ly:40%;isolation:isolate}
+.forest{position:relative;height:100cqh;overflow:hidden;border-radius:14px;background:#14241A;container-type:size;--mx:0;--my:0;--lx:50%;--ly:40%;isolation:isolate}
 .fx-pan{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fx-pan::-webkit-scrollbar{display:none}
 /* the world keeps the backdrop's 3:2 shape and covers the page, so the clearing and the feet always meet */
@@ -555,10 +555,12 @@ html,body{transition:background-color .8s var(--ease-out)}
 .pg-cover{position:relative;z-index:1;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gut-r));padding:0 var(--gut-r) 18px var(--gut);background:var(--page);border-radius:0 0 34px 34px;box-shadow:0 26px 40px -18px rgba(0,0,0,.75)}
 .p-cal .pg-cover{padding-bottom:0;border-radius:0 0 20px 20px}
 .p-cal .pg-foot{margin-top:-20px;padding-top:calc(20px + clamp(20px,3vw,36px))}
-.pg-foot{position:sticky;bottom:0;z-index:0;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gut-r));margin-top:-34px;padding:calc(34px + clamp(20px,3vw,36px)) clamp(18px,4vw,56px) calc(clamp(18px,2.4vw,28px) + env(safe-area-inset-bottom,0px));overflow:hidden;isolation:isolate;
+.pg-foot{position:sticky;bottom:0;z-index:0;margin-inline:calc(-1 * var(--gut)) calc(-1 * var(--gut-r));margin-top:-34px;padding:calc(34px + clamp(20px,3vw,36px)) clamp(18px,4vw,56px) calc(clamp(18px,2.4vw,28px) + env(safe-area-inset-bottom,0px));isolation:isolate;
   background:radial-gradient(60% 90% at 50% 120%,rgba(255,214,150,.09),transparent 70%),#211640;color:#D2CEFF;
   --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .pg-foot::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--felt);opacity:.07;pointer-events:none}
+.pg-foot::after{content:'';position:absolute;z-index:-2;left:0;right:0;bottom:calc(100% - 2px);height:100vh;height:100lvh;background:#211640;opacity:var(--fp,0);pointer-events:none}
+.pg-cover.shrink{transform-origin:50% 100%;transform:scale(var(--fs,1));will-change:transform}
 .pf-in{max-width:1180px;margin-inline:auto}
 /* the hunt: a line of felt ants on a cotton thread, and the felt pangolin close behind, nose down */
 .pf-scene{position:relative;height:clamp(104px,10vw,118px);margin:0 calc(-1 * clamp(18px,4vw,56px));overflow:hidden}
@@ -5374,12 +5376,21 @@ const pfHTML = () => `<footer class="pg-foot" aria-label="Thursday JAM, by The C
 const PG_FOOT = ['pCal', 'pTeam'].map(id => {
   const page = $('#' + id), cover = page.querySelector('.pg-cover');
   cover.insertAdjacentHTML('afterend', pfHTML());
-  return {page, foot:page.querySelector('.pg-foot')};
+  return {page, cover, foot:page.querySelector('.pg-foot'), p:0};
 });
 /* the parade only marches while the footer can be seen */
 function pfCheck(P){
-  const {page, foot} = P;
+  const {page, foot, cover} = P;
   if (page.hidden) return;
+  /* the card above shrinks a little as the footer comes into view, leaving a margin of footer colour at each side */
+  const fh = foot.offsetHeight, p = Math.max(0, Math.min(1, (page.scrollTop + page.clientHeight - (page.scrollHeight - fh)) / fh));
+  if (Math.abs(p - (P.p || 0)) > .002 || (p === 0) !== (P.p === 0)){
+    P.p = p;
+    const inset = innerWidth <= 720 ? 12 : 24, w = cover.offsetWidth || page.clientWidth;
+    page.style.setProperty('--fp', p.toFixed(3));
+    cover.style.setProperty('--fs', (1 - (2 * inset / w) * p).toFixed(5));
+    cover.classList.toggle('shrink', p > 0);
+  }
   const showing = page.scrollTop + page.clientHeight > page.scrollHeight - foot.offsetHeight - 30;
   if (showing !== foot.classList.contains('run')){ foot.classList.toggle('run', showing); if (showing) foot.style.setProperty('--fw', foot.clientWidth + 'px'); }
 }
