@@ -1197,19 +1197,22 @@ button.lr:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
     66%{clip-path:ellipse(var(--ry) var(--ry) at var(--ix) var(--iy));opacity:1;animation-timing-function:cubic-bezier(.4,0,.2,1)}
     100%{clip-path:ellipse(var(--rx) var(--ry) at var(--ox) var(--oy));opacity:0}
   }
-  .mnav-panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:#332466;color:#D2CEFF;border-radius:0 0 34px 34px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(20px, env(safe-area-inset-right,0px)) 22px max(20px, env(safe-area-inset-left,0px))}
+  .mnav-panel{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:#332466;color:#D2CEFF;border-radius:0 0 34px 34px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(20px, env(safe-area-inset-right,0px)) 22px max(20px, env(safe-area-inset-left,0px))}
   .mnav-top{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:var(--mt,54px);padding-bottom:10px;border-bottom:1px solid rgba(151,135,204,.32)}
   .mnav-cap,.mnav-x span{opacity:0;transition:opacity .25s}
   .mnav.open .mnav-cap,.mnav.open .mnav-x span{opacity:1;transition:opacity .35s .36s}
   .mnav-cap,.mnav-x,.mnav-more button,.mnav-foot{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
   .mnav-x{position:absolute;z-index:2;top:calc(var(--iy,37px) - 20px);right:calc(100% - var(--ix,355px) - 20.5px);display:flex;align-items:center;gap:9px;height:40px;padding:0 13px 0 15px;color:#D2CEFF}
   .mnav-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-  .mnav-list{list-style:none;margin:0;padding:22px 0 26px;display:grid;gap:2px}
+  /* only the middle scrolls, so the New request button always sits in full above the curved edge */
+  .mnav-mid{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .mnav-mid::-webkit-scrollbar{display:none}
+  .mnav-list{flex:none;list-style:none;margin:0;padding:22px 0 26px;display:grid;gap:2px}
   .mnav-list li{opacity:0;translate:0 14px;transition:opacity .45s var(--ease-out),translate .45s var(--ease-out)}
   .mnav.open .mnav-list li{opacity:1;translate:0 0;transition-delay:calc(.34s + var(--i) * 55ms)}
   .mnav-list button{display:flex;align-items:baseline;gap:16px;width:100%;padding:5px 0;text-align:left;color:inherit;-webkit-tap-highlight-color:transparent}
   .mnav-n{flex:none;width:22px;font-size:12px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-  .mnav-t{font-family:var(--display);font-size:clamp(40px,12.4vw,54px);font-weight:400;line-height:1.06;letter-spacing:-.02em}
+  .mnav-t{font-family:var(--display);font-size:clamp(40px,12.4vw,54px);font-size:clamp(34px,min(12.4vw,6.5dvh),54px);font-weight:400;line-height:1.06;letter-spacing:-.02em}
   .mnav-list [aria-current="page"] .mnav-t{font-style:italic}
   .mnav-list button:active .mnav-t{opacity:.7}
   .mnav-more{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:10px 0 16px;border-top:1px solid rgba(151,135,204,.32)}
@@ -1223,6 +1226,14 @@ button.lr:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
   .mnav-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px max(22px, env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(22px, env(safe-area-inset-left,0px));color:#D2CEFF;opacity:0;transition:opacity .4s .25s}
   .mnav.open .mnav-foot{opacity:1;transition-delay:.42s}
   .mnav-foot .iso{width:58px;height:auto;flex:none}
+  /* short screens (small phones, in-app browsers with tall bars): tighten the gaps so it all fits */
+  @media (max-height:720px){
+    .mnav-list{padding:14px 0 16px}
+    .mnav-more{padding:4px 0 10px}
+    .mnav-more button{min-height:44px;padding:8px 0}
+    .mnav-foot{padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+    .mnav-foot .iso{width:50px}
+  }
 }
 /* Phones: the Jams card takes the sheet's soft corners; on Calendar, Requests and Team the whole dark sheet
    scrolls up over the sky header (the header stays put underneath and is covered) */
@@ -1519,6 +1530,7 @@ __LOADER__
     <div class="mnav-sheet">
       <div class="mnav-panel">
         <div class="mnav-top"><span class="mnav-cap">Thursday JAM</span><button class="mnav-x" id="mnavX" type="button"><span>Close</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
+        <div class="mnav-mid">
         <ol class="mnav-list">
           <li style="--i:0"><button type="button" data-page="jams"><span class="mnav-n">01</span><span class="mnav-t">Jams</span></button></li>
           <li style="--i:1"><button type="button" data-page="calendar"><span class="mnav-n">02</span><span class="mnav-t">Calendar</span></button></li>
@@ -1529,6 +1541,7 @@ __LOADER__
           <button type="button" id="mnavNotes">Latest notes<span></span></button>
           <button type="button" id="mnavCrew">Meet the crew</button>
           <button type="button" id="mnavSky">Sky<span></span></button>
+        </div>
         </div>
         <button class="mnav-cta" id="mnavReq" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New request</button>
       </div>
