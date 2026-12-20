@@ -831,6 +831,24 @@ button.lr:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
   .mnav.open .mnav-foot{opacity:1}
   .mnav-foot .iso{width:58px;height:auto;flex:none}
 }
+/* Phones: the Jams card takes the sheet's soft corners; on Calendar, Requests and Team the whole dark sheet
+   scrolls up over the sky header (the header stays put underneath and is covered) */
+@media (max-width:720px){
+  .stage{border-radius:18px}
+  .scrim{border-radius:0 0 18px 18px}
+  .top{z-index:12;grid-row:1;grid-column:1;align-self:start}
+  .main{grid-row:1 / -1;grid-column:1}
+  .p-jams,.main>.sheet{top:var(--hd,84px)}
+  .main>.p-cal,.main>.p-req,.main>.p-team{z-index:0;padding-top:var(--hd,84px);background:linear-gradient(180deg,transparent calc(var(--hd,84px) + 2px),var(--page) calc(var(--hd,84px) + 2px)) local}
+  .p-cal::before,.p-req::before,.p-team::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:calc(var(--hd,84px) - 19px);height:24px;border-radius:20px 20px 0 0;background:var(--page)}
+  .crew-stage{height:calc(100cqh + var(--hd,84px))}
+  /* the header shows only above the sheet's curved top edge, so the sheet looks like it slides over it */
+  .top.slide{-webkit-mask:linear-gradient(#000,#000) 0 0/100% var(--sy) no-repeat,radial-gradient(circle at 100% 100%,transparent 19.5px,#000 20px) 0 var(--sy)/20px 20px no-repeat,radial-gradient(circle at 0 100%,transparent 19.5px,#000 20px) 100% var(--sy)/20px 20px no-repeat;
+    mask:linear-gradient(#000,#000) 0 0/100% var(--sy) no-repeat,radial-gradient(circle at 100% 100%,transparent 19.5px,#000 20px) 0 var(--sy)/20px 20px no-repeat,radial-gradient(circle at 0 100%,transparent 19.5px,#000 20px) 100% var(--sy)/20px 20px no-repeat;
+    clip-path:inset(0 0 calc(100% - var(--sy) - 20px) 0)}
+  .top.slide.under{pointer-events:none}
+  .top.slide.pop{-webkit-mask:none;mask:none;clip-path:none}
+}
 @media (max-width:720px) and (prefers-reduced-motion:reduce){ .mnav-sheet,.mnav-list li,.mnav-foot{transition:none!important} .mnav.open .mnav-sheet{animation:none;clip-path:none} .mnav-ring{display:none} }
 
 /* date block used in the notes */
@@ -1689,7 +1707,7 @@ addEventListener('resize', () => { if (!wx.hidden) wxDraw(); });
 /* change the place */
 const wxIn = $('#wxPlaceIn');
 function wxOpen(open){
-  wxPop.hidden = !open; wxLabel.setAttribute('aria-expanded', String(open));
+  wxPop.hidden = !open; wxLabel.setAttribute('aria-expanded', String(open)); $('.top').classList.toggle('pop', open);
   if (!open) return;
   const r = wxLabel.getBoundingClientRect(), h = $('.top').getBoundingClientRect();
   wxPop.style.right = 'auto'; wxPop.style.left = Math.max(10, Math.min(r.right - h.left - wxPop.offsetWidth, h.width - wxPop.offsetWidth - 10)) + 'px';
@@ -2797,6 +2815,8 @@ $('#calList').addEventListener('click', e => {
 
 /* ---------- Phones: the menu ---------- */
 {
+const topEl = $('.top'), setHd = () => document.documentElement.style.setProperty('--hd', Math.round(topEl.getBoundingClientRect().height) + 'px');
+setHd(); if (window.ResizeObserver) new ResizeObserver(setHd).observe(topEl); addEventListener('resize', setHd);
 const mnav = $('#mnav'), mnavBtn = $('#mnavBtn'), mqPhone = matchMedia('(max-width:720px)');
 const goPage = p => { const t = document.querySelector('#tabbar .tab[data-page="' + p + '"]'); if (t) t.click(); };
 const latest = () => { const t = iso(TODAY), past = JAMS.filter(j => j.date <= t); return past[past.length - 1] || JAMS[0]; };
@@ -2853,6 +2873,26 @@ new MutationObserver(() => {
   const t = ($('#wxLabel b') || {}).textContent || '';
   if (t !== lastPlace || !miniT){ lastPlace = t; fold(); }
 }).observe(wx, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class']});
+/* Calendar, Requests and Team: as the page scrolls, its dark sheet rises over the header */
+const SLIDE = {calendar:$('#pCal'), requests:$('#pReq'), team:$('#pTeam')};
+let slideRaf = 0;
+const slideSync = () => {
+  slideRaf = 0;
+  const pg = SLIDE[document.documentElement.dataset.page], on = mqPhone.matches && !!pg && !sheetOpen && !profOpen;
+  topEl.classList.toggle('slide', on);
+  if (!on){ topEl.classList.remove('under'); return; }
+  const hd = topEl.getBoundingClientRect().height, sy = Math.max(0, hd - 19 - pg.scrollTop);
+  topEl.style.setProperty('--sy', sy + 'px');
+  const b = mnavBtn.getBoundingClientRect();
+  topEl.classList.toggle('under', sy < b.top + b.height * .5);
+  if (sy < b.bottom && !wxPop.hidden) wxOpen(false);
+};
+const slideKick = () => { if (!slideRaf) slideRaf = requestAnimationFrame(slideSync); };
+Object.values(SLIDE).forEach(pg => pg.addEventListener('scroll', slideKick, {passive:true}));
+new MutationObserver(slideKick).observe(document.documentElement, {attributes:true, attributeFilter:['data-page']});
+['#sheet', '#prof'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(slideKick).observe(el, {attributes:true, attributeFilter:['hidden', 'class']}); });
+if (mqPhone.addEventListener) mqPhone.addEventListener('change', slideKick); else mqPhone.addListener(slideKick);
+addEventListener('resize', slideKick); slideKick();
 }
 
 /* ---------- Links: #jams, #calendar, #requests, #team, or a jam's notes ---------- */
