@@ -4087,7 +4087,8 @@ const ptShade = a => {   /* light from the front left: the shade and the shine o
   const L = Math.max(0, Math.cos((a + 40) * RAD));
   return [Math.min(.82, .64 * (1 - (.28 + .72 * L)) + .2 * Math.pow(Math.abs(Math.sin(a * RAD)), 6)), .3 * Math.exp(-Math.pow((a + 24) / 10, 2)) + .1 * Math.exp(-Math.pow((a + 24) / 28, 2))];
 };
-const PT_FF = matchMedia('(hover:none), (pointer:coarse)').matches;
+/* every screen plays pre-rendered frames of the turn: live CSS 3D drops its panels on some graphics cards and leaves a dark jar */
+const PT_FF = true;
 if (PT_FF) ptStage.classList.add('ff');
 /* load a jar's frames ahead of time (the jar in front, and any jar about to turn) */
 function ptPreload(k){
