@@ -274,7 +274,8 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
 .gd-page .gd-task{display:flex;gap:10px;align-items:flex-start}
 .gd-page .gd-box{flex:none;width:14px;height:14px;margin-top:4px;border:1.5px solid #A9A69F;border-radius:3px}
 @media (max-width:720px){
-  .gd-view{height:min(480px,68vh);padding:10px}
+  .gd-view{height:auto;overflow:visible;padding:10px}
+  .gd-cap span{display:none}
   .gd-page{padding:24px 18px 30px;font-size:13.5px;line-height:1.58}
   .gd-page h1{font-size:24px}.gd-page h2{font-size:19px;margin-top:24px}
   .gd-page pre{padding:11px 12px}.gd-page pre code{font-size:11px}

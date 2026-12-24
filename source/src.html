@@ -3091,15 +3091,25 @@ function mountGuides(root){
     const heads = [...view.querySelectorAll('h2')], N = heads.length;
     let auto = !reduce, seen = false, hover = false, touch = false, focus = false, raf = 0, pos = 0, last = 0, wait = 1200, mine = -1;
     const SPEED = 34; /* px a second */
+    /* on phones the window opens to the full guide (no scroll inside it), so it follows the page's scroll instead */
+    const open = () => view.scrollHeight - view.clientHeight < 2;
     const show = () => {
-      const m = view.scrollHeight - view.clientHeight, y = view.scrollTop;
-      fill.style.transform = `scaleX(${m > 0 ? Math.min(1, y / m).toFixed(4) : 0})`;
-      let k = 1; heads.forEach((h, i) => { if (h.offsetTop - y < view.clientHeight * .45) k = i + 1; });
+      let f, k = 1;
+      if (open()){
+        const r = view.getBoundingClientRect(), v = scroller.getBoundingClientRect(), mark = v.top + v.height * .45;
+        f = (mark - r.top) / Math.max(1, r.height);
+        heads.forEach((h, i) => { if (h.getBoundingClientRect().top < mark) k = i + 1; });
+      } else {
+        const m = view.scrollHeight - view.clientHeight, y = view.scrollTop;
+        f = m > 0 ? y / m : 0;
+        heads.forEach((h, i) => { if (h.offsetTop - y < view.clientHeight * .45) k = i + 1; });
+      }
+      fill.style.transform = `scaleX(${Math.max(0, Math.min(1, f)).toFixed(4)})`;
       part.textContent = `Part ${k} of ${N}`;
     };
     const tick = t => {
       raf = 0;
-      if (!auto || !seen || hover || touch || focus) { last = 0; return; }
+      if (!auto || !seen || hover || touch || focus || open()) { last = 0; return; }
       const dt = last ? Math.min(64, t - last) : 16; last = t;
       const m = view.scrollHeight - view.clientHeight;
       if (wait > 0) { wait -= dt; }
@@ -3122,6 +3132,7 @@ function mountGuides(root){
     const on = (el, ev, f, o) => { el.addEventListener(ev, f, o); return () => el.removeEventListener(ev, f, o); };
     const offs = [
       on(view, 'scroll', onScroll, {passive:true}),
+      on(scroller, 'scroll', () => { if (open()) show(); }, {passive:true}),
       on(view, 'pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }),
       on(view, 'pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; wait = Math.max(wait, 500); go(); } }),
       on(view, 'touchstart', () => { touch = true; }, {passive:true}),

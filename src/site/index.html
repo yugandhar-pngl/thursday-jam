@@ -1555,7 +1555,8 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
 .gd-page .gd-task{display:flex;gap:10px;align-items:flex-start}
 .gd-page .gd-box{flex:none;width:14px;height:14px;margin-top:4px;border:1.5px solid #A9A69F;border-radius:3px}
 @media (max-width:720px){
-  .gd-view{height:min(480px,68vh);padding:10px}
+  .gd-view{height:auto;overflow:visible;padding:10px}
+  .gd-cap span{display:none}
   .gd-page{padding:24px 18px 30px;font-size:13.5px;line-height:1.58}
   .gd-page h1{font-size:24px}.gd-page h2{font-size:19px;margin-top:24px}
   .gd-page pre{padding:11px 12px}.gd-page pre code{font-size:11px}
@@ -4697,15 +4698,25 @@ function mountGuides(root){
     const heads = [...view.querySelectorAll('h2')], N = heads.length;
     let auto = !reduce, seen = false, hover = false, touch = false, focus = false, raf = 0, pos = 0, last = 0, wait = 1200, mine = -1;
     const SPEED = 34; /* px a second */
+    /* on phones the window opens to the full guide (no scroll inside it), so it follows the page's scroll instead */
+    const open = () => view.scrollHeight - view.clientHeight < 2;
     const show = () => {
-      const m = view.scrollHeight - view.clientHeight, y = view.scrollTop;
-      fill.style.transform = `scaleX(${m > 0 ? Math.min(1, y / m).toFixed(4) : 0})`;
-      let k = 1; heads.forEach((h, i) => { if (h.offsetTop - y < view.clientHeight * .45) k = i + 1; });
+      let f, k = 1;
+      if (open()){
+        const r = view.getBoundingClientRect(), v = scroller.getBoundingClientRect(), mark = v.top + v.height * .45;
+        f = (mark - r.top) / Math.max(1, r.height);
+        heads.forEach((h, i) => { if (h.getBoundingClientRect().top < mark) k = i + 1; });
+      } else {
+        const m = view.scrollHeight - view.clientHeight, y = view.scrollTop;
+        f = m > 0 ? y / m : 0;
+        heads.forEach((h, i) => { if (h.offsetTop - y < view.clientHeight * .45) k = i + 1; });
+      }
+      fill.style.transform = `scaleX(${Math.max(0, Math.min(1, f)).toFixed(4)})`;
       part.textContent = `Part ${k} of ${N}`;
     };
     const tick = t => {
       raf = 0;
-      if (!auto || !seen || hover || touch || focus) { last = 0; return; }
+      if (!auto || !seen || hover || touch || focus || open()) { last = 0; return; }
       const dt = last ? Math.min(64, t - last) : 16; last = t;
       const m = view.scrollHeight - view.clientHeight;
       if (wait > 0) { wait -= dt; }
@@ -4728,6 +4739,7 @@ function mountGuides(root){
     const on = (el, ev, f, o) => { el.addEventListener(ev, f, o); return () => el.removeEventListener(ev, f, o); };
     const offs = [
       on(view, 'scroll', onScroll, {passive:true}),
+      on(scroller, 'scroll', () => { if (open()) show(); }, {passive:true}),
       on(view, 'pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }),
       on(view, 'pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; wait = Math.max(wait, 500); go(); } }),
       on(view, 'touchstart', () => { touch = true; }, {passive:true}),
