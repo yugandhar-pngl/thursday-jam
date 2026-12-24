@@ -281,3 +281,4 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
   .gd-page code{font-size:11.5px}
   .gd-part{min-width:0}
 }
+.n-note svg.cl-spark{stroke:#E0876A;stroke-width:1.9}
