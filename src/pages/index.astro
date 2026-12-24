@@ -3,6 +3,10 @@
 // On this public site it runs in "web mode": weather comes from Open-Meteo, and requests
 // go to the team's Google Sheet through its Apps Script web app.
 import built from '../site/index.html?raw';
+import jams from '../share/jams.json';
+
+// Each jam with a short link (/thursday-jam/24-dec/, made by [jam].astro) shows it in the address bar while its page is open.
+const SHORT = JSON.stringify(jams.map((j) => j.id));
 
 // Microsoft Clarity (heatmaps and session recordings) runs on this public site only:
 // the Claude version blocks outside scripts. Leave empty to turn it off.
@@ -45,7 +49,9 @@ const share = `
 
 const page = built
   .replace(/^\s*<!DOCTYPE html>\s*/i, '')
-  .replace('<head>', `<head>\n<script>window.JAM_WEB = true;</script>${share}${clarity}`)
+  .replace('<head>', `<head>\n<script>window.JAM_WEB = true; window.JAM_BASE = '/thursday-jam/'; window.JAM_SHORT = ${SHORT};</script>${share}${clarity}`)
+  // pictures load from the site root, so they still work while a jam's short link is in the address bar
+  .replace(/(["'`( ,])images\//g, '$1/thursday-jam/images/')
   // never record what people type into a request: names and requests stay out of Clarity
   .replace('<form class="composer" id="composer"', '<form class="composer" id="composer" data-clarity-mask="true"');
 ---

@@ -1597,6 +1597,13 @@ const W19 = R19 === 'today' ? 'Today' : R19 === 'future' ? 'Coming up' : 'Agenda
 const W26 = R26 === 'today' ? 'Today' : R26 === 'future' ? 'Next' : 'Open topic';
 
 /* One entry per Thursday that had a jam */
+/* On the public site a jam's page puts its short link in the address bar (/thursday-jam/24-dec/), because apps like
+   Notion and Slack ignore what follows "#": only the short link carries that jam's own preview card. The public
+   build sets JAM_BASE and JAM_SHORT (the jams that have a short link); here inside Claude both are empty. */
+const JB = window.JAM_BASE || '', SHORT = new Set(window.JAM_SHORT || []);
+function setAddr(h){
+  try { history.replaceState(null, '', JB && SHORT.has(h) ? JB + h.replace(/^jam-/, '') + '/' : JB + '#' + h); } catch(e){}
+}
 const JAMS = [
   {id:'jam-05-nov', date:'2026-11-05', badge:'Notes', soft:false, cover:'ants', title:'Let Claude do the first pass'},
   {id:'jam-19-nov', date:'2026-11-19', badge:W19, soft:true, cover:'raccoon', title:'Three things on the table'},
@@ -1928,7 +1935,7 @@ function showPage(p, opts = {}){
   forestActive(p === 'team');
   document.querySelectorAll('.tab').forEach(t => { const on = t.dataset.page === p; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
   setHeader();
-  if (!opts.keepHash){ try { history.replaceState(null, '', '#' + p); } catch(e){} }
+  if (!opts.keepHash){ try { setAddr(p); } catch(e){} }
   if (p === 'jams') requestAnimationFrame(() => { fitThumbs(); centerThumb(); });
   if (p === 'jams' && changed && ready) feedNudgeSoon(900);
 }
@@ -2183,14 +2190,14 @@ function openProf(id){
   document.documentElement.classList.add('in-prof'); profScroll.scrollTop = 0;
   requestAnimationFrame(() => requestAnimationFrame(() => prof.classList.add('open')));
   $('#profBack').focus({preventScroll:true});
-  try { history.replaceState(null, '', '#team-' + m.id); } catch(e){}
+  try { setAddr('team-' + m.id); } catch(e){}
 }
 function closeProf(quiet){
   if (!profOpen) return;
   profOpen = false; prof.classList.remove('open'); document.documentElement.classList.remove('in-prof');
   setTimeout(() => { if (!profOpen) prof.hidden = true; }, reduce ? 0 : 380);
   if (quiet === true) return;
-  try { history.replaceState(null, '', '#team'); } catch(e){}
+  try { setAddr('team'); } catch(e){}
   const f = pfs[profIdx] && pfs[profIdx].querySelector('.pf-frame'); if (f) f.focus({preventScroll:true});
 }
 $('#profBack').addEventListener('click', () => closeProf());
@@ -3059,7 +3066,7 @@ function openSheet(key, anchor){
   }));
   $('#sheetClose').focus({preventScroll:true});
   sheetKey = key;
-  try { history.replaceState(null, '', '#' + key); } catch(e){}
+  try { setAddr(key); } catch(e){}
 }
 function closeSheet(quiet){
   if (!sheetOpen) return;
@@ -3068,7 +3075,7 @@ function closeSheet(quiet){
   unmountGuides();
   setTimeout(() => { if (!sheetOpen){ sheet.hidden = true; unmountFigs(); if (spy) spy.disconnect(); if (skyOff) skyOff(); } }, reduce ? 0 : 380);
   if (quiet === true) return;
-  try { history.replaceState(null, '', '#' + page); } catch(e){}
+  try { setAddr(page); } catch(e){}
   if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
 }
 $('#sheetClose').addEventListener('click', () => closeSheet());
@@ -4603,13 +4610,14 @@ function route(){
   if (h.startsWith('team-') && TEAM.some(m => 'team-' + m.id === h)){ openProf(h.slice(5)); return; }
   /* a link to a spot inside the open page, or one we don't know: scroll to it, never close what is open */
   if (!SHEETS[h] && !PAGES[h]){
-    if (sheetOpen){ const t = h && notes.querySelector('#' + CSS.escape(h)); if (t) smoothTo(topOf(t)); try { history.replaceState(null, '', '#' + sheetKey); } catch(e){} return; }
-    if (profOpen){ try { history.replaceState(null, '', '#team-' + TEAM[profIdx].id); } catch(e){} return; }
+    if (sheetOpen){ const t = h && notes.querySelector('#' + CSS.escape(h)); if (t) smoothTo(topOf(t)); try { setAddr(sheetKey); } catch(e){} return; }
+    if (profOpen){ try { setAddr('team-' + TEAM[profIdx].id); } catch(e){} return; }
   }
   if (profOpen) closeProf(true);
   if (SHEETS[h]){ const g = JAMS.findIndex(j => j.id === h); if (page !== 'jams') showPage('jams', {keepHash:true}); setActive(firstOf(g), {instant:true}); openSheet(h, null); return; }
-  if (sheetOpen) closeSheet();
+  if (sheetOpen) closeSheet(true);
   showPage(PAGES[h] ? h : 'jams', {keepHash:true});
+  if (JB && location.pathname !== JB) setAddr(page);
 }
 addEventListener('hashchange', route);
 
