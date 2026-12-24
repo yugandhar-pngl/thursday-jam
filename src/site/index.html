@@ -1032,6 +1032,7 @@ html.in-prof .main>.page{opacity:0;transition:opacity .25s}
 .pk-tip{position:absolute;z-index:4;left:50%;bottom:calc(100% + 4px);translate:-50% 6px;width:max-content;max-width:min(240px,70vw);padding:6px 11px;border-radius:10px;background:var(--yellow);color:var(--ink-dark);font-size:12px;font-weight:700;line-height:1.3;text-align:center;opacity:0;transition:opacity .2s,translate .25s;pointer-events:none}
 @media (hover:hover){ .pkc.has:hover .pk-tip{opacity:1;translate:-50% -46cqw} }
 .pkc.has:focus-within .pk-tip{opacity:1;translate:-50% -46cqw}
+@media (hover:hover){ .pkc.off:hover .pk-tip{opacity:1;translate:-50% -4px} }
 /* past Thursdays with nothing logged, and the ones still to come */
 .pkc.none .pk-front{filter:saturate(.45) brightness(.72) drop-shadow(0 7px 6px rgba(0,0,0,.42))}
 .pkc.later .pk-front{filter:saturate(.7) brightness(.86) drop-shadow(0 7px 6px rgba(0,0,0,.42))}
@@ -1497,6 +1498,18 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
   .d-rail a:hover{color:var(--n-fg-2)}
   .d-rail a.on{color:var(--n-fg);font-weight:600}
 }
+
+/* felted pictures inside the notes (24 Dec and January pages) */
+.d-pic{margin:28px 0 0;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--n-surface);box-shadow:inset 0 0 0 1px var(--n-line)}
+.d-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% var(--fy,50%)}
+.d-hero .d-pic{margin:0}
+.d-routes button.on{background:var(--pill-hover);cursor:default}
+@media (min-width:760px){ .n-lessons.four{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1000px){
+  .d-hero.has-pic{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
+  .d-hero.has-pic .d-pic{aspect-ratio:4/5}
+}
+@media (max-width:720px){ .d-pic{border-radius:12px} }
 
 .n-next .cta{margin-top:24px}
 /* phone rules live with each block above */
@@ -3140,8 +3153,46 @@ const W26 = R26 === 'today' ? 'Today' : R26 === 'future' ? 'Next' : 'Open topic'
 const JAMS = [
   {id:'jam-05-nov', date:'2026-11-05', badge:'Notes', soft:false, cover:'ants', title:'Let Claude do the first pass'},
   {id:'jam-19-nov', date:'2026-11-19', badge:W19, soft:true, cover:'raccoon', title:'Three things on the table'},
-  {id:'jam-26-nov', date:'2026-11-26', badge:W26, soft:true, cover:'magpie', title:R26 === 'past' ? 'Open topic' : 'Topic open, bring a problem'}
+  {id:'jam-26-nov', date:'2026-11-26', badge:W26, soft:true, cover:'magpie', title:R26 === 'past' ? 'Open topic' : 'Topic open, bring a problem'},
+  {id:'jam-24-dec', date:'2026-12-24', badge:'Notes', soft:false, cover:'mole', title:'A theme a month, starting with agents'}
 ];
+/* Thursdays with no jam on purpose */
+const OFF = {'2026-12-31':'Holiday'};
+/* January 2027: one theme for the month, AI agents in our creative workflow (planned at the 24 Dec jam) */
+const dmy = s => parse(s).toLocaleDateString('en-GB', {day:'2-digit', month:'short'});
+const UP = s => { const r = rel(s); return r === 'today' ? 'Today' : r === 'future' ? 'Coming up' : 'Agenda'; };
+const JAN = [
+  {id:'jam-07-jan', date:'2027-01-07', cover:'weaver', kind:'Kick-off', plain:'What an agent is, and our plan', title:'What an agent is, <em>and our plan</em>',
+   lede:'January&rsquo;s theme is AI agents in our creative workflow. We learn what an agent is, see the set-up we want, and pick the first job to hand over.',
+   desc:'Kick-off for January&rsquo;s theme: AI agents in our creative workflow. Yuga and Mayur lead the month.',
+   alt:'A weaver bird tying the first loops of a brand-new nest',
+   read:'The design agent workflow guide from 24 Dec, parts 1 to 3.',
+   topics:[['What an agent is','A chat waits for you to type. An agent follows saved instructions and starts on its own when work arrives.'],['Map a post as it works today','Brief, ClickUp card, Figma, QC, upload: mark the steps we repeat on every post.'],['Pick the pilot','One client (Trundl) and one 4-slide carousel. Decide who owns its skill file.']],
+   hand:'The three steps you repeat most on a social post.'},
+  {id:'jam-14-jan', date:'2027-01-14', cover:'squirrel', kind:'Build', plain:'Build the shared set-up', title:'Build the shared <em>set-up</em>',
+   lede:'We build the one set-up everyone will use, so each client&rsquo;s rules live in one place instead of in each person&rsquo;s chat.',
+   desc:'Client folders, the Trundl skill written with real numbers, and Claude Code connected to Figma.',
+   alt:'A squirrel sorting acorns into a chest of four neatly filled drawers',
+   read:'Our Social Studio skill for Trundl, as it stands today.',
+   topics:[['Folders for each client','Brand kit, skill, task and output. Decide where the work arrives: a Drive folder or the ClickUp task card.'],['Write the Trundl skill','From 3 to 5 approved posts: exact colours and type sizes, content limits, a never-do list, and how to pick the best three ideas.'],['Connect Claude Code to Figma','On one machine first, and test that it can draw a single frame.']],
+   hand:'Two approved Trundl posts each, and what made them work.'},
+  {id:'jam-21-jan', date:'2027-01-21', cover:'otters', kind:'Test run', plain:'Same post, same result', title:'Same post, <em>same result</em>',
+   lede:'The test we agreed on 24 Dec: everyone runs the same brief through the shared set-up. If we all get the same post, it works.',
+   desc:'Everyone runs the same Trundl brief through the shared set-up, and we compare the posts side by side.',
+   alt:'Three otters side by side, each holding an identical grey pebble',
+   read:'The content rules from 24 Dec: hierarchy, and how much copy one frame can hold.',
+   topics:[['Everyone, the same brief','One real Trundl brief, run by each of us through the set-up.'],['Compare side by side','Note every difference: type, spacing, crops, copy length.'],['Turn differences into rules','Each difference becomes a line in the skill file. Then run it again.']],
+   hand:'Your post, and the differences you spotted.'},
+  {id:'jam-28-jan', date:'2027-01-28', cover:'chick', kind:'Ideathon', plain:'Test it and make it live', title:'Test it and <em>make it live</em>',
+   lede:'The month&rsquo;s Ideathon: we test the set-up on real work, fix what&rsquo;s left and make it part of how we work.',
+   desc:'A real post end to end, a one-page how-to, and Avani grades the month&rsquo;s work.',
+   alt:'A yellow chick standing proudly on its just-hatched eggshell',
+   read:'Your notes from 21 Jan.',
+   topics:[['A real post, end to end','An upcoming Trundl post through the set-up, with the QC checklist before it goes to ClickUp.'],['Make it live','A one-page how-to, and the set-up used for routine Trundl posts from February.'],['Show and grade','Avani grades the month&rsquo;s work.'],['Next month','Pick February&rsquo;s theme and JAM Master.']],
+   hand:'The final post, and the how-to.'}
+];
+JAN.forEach(p => JAMS.push({id:p.id, date:p.date, badge:UP(p.date), soft:true, cover:p.cover, title:p.plain}));
+const GJ = id => JAMS.findIndex(j => j.id === id);
 /* The cards on the Jams page, in order; each belongs to a jam */
 const ITEMS = [
   {jam:0, now:'Let Claude do the first pass', eye:'05 Nov 2026 &middot; The jam', title:'Let Claude do the <em>first pass</em>', desc:'Nine ads, three sizes each, due the next day. Here are the three ways we got Claude to help.', img:'ants', alt:'Ants carrying leaves cut into square, wide and tall shapes', anchor:null, cta:'Read the notes'},
@@ -3150,7 +3201,11 @@ const ITEMS = [
   {jam:0, now:'Route 03: Figma’s AI agent', eye:'05 Nov 2026 &middot; Route 03', tag:['Try it next','blue'], title:'Paste client feedback, <em>skip the retyping</em>', desc:'Figma&rsquo;s AI agent can read a client&rsquo;s notes and make the edits for you.', img:'chameleon', pos:'60% 50%', alt:'A chameleon changing colour beside a pinned note', anchor:'s3', cta:'Read this route'},
   {jam:0, now:'What we learned', eye:'05 Nov 2026 &middot; What we learned', title:'Claude does the first&nbsp;pass. <em>You do the last.</em>', desc:'Tell it what must not change, plan for two tries, and let it take the page setup: about 40% of the work.', img:'spider', alt:'A spider laying the last neat threads of a roughly built web', anchor:'learned', cta:'Read the lessons'},
   {jam:1, now:JAMS[1].title, eye:'19 Nov 2026 &middot; ' + W19, tag:R19 === 'past' ? ['Notes on the way','yellow'] : null, title:'Three things <em>on the table</em>', desc:'Fixing the hands issues in Trundl, using the social plugin for website images, and setting it up for Salman.', img:'raccoon', alt:'A raccoon studying its paw as if counting its fingers, beside three blank cards', anchor:null, cta:'See the topics'},
-  {jam:2, now:JAMS[2].title, eye:'26 Nov 2026 &middot; ' + W26, tag:R26 === 'past' ? ['Notes on the way','yellow'] : null, title:'Topic open. <em>Bring a problem.</em>', desc:R26 === 'past' ? 'An open session: anyone could bring a problem to jam on.' : 'Got a problem worth jamming on? Bring it to the design team before Thursday.', img:'magpie', alt:'A magpie carrying a tangled ball of yarn towards an empty nest', anchor:null, cta:R26 === 'past' ? 'See the details' : 'Bring a problem'}
+  {jam:2, now:JAMS[2].title, eye:'26 Nov 2026 &middot; ' + W26, tag:R26 === 'past' ? ['Notes on the way','yellow'] : null, title:'Topic open. <em>Bring a problem.</em>', desc:R26 === 'past' ? 'An open session: anyone could bring a problem to jam on.' : 'Got a problem worth jamming on? Bring it to the design team before Thursday.', img:'magpie', alt:'A magpie carrying a tangled ball of yarn towards an empty nest', anchor:null, cta:R26 === 'past' ? 'See the details' : 'Bring a problem'},
+  {jam:GJ('jam-24-dec'), now:'A theme a month, starting with agents', eye:'24 Dec 2026 &middot; The jam', title:'A theme a month, <em>starting with agents</em>', desc:'From January, each month gets one theme and a JAM Master. First up: AI agents in how we design.', img:'mole', alt:'A mole digging down into four chambers, one below the other', anchor:null, cta:'Read the notes'},
+  {jam:GJ('jam-24-dec'), now:'Too much copy in one post', eye:'24 Dec 2026 &middot; The problem', tag:['Needs a rule','coral'], title:'Too much copy, <em>and nobody reads it</em>', desc:'A Trundl post ran as a paid ad with more text than anyone will read. We need design rules to push back.', img:'pelican', alt:'A pelican with its beak stuffed with paper scraps, one neat card at its feet', anchor:'copy', cta:'Read this part'},
+  {jam:GJ('jam-24-dec'), now:'One set-up, the same result for everyone', eye:'24 Dec 2026 &middot; The idea', tag:['Pilot in January','purple'], title:'One set-up, <em>the same result for everyone</em>', desc:'A brand kit, a locked skill and a task folder: drop in the brief, get editable drafts. Partly a gimmick, partly real.', img:'octopus', alt:'An octopus placing identical felt tiles in a row with all its arms at once', anchor:'agents', cta:'Read this part'},
+  ...JAN.map(p => ({jam:GJ(p.id), now:`${dmy(p.date)}: ${p.plain}`, eye:`${dmy(p.date)} ${parse(p.date).getFullYear()} &middot; ${p.kind}`, tag:[UP(p.date), 'blue'], title:p.title, desc:p.desc, img:p.cover, alt:p.alt, anchor:null, cta:'See the topics'}))
 ];
 const N = ITEMS.length;
 const short = s => parse(s).toLocaleDateString('en-GB', {day:'2-digit', month:'short'});
@@ -4074,11 +4129,13 @@ function buildCalendar(){
       const key = iso(dt), dd = String(d).padStart(2, '0'), r = rel(key);
       if (key in byDate){
         const g = byDate[key], j = JAMS[g]; count++;
-        tiles += `<button class="day has" type="button" data-jam="${g}" aria-label="Thursday ${d} ${m.toLocaleDateString('en-GB', {month:'long'})}: ${j.title}. Open the notes">
+        tiles += `<button class="day has" type="button" data-jam="${g}" aria-label="Thursday ${d} ${m.toLocaleDateString('en-GB', {month:'long'})}: ${j.title}. ${rel(j.date) === 'future' ? 'See the topics' : 'Open the notes'}">
           <img src="images/${j.cover}-p.jpg" alt="" loading="lazy">
           <span class="d-badge${j.soft ? ' soft' : ''}">${j.badge}</span>
-          <span class="d-foot"><span class="d-num">${dd}</span><span class="d-dow">Thu &middot; ${monthShort}</span><span class="d-title">${j.title}</span><span class="d-go">Open the notes ${CHEV}</span></span>
+          <span class="d-foot"><span class="d-num">${dd}</span><span class="d-dow">Thu &middot; ${monthShort}</span><span class="d-title">${j.title}</span><span class="d-go">${rel(j.date) === 'future' ? 'See the topics' : 'Open the notes'} ${CHEV}</span></span>
         </button>`;
+      } else if (OFF[key]){
+        tiles += `<div class="day empty off"><span></span><span class="d-foot"><span class="d-num">${dd}</span><span class="d-dow">Thu &middot; ${monthShort}</span><span class="d-note">${OFF[key]}, no jam</span></span></div>`;
       } else if (r !== 'past' && !nextShown){
         nextShown = true;
         tiles += `<button class="day next" type="button" data-go="requests"><span class="d-badge">${r === 'today' ? 'Today' : 'Next jam'}</span><span class="d-foot"><span class="d-num">${dd}</span><span class="d-dow">Thu &middot; ${monthShort}</span><span class="d-note">Topic not set yet</span><span class="d-go">Suggest a topic ${CHEV}</span></span></button>`;
@@ -4112,9 +4169,51 @@ const fig = (name, ptr, tap, stack) => `<figure class="fig rv${stack ? ' stack' 
     <div class="fig-foot"><span class="fig-read" aria-hidden="true"></span><button class="fig-play" type="button" aria-pressed="true"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.4 6z"/></svg><span>Pause</span></button></div>
   </figcaption>
 </figure>`;
+const RAIL24 = [['asks','What Avani asked'],['format','How JAM works now'],['copy','Too much copy'],['agents','The agent workflow'],['who','Who&rsquo;s doing what'],['open','Still open'],['nextjam','January plan']];
+const GUIDE = 'https://claude.ai/artifact/V9tVqNxAf6CCBm79HM2rGj';
+/* a felted picture inside a notes section */
+const pic = (img, alt, fy) => `<figure class="d-pic rv"><img src="images/${img}-p.jpg" alt="${alt}" loading="lazy" style="--fy:${fy}%"></figure>`;
+/* January at a glance: the four Thursdays, the one you are on marked */
+const janPlan = cur => `<ol class="d-routes">${JAN.map((p, k) => `<li><button type="button"${p.id === cur ? ' aria-current="true" class="on"' : ` data-open="${p.id}"`}><b>${dmy(p.date).split(' ')[0]}</b><span>${p.plain}</span><i class="pill">${p.id === cur ? 'This page' : p.kind}</i></button></li>`).join('')}</ol>`;
+function janHtml(k){
+  const p = JAN[k], prev = JAN[k - 1], next = JAN[k + 1], r = rel(p.date);
+  return `
+  <div class="d-wrap solo"><div class="d-main">
+  <header class="d-hero has-pic" id="overview">
+    <div>
+      <p class="n-eyebrow rv">Thursday ${dmy(p.date)} 2027 &middot; ${UP(p.date)} &middot; ${p.kind}</p>
+      <h2 class="n-h1 rv">${p.title}</h2>
+      <p class="n-lede rv">${p.lede}</p>
+      <p class="n-p rv"><b>January&rsquo;s theme:</b> AI agents in our creative workflow. <b>JAM Master:</b> Yuga, with Mayur. ${r === 'past' ? 'Notes from this session are on the way.' : 'These are suggested topics; the JAM Master can change them.'}</p>
+    </div>
+    ${pic(p.cover, p.alt, 55)}
+  </header>
+  <section class="d-sec" id="topics" aria-labelledby="tp${k}">
+    <p class="n-eyebrow rv">Suggested topics</p>
+    <h3 class="n-h2 rv" id="tp${k}">What we&rsquo;ll <em>work on</em></h3>
+    <ol class="n-lessons rv${p.topics.length === 4 ? ' four' : ''}">${p.topics.map(([b, t], i) => `<li><i>${i + 1}</i><b>${b}</b><span>${t}</span></li>`).join('')}</ol>
+    <div class="d-how rv"><h4 class="n-h4">How the hour goes</h4><ol class="n-steps"><li>Read for ten minutes: ${p.read}</li><li>Go through the brief</li><li>Work on the topics</li><li>Show the work. Hand in: ${p.hand}</li></ol></div>
+  </section>
+  <section class="d-sec" id="month" aria-labelledby="mo${k}">
+    <p class="n-eyebrow rv">January at a glance</p>
+    <h3 class="n-h2 rv" id="mo${k}">One theme, <em>four Thursdays</em></h3>
+    <div class="d-glance rv">${janPlan(p.id)}</div>
+    <div class="d-actions rv">${next ? `<button class="cta" type="button" data-open="${next.id}">${cta('Next: ' + dmy(next.date))}</button>` : `<button class="cta" type="button" data-goto="requests">${cta('Suggest February&rsquo;s theme')}</button>`}${prev ? `<button class="cta ghost back" type="button" data-open="${prev.id}">${cta('Back to ' + dmy(prev.date), true)}</button>` : `<button class="cta ghost back" type="button" data-open="jam-24-dec">${cta('Back to the 24 Dec notes', true)}</button>`}</div>
+  </section>
+  </div></div>`;
+}
 const RAIL = [['s1','Ask Claude directly'],['s2','Our social-studio plugin'],['s3','Figma&rsquo;s AI agent'],['compare','Side by side'],['learned','What we learned'],['who','Who&rsquo;s doing what'],['tools','Tools that came up'],['nextjam','Next jam']];
 const CLOUDS = [[3, -9, -8, 180, 1.5, .9], [1, 72, -12, 150, .9, .75], [4, 80, 60, 210, 2.1, .9], [0, -5, 82, 120, .6, .5], [2, 46, 92, 150, 1.2, .55]];
 const NARRATION = {"n05-1": "Thursday, the fifth of November. Nine ads, three sizes each, due the next day. The design team tried three ways to get Claude to do the first pass. Here is what each one did, and how to use it.", "n05-2": "Route one: ask Claude directly. Sohini asked Claude for the other sizes. It made them fast, but it changed the font and dropped the book mockup's shadow, because nobody told it those had to stay. So share the layout, list what can't change, ask for each size, and check before you use it.", "n05-3": "Route two: our social-studio plugin. Hussain's plugin already knows each client's fonts, colours and rules, so you don't have to list them. Type slash social and the client's name, paste in the content doc, and ask for the sizes you need. Mayur is testing it now.", "n05-4": "Route three: Figma's AI agent. It can read a client's feedback and make the edits for you. Copy the feedback, paste it into the agent, and check every change it made. That one is ours to try next.", "n05-5": "What we learned: Claude does the first pass, and you do the last. Tell it what must not change. Plan for two tries, because one reference image makes the second try much better. And it saves real time: on e-books, Claude can take the page setup, about forty percent of the work.", "n05-6": "Next steps. Sohini joins the Pangolin Marketing GitHub so Hussain can give her the plugin. Mayur shares whether the plugin kept the font and shadow in all three sizes. And everyone pastes the next round of client changes into Figma's agent instead of retyping them.", "n05-7": "Tools that came up: Claude for Illustrator, Shopify mockups, movo dot video, and Google Workspace Studio. One heads-up: only download Adobe look-alike apps from their official sites.", "n05-8": "The next jam is on the nineteenth of November, with three things on the table: the hands issues in Trundl, the social plugin for website images, and setting the plugin up for Salman.", "n19-1": "Thursday, the nineteenth of November. Three topics were on the table: fixing the hands issues in Trundl, using the social plugin for website images, and setting up the social plugin for Salman. Notes from the session are on the way.", "n26-1": "Thursday, the twenty-sixth of November, was an open session. Anyone could bring a problem to jam on, or something they saw online that the team should try. To bring one for the next jam, pin it to the Requests board."};
+Object.assign(NARRATION, {
+  'n24-1': "Thursday, the twenty-fourth of December. Avani asked for a more deliberate JAM, so we agreed on one theme a month with a JAM Master, and picked January's theme: AI agents in our creative workflow. Yuga leads January, with Mayur.",
+  'n24-2': "What Avani asked for: grade the submissions, start each session with ten minutes of reading, keep one theme for a whole month, and use JAM to adopt AI, taking the Kavel ideas from past Ideathons into real work.",
+  'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: read for ten minutes, go through the brief, work on the theme, then show the work. Avani grades it.",
+  'n24-4': "The problem: too much copy. A Trundl post ran as a paid ad with more text than anyone will read. We agreed: on social posts and websites, trim the copy or move it into the caption, and tell the copywriter. Not on print or paid ads. And we will build a design structure for posts that we can send when content pushes back.",
+  'n24-5': "The agent workflow. A brand kit, a design skill and a task folder: drop in a brief, and an agent drafts editable posts. Partly a gimmick, but one shared set-up with one locked skill would give everyone the same result. We pilot it in January, on Trundl.",
+  'n24-6': "Next steps. Yuga and Mayur plan January's four sessions. Everyone makes the same post with the same plugin and compares. There is no JAM on the thirty-first; the next one is on the seventh of January."
+});
+JAN.forEach((p, k) => { NARRATION['nj' + k] = `Thursday, ${parse(p.date).toLocaleDateString('en-GB', {day:'numeric', month:'long'})}. ${p.kind}: ${p.plain}. ${p.lede.replace(/&rsquo;/g, "'")} Suggested topics: ${p.topics.map(t => t[0]).join('; ')}.`; });
 const TOPICS19 = ['Fixing the hands issues in Trundl', 'Using the social plugin for website images', 'Setting up the social plugin for Salman'];
 
 const SHEETS = {
@@ -4250,8 +4349,105 @@ const SHEETS = {
     </div>
     ${fig('board', 'Point at a pin', 'Tap a pin', true)}
   </header>
-  </div></div>`}
+  </div></div>`},
+'jam-24-dec': {date:'24 Dec 2026', audio:['n24-1','n24-2','n24-3','n24-4','n24-5','n24-6'], html: () => `
+  <div class="d-wrap">
+    <nav class="d-rail" aria-label="On this page">
+      <p class="n-h4">On this page</p>
+      <ol><li><a href="#overview" data-jump="overview">Overview</a></li>${RAIL24.map(([id, t]) => `<li><a href="#${id}" data-jump="${id}">${t}</a></li>`).join('')}</ol>
+    </nav>
+    <div class="d-main">
+  <header class="d-hero" id="overview">
+    <div>
+      <p class="n-eyebrow rv">Thursday 24 Dec 2026 &middot; Design jam</p>
+      <h2 class="n-h1 rv">A theme a month, <em>starting with agents</em></h2>
+      <p class="n-lede rv">Avani asked for a more deliberate JAM. We agreed on one theme a month with a JAM Master, picked January&rsquo;s theme, and named the problems worth solving first.</p>
+    </div>
+    <aside class="d-glance rv" aria-label="At a glance">
+      <p class="n-h4">At a glance</p>
+      <ol class="d-routes">
+        <li><button type="button" data-jump="format"><b>01</b><span>How JAM works now</span><i class="pill pill-purple">Decided</i></button></li>
+        <li><button type="button" data-jump="copy"><b>02</b><span>Too much copy in one post</span><i class="pill pill-coral">Needs a rule</i></button></li>
+        <li><button type="button" data-jump="agents"><b>03</b><span>The agent workflow</span><i class="pill pill-blue">Pilot in January</i></button></li>
+      </ol>
+      <p class="d-take"><b class="n-h4">January&rsquo;s theme</b><span>AI agents in our <em>creative workflow</em>. JAM Master: Yuga, with Mayur.</span></p>
+    </aside>
+  </header>
+
+      <section class="d-sec" id="asks" aria-labelledby="ash">
+        <p class="n-eyebrow rv">Avani&rsquo;s note</p>
+        <h3 class="n-h2 rv" id="ash">What Avani <em>asked for</em></h3>
+        <ol class="n-lessons rv four">
+          <li><i>1</i><b>Grade the submissions.</b><span>JAM work gets judged, not just shared.</span></li>
+          <li><i>2</i><b>Start with ten minutes of reading.</b><span>Then the brief, then the theme.</span></li>
+          <li><i>3</i><b>One theme for a whole month.</b><span>Go deep instead of a new agenda every week.</span></li>
+          <li><i>4</i><b>Use JAM to adopt AI.</b><span>AI usage and AI-driven design systems, and take the Kavel ideas from past Ideathons into real work.</span></li>
+        </ol>
+      </section>
+
+      <section class="d-sec" id="format" aria-labelledby="fh">
+        <div class="d-tag rv"><span class="d-num">01</span><p class="n-eyebrow">How JAM works now</p><span class="pill pill-purple">Decided</span></div>
+        <h3 class="n-h2 rv" id="fh">One theme a month, <em>one JAM Master</em></h3>
+        <p class="n-p rv">Each month gets <b>one broad theme</b>, explored across its four Thursdays, and a <b>JAM Master</b> who picks the topics and runs them. The team voted Yuga in for January, with Mayur alongside.</p>
+        ${pic('mole', 'A mole digging down into four chambers, one below the other', 66)}
+        <div class="d-how rv"><h4 class="n-h4">Every session</h4><ol class="n-steps"><li>Read for ten minutes</li><li>Go through the brief</li><li>Work on the theme</li><li>Show the work; Avani grades it</li></ol></div>
+      </section>
+
+      <section class="d-sec" id="copy" aria-labelledby="ch">
+        <div class="d-tag rv"><span class="d-num">02</span><p class="n-eyebrow">The problem</p><span class="pill pill-coral">Needs a rule</span></div>
+        <h3 class="n-h2 rv" id="ch">Too much copy, <em>and nobody reads it</em></h3>
+        <p class="n-p rv">A Trundl ebook post went out as a <b>paid ad</b>. In the feed it carried more text than anyone will read, while a simpler ad from someone else looked better. Designers raise it, but the copy usually stays.</p>
+        ${pic('pelican', 'A pelican with its beak stuffed with paper scraps, one neat card at its feet', 68)}
+        <ol class="n-lessons rv">
+          <li><i>1</i><b>Social posts and websites: take the call.</b><span>Trim the copy or move it into the caption, then tag the copywriter.</span></li>
+          <li><i>2</i><b>Not on print or paid ads.</b><span>There a mistake costs money and can&rsquo;t be taken back.</span></li>
+          <li><i>3</i><b>A design structure for posts.</b><span>Hierarchy and how much text one frame can hold, ready to send when content pushes back.</span></li>
+        </ol>
+        <p class="n-note rv"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 18 17H2z"/><path d="M10 8v4M10 14.5v.2"/></svg><span><b>Back it with data:</b> heat maps and click maps show where people really look. Microsoft Clarity, which this site uses, has both.</span></p>
+      </section>
+
+      <section class="d-sec" id="agents" aria-labelledby="ah">
+        <div class="d-tag rv"><span class="d-num">03</span><p class="n-eyebrow">The agent workflow</p><span class="pill pill-blue">Pilot in January</span></div>
+        <h3 class="n-h2 rv" id="ah">One set-up, <em>the same result for everyone</em></h3>
+        <p class="n-p rv">We watched a demo: a brand kit, a design skill and a task folder. Drop in the images and copy, and an agent builds editable drafts in seconds. Our verdict: <b>partly a gimmick</b>. The real part is <b>one shared set-up</b>: a single locked Social Studio skill, with fixed templates and copy limits for each client, so everyone&rsquo;s posts come out the same.</p>
+        ${pic('octopus', 'An octopus placing identical felt tiles in a row with all its arms at once', 78)}
+        <div class="d-how rv"><h4 class="n-h4">How it would work</h4><ol class="n-steps"><li>The brief lands in the client&rsquo;s task folder or ClickUp card</li><li>The agent drafts ideas with the Social Studio skill</li><li>It keeps the best three, judged by a rubric in the skill</li><li>A designer picks one and checks it before ClickUp</li></ol></div>
+        <div class="d-actions rv"><a class="cta" href="${GUIDE}" target="_blank" rel="noopener">${cta('Open the workflow guide')}</a></div>
+      </section>
+
+      <section class="d-sec" id="who" aria-labelledby="wh">
+        <p class="n-eyebrow rv">Next steps</p>
+        <h3 class="n-h2 rv" id="wh">Who&rsquo;s doing <em>what</em></h3>
+        <ul class="n-who rv">
+          <li><span class="d-av all" aria-hidden="true">${['yugandhar','mayur'].map(n => `<img src="images/face-${n}.webp" alt="" width="30" height="30" loading="lazy">`).join('')}</span><div><b>Yuga and Mayur</b><span>Plan January&rsquo;s four sessions, starting with the agent workflow</span></div></li>
+          <li><span class="d-av all" aria-hidden="true">${['himangshu','sohini','mayur','yugandhar'].map(n => `<img src="images/face-${n}.webp" alt="" width="30" height="30" loading="lazy">`).join('')}</span><div><b>Everyone</b><span>Make the same post with the same plugin, and compare the results</span></div></li>
+          <li><img class="d-av" src="images/face-yugandhar.webp" alt="" width="48" height="48" loading="lazy"><div><b>Yuga</b><span>Share this site with Himangshu and Mayur first, then with the design group</span></div></li>
+        </ul>
+      </section>
+
+      <section class="d-sec" id="open" aria-labelledby="oh">
+        <p class="n-eyebrow rv">Not settled yet</p>
+        <h3 class="n-h2 rv" id="oh">Still <em>open</em></h3>
+        <ul class="n-tools rv">
+          <li><b>UX theory sessions</b><span>Avani asked who will run them, and with whom.</span></li>
+          <li><b>Grading</b><span>Avani grades; how and on what is still to agree.</span></li>
+          <li><b>The Ideathon</b><span>One shared idea taken to a finished output, or one idea each.</span></li>
+        </ul>
+      </section>
+
+      <section class="n-next rv" id="nextjam" aria-labelledby="nh">
+        <div class="sky" aria-hidden="true">${CLOUDS.map(([k, x, y, w, d, o]) => `<img class="cloud" src="images/cloud-${k}.webp" alt="" style="--x:${x}%;--y:${y}%;--w:${w}px;--d:${d};--o:${o}" loading="lazy" draggable="false">`).join('')}</div>
+        <div class="tc-date"><span class="tc-num">07</span><span class="tc-mon">Jan<br>Next JAM</span></div>
+        <div class="n-next-body">
+          <p class="n-eyebrow" id="nh">January plan &middot; no JAM on 31 Dec</p>
+          <ol>${JAN.map(p => `<li>${dmy(p.date)}: ${p.plain}</li>`).join('')}</ol>
+          <button class="cta" type="button" data-open="jam-07-jan">${cta('Go to 07 Jan')}</button>
+        </div>
+      </section>
+    </div>
+  </div>`}
 };
+JAN.forEach((p, k) => { SHEETS[p.id] = {date:`${dmy(p.date)} 2027`, audio:['nj' + k], html: () => janHtml(k)}; });
 
 /* what each figure says about the part under the pointer; 'rest' is what it says untouched */
 const FIGTEXT = {
@@ -4435,6 +4631,7 @@ function pickVoice(){
 }
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { talkVoice = pickVoice(); });
 const PART_SECTION = {'n05-1':'overview','n05-2':'s1','n05-3':'s2','n05-4':'s3','n05-5':'learned','n05-6':'who','n05-7':'tools','n05-8':'nextjam','n19-1':'overview','n26-1':'overview'};
+Object.assign(PART_SECTION, {'n24-1':'overview','n24-2':'asks','n24-3':'format','n24-4':'copy','n24-5':'agents','n24-6':'who'}); JAN.forEach((p, k) => { PART_SECTION['nj' + k] = 'overview'; });
 function showTalk(){
   listenBtn.setAttribute('aria-pressed', String(talking));
   listenBtn.classList.toggle('on', talking);
@@ -5073,13 +5270,13 @@ function boardOff(msg, lock){
   const POCKETS = ['mustard', 'coral', 'sage', 'teal', 'lilac', 'rust'];
   const ROT = ['-3deg', '2deg', '-1.5deg', '3deg', '-2.5deg'];
   /* where each cover's animal sits, top to bottom, so it is the part that peeks out of the pocket */
-  const FOCUS = {ants:.5, butterflies:.24, bees:.5, chameleon:.42, spider:.45, raccoon:.5, magpie:.27};
+  const FOCUS = {ants:.5, butterflies:.24, bees:.5, chameleon:.42, spider:.45, raccoon:.5, magpie:.27, mole:.36, octopus:.6, pelican:.52, weaver:.42, squirrel:.58, otters:.66, chick:.6};
   const row = $('#pkRow'), monthEl = $('#pkMonth'), prevB = $('#pkPrev'), nextB = $('#pkNext'), hint = $('#pkHint');
   const byDate = Object.fromEntries(JAMS.map((j, g) => [j.date, g]));
   const months = []; for (let m = new Date(2026, 10, 1); m <= new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 1); m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) months.push(m);
   const thursdays = m => { const out = []; for (let d = new Date(m); d.getMonth() === m.getMonth(); d.setDate(d.getDate() + 1)) if (d.getDay() === 4) out.push(new Date(d)); return out; };
   /* the next Thursday with no notes yet is the one waiting to be sewn open */
-  const nextKey = (() => { for (const m of months) for (const d of thursdays(m)){ const k = iso(d); if (rel(k) !== 'past' && !(k in byDate)) return k; } return ''; })();
+  const nextKey = (() => { for (const m of months) for (const d of thursdays(m)){ const k = iso(d); if (rel(k) !== 'past' && !(k in byDate) && !OFF[k]) return k; } return ''; })();
   const lastJamMonth = (() => { let best = -1; JAMS.forEach(j => { if (rel(j.date) !== 'future'){ const d = parse(j.date), i = months.findIndex(m => m.getFullYear() === d.getFullYear() && m.getMonth() === d.getMonth()); if (i > best) best = i; } }); return best; })();
   let cur = lastJamMonth >= 0 ? lastJamMonth : months.findIndex(m => m.getMonth() === TODAY.getMonth() && m.getFullYear() === TODAY.getFullYear());
   if (cur < 0) cur = 0;
@@ -5095,10 +5292,11 @@ function boardOff(msg, lock){
       if (key in byDate){
         const g = byDate[key], j = JAMS[g];
         const f = FOCUS[j.cover] ?? .45, ty = Math.min(0, .24 - 1.125 * f);
-        return `<li class="pkc has" style="--i:${k};--rot:${ROT[k % ROT.length]}"><span class="pk-card" aria-hidden="true"><i><img src="images/${j.cover}-ps.jpg" alt="" loading="lazy" style="--ty:${(ty * 100).toFixed(1)}%"></i></span>${front}<span class="pk-tip" aria-hidden="true">${j.title}</span><button class="pk-go" type="button" data-jam="${g}" aria-label="Thursday ${d.getDate()} ${full}: ${j.title}. Open the notes"></button></li>`;
+        return `<li class="pkc has" style="--i:${k};--rot:${ROT[k % ROT.length]}"><span class="pk-card" aria-hidden="true"><i><img src="images/${j.cover}-ps.jpg" alt="" loading="lazy" style="--ty:${(ty * 100).toFixed(1)}%"></i></span>${front}<span class="pk-tip" aria-hidden="true">${j.title}</span><button class="pk-go" type="button" data-jam="${g}" aria-label="Thursday ${d.getDate()} ${full}: ${j.title}. ${rel(j.date) === 'future' ? 'See the topics' : 'Open the notes'}"></button></li>`;
       }
       if (key === nextKey)
         return `<li class="pkc next" style="--i:${k}">${front}<span class="pk-sewn">${SEW}</span><span class="pk-tag" aria-hidden="true"><img src="images/cal-tag.webp" alt=""><b>${r === 'today' ? 'Today' : 'Next'}</b></span><span class="pk-tip" aria-hidden="true">Next jam. Bring a problem</span><button class="pk-go" type="button" data-go="requests" aria-label="Thursday ${d.getDate()} ${full}: the next jam, still sewn shut. Bring a problem to it"></button></li>`;
+      if (OFF[key]) return `<li class="pkc none off" style="--i:${k}">${front}<span class="pk-tip" aria-hidden="true">${OFF[key]}, no jam</span><span class="sr">Thursday ${d.getDate()} ${full}: ${OFF[key].toLowerCase()}, no jam</span></li>`;
       return `<li class="pkc ${r === 'past' ? 'none' : 'later'}" style="--i:${k}">${front}<span class="sr">Thursday ${d.getDate()} ${full}: ${r === 'past' ? 'no jam logged' : 'still to come'}</span></li>`;
     }).join('');
   }
@@ -5152,7 +5350,9 @@ function buildList(){
       const key = iso(dt), dd = String(d).padStart(2, '0'), r = rel(key), date = `<span class="lr-date"><b>${dd}</b><small>Thu &middot; ${ms}</small></span>`;
       if (key in byDate){
         const g = byDate[key], j = JAMS[g]; count++;
-        rows += `<li><button class="lr has" type="button" data-jam="${g}" aria-label="Thursday ${d} ${ml}: ${j.title}. Open the notes">${date}<span class="lr-th"><img src="images/${j.cover}-ps.jpg" alt="" loading="lazy"></span><span class="lr-main"><span class="lr-title">${j.title}</span><span class="lr-meta">Design jam</span></span><span class="lr-end"><span class="lr-go"><span>Open the notes</span>${CHEV}</span></span></button></li>`;
+        rows += `<li><button class="lr has" type="button" data-jam="${g}" aria-label="Thursday ${d} ${ml}: ${j.title}. ${rel(j.date) === 'future' ? 'See the topics' : 'Open the notes'}">${date}<span class="lr-th"><img src="images/${j.cover}-ps.jpg" alt="" loading="lazy"></span><span class="lr-main"><span class="lr-title">${j.title}</span><span class="lr-meta">Design jam</span></span><span class="lr-end"><span class="lr-go"><span>${rel(j.date) === 'future' ? 'See the topics' : 'Open the notes'}</span>${CHEV}</span></span></button></li>`;
+      } else if (OFF[key]){
+        rows += `<li><div class="lr none off">${date}<span class="lr-th"></span><span class="lr-main"><span class="lr-title">${OFF[key]}, no jam</span></span></div></li>`;
       } else if (r !== 'past' && !nextShown){
         nextShown = true;
         rows += `<li><button class="lr next" type="button" data-go="requests" aria-label="Thursday ${d} ${ml}: the next jam. Topic not set yet. Suggest a topic">${date}<span class="lr-th"></span><span class="lr-main"><span class="lr-title">Topic not set yet</span><span class="lr-meta">${r === 'today' ? 'Today’s jam' : 'The next jam'}</span></span><span class="lr-end"><span class="lr-go"><span>Suggest a topic</span>${CHEV}</span></span></button></li>`;
