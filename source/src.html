@@ -1632,10 +1632,10 @@ const JAN = [
    hand:'Your creative, and what worked or broke.'},
   {id:'jam-28-jan', date:'2027-01-28', cover:'chick', kind:'Ideathon', plain:'Test it and make it live', title:'Test it and <em>make it live</em>',
    lede:'The month&rsquo;s Ideathon: we test the set-up on real work, fix what&rsquo;s left and make it part of how we work.',
-   desc:'A real post end to end, a one-page how-to, and Avani grades the month&rsquo;s work.',
+   desc:'The month-end Ideathon: new social post ideas through the set-up, a one-page how-to, and Avani grades the month.',
    alt:'A yellow chick standing proudly on its just-hatched eggshell',
    read:'Your notes from 21 Jan.',
-   topics:[['A real post, end to end','An upcoming Trundl post through the set-up, with the QC checklist before it goes to ClickUp.'],['Make it live','A one-page how-to, and the set-up used for routine Trundl posts from February.'],['Show and grade','Avani grades the month&rsquo;s work.'],['Next month','Pick February&rsquo;s theme and JAM Master.']],
+   topics:[['Ideate new social posts','Come up with posts for an upcoming Trundl campaign, run them through the set-up, and QC them before ClickUp.'],['Make it live','A one-page how-to, and the set-up used for routine Trundl posts from February.'],['Show and grade','Avani grades the month&rsquo;s work.'],['Next month','Pick February&rsquo;s theme and JAM Master.']],
    hand:'The final post, and the how-to.'}
 ];
 JAN.forEach(p => JAMS.push({id:p.id, date:p.date, badge:UP(p.date), soft:true, cover:p.cover, title:p.plain}));
@@ -2657,7 +2657,7 @@ const NARRATION = {"n05-1": "Thursday, the fifth of November. Nine ads, three si
 Object.assign(NARRATION, {
   'n24-1': "Thursday, the twenty-fourth of December. The four of us spent an hour and twenty-three minutes with Claude, in high spirits. Avani asked for a more deliberate JAM, so we agreed on one theme a month with a JAM Master, and picked January's theme: AI agents in our creative workflow. Yuga leads January, with Mayur. Next time, two more Claudes join: one that knows the design books inside out, and one that brings the latest design trends with an entertainer's spirit.",
   'n24-2': "What Avani asked for: grade the submissions, start each session with ten minutes of reading, keep one theme for a whole month, and use JAM to adopt AI, taking the Kavel ideas from past Ideathons into real work.",
-  'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: read for ten minutes, a chapter from a UX book or a design basic someone brings along; go through the brief and what each of us took from the reading; work on the theme; then show the work. Avani grades it.",
+  'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: read for ten minutes, a chapter from a UX book or a design basic someone brings along; go through the brief and what each of us took from the reading; work on the theme; then show the work. Avani grades it. Every month we also look at design trends, a UX reading and a chapter from a design book, use what we learn to improve our social creatives, and end the month with an Ideathon for new social posts.",
   'n24-4': "Too much copy. A Trundl post ran as a paid ad with more text than anyone will read. The long copy may be there for a good reason, since Trundl's ads bring in leads, so we check with the growth agency before cutting it from the next ads. Meanwhile, on social posts and websites, trim the copy or move it into the caption, and tell the copywriter. Not on print or paid ads.",
   'n24-5': "The agent workflow. A brand kit, a design skill and a task folder: drop in a brief, and an agent drafts editable posts. Partly a gimmick, but one shared set-up with one locked skill would give everyone the same result. We pilot it in January, on Trundl.",
   'n24-6': "Next steps. Yuga and Mayur plan January's four sessions. Everyone tries the plugin on a different client and a different creative, and we compare what worked. There is no JAM on the thirty-first; the next one is on the seventh of January."
@@ -2852,6 +2852,7 @@ const SHEETS = {
         <p class="n-p rv">Each month gets <b>one broad theme</b>, explored across its four Thursdays, and a <b>JAM Master</b> who picks the topics and runs them. The team voted Yuga in for January, with Mayur alongside.</p>
         ${pic('mole', 'A mole digging down into four chambers, one below the other', 66)}
         <div class="d-how rv"><h4 class="n-h4">Every session</h4><ol class="n-steps"><li>Read for ten minutes: a chapter from a UX book, or a design basic someone brings along</li><li>Go through the brief, and what each of us took from the reading</li><li>Work on the theme</li><li>Show the work; Avani grades it</li></ol></div>
+        <div class="d-how rv"><h4 class="n-h4">Every month</h4><ol class="n-steps"><li><span><b>Design trends:</b> what&rsquo;s new in design, and what&rsquo;s worth trying</span></li><li><span><b>UX reading:</b> an article or chapter on how people read and use what we make</span></li><li><span><b>Book reading:</b> a chapter from our design book list</span></li><li><span><b>Put it to work:</b> we use what we learn to make our social creatives better</span></li><li><span><b>Month-end Ideathon:</b> we turn it all into ideas for new social posts</span></li></ol></div>
       </section>
 
       <section class="d-sec" id="copy" aria-labelledby="ch">
