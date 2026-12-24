@@ -1521,6 +1521,47 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
 .d-mood{display:block;height:6px;margin-top:6px;border-radius:999px;background:var(--n-line);overflow:hidden;position:relative}
 .d-mood::after{content:'';position:absolute;inset:0;width:calc(var(--m) * 100%);border-radius:inherit;background:linear-gradient(90deg,#F0858C,#FFE64D)}
 @media (min-width:760px){ .d-stats{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px} }
+/* the workflow guide in a window that scrolls through it */
+.gd{margin:32px 0 0;display:grid;gap:12px}
+.gd-win{position:relative;border-radius:14px;overflow:hidden;background:#1C1B21;box-shadow:inset 0 0 0 1px var(--n-line-2),0 28px 60px -34px rgba(0,0,0,.75)}
+.gd-bar{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-bottom:1px solid var(--n-line-2)}
+.gd-bar i{width:10px;height:10px;border-radius:50%;background:#E6505C;flex:none}
+.gd-bar i:nth-child(2){background:#FFE64D}.gd-bar i:nth-child(3){background:#D2CEFF}
+.gd-t{flex:1;min-width:0;text-align:center;font-size:12.5px;font-weight:500;color:var(--n-fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.gd-part{flex:none;font-size:12px;font-weight:500;color:var(--n-fg-3);font-variant-numeric:tabular-nums;min-width:68px;text-align:right}
+.gd-view{height:clamp(380px,62vh,560px);overflow-y:auto;overscroll-behavior-y:contain;background:#E9E7E1;padding:22px;scrollbar-width:thin;scrollbar-color:#B9B6AE transparent;transition:opacity .45s ease}
+.gd-view:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
+.gd-rewind .gd-view{opacity:0}
+.gd-prog{height:3px;background:rgba(255,255,255,.06)}
+.gd-prog b{display:block;height:100%;background:var(--yellow);transform-origin:0 50%;transform:scaleX(0)}
+.gd-cap{font-size:13px;line-height:18px;color:var(--n-fg-3)}
+.gd-hint-t{display:none}
+@media (hover:none){.gd-hint-m{display:none}.gd-hint-t{display:inline}}
+@media (prefers-reduced-motion:reduce){.gd-cap span{display:none}}
+.gd-own .gd-cap span{display:none}
+.gd-page{max-width:680px;margin:0 auto;background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px -18px rgba(0,0,0,.25);padding:44px 52px 52px;color:#2A292E;font-family:'General Sans',system-ui,sans-serif;font-size:14.5px;line-height:1.62;text-align:left}
+.gd-page h1{margin:0 0 10px;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:30px;line-height:1.15;letter-spacing:-.01em;color:#1D1C21}
+.gd-page h2{margin:30px 0 10px;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:22px;line-height:1.25;color:#1D1C21}
+.gd-page p{margin:0 0 12px}
+.gd-page .gd-date{display:inline-block;margin:0 0 16px;padding:2px 8px;border-radius:6px;background:#EFEDE8;font-size:12.5px;font-weight:500}
+.gd-page ol,.gd-page ul{margin:0 0 14px;padding-left:22px}
+.gd-page li{margin:4px 0}
+.gd-page li ul{margin:4px 0 2px}
+.gd-page strong{font-weight:600;color:#1D1C21}
+.gd-page code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12.5px;background:#F1EFEA;border-radius:4px;padding:1px 5px}
+.gd-page pre{margin:0 0 14px;background:#F3F1EC;border-radius:8px;padding:14px 16px;white-space:pre-wrap;word-break:break-word}
+.gd-page pre code{background:none;padding:0;font-size:12px;line-height:1.55}
+.gd-page .gd-tasks{list-style:none;padding-left:0}
+.gd-page .gd-task{display:flex;gap:10px;align-items:flex-start}
+.gd-page .gd-box{flex:none;width:14px;height:14px;margin-top:4px;border:1.5px solid #A9A69F;border-radius:3px}
+@media (max-width:720px){
+  .gd-view{height:min(480px,68vh);padding:10px}
+  .gd-page{padding:24px 18px 30px;font-size:13.5px;line-height:1.58}
+  .gd-page h1{font-size:24px}.gd-page h2{font-size:19px;margin-top:24px}
+  .gd-page pre{padding:11px 12px}.gd-page pre code{font-size:11px}
+  .gd-page code{font-size:11.5px}
+  .gd-part{min-width:0}
+}
 
 .n-next .cta{margin-top:24px}
 /* phone rules live with each block above */
@@ -4182,7 +4223,8 @@ const fig = (name, ptr, tap, stack) => `<figure class="fig rv${stack ? ' stack' 
 </figure>`;
 const RAIL24 = [['room','In the room'],['asks','What Avani asked'],['format','How JAM works now'],['copy','Too much copy'],['agents','The agent workflow'],['monthly','Every month'],['who','Who&rsquo;s doing what'],['nextjam','January plan']];
 const SPARK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2c.7 4.4 1.9 5.6 6.3 6.3-4.4.7-5.6 1.9-6.3 6.3-.7-4.4-1.9-5.6-6.3-6.3 4.4-.7 5.6-1.9 6.3-6.3z"/></svg>';
-const GUIDE = 'https://claude.ai/artifact/V9tVqNxAf6CCBm79HM2rGj';
+/* the design agent workflow guide (a Claude doc from 24 Dec), shown in full inside a window that scrolls through it */
+const GUIDE_DOC = "<h1>Claude Code design agent workflow</h1><p class=\"gd-date\">Dec 24, 2026</p><p>Goal: every designer gets the same on-brand social carousel from the same inputs, because the brand rules live in one shared SKILL.md per client instead of in each person\u2019s plugins and habits.</p><h2>1. Prerequisites</h2><p>One Mac acts as the \u201cagent machine\u201d (the demo used a MacBook). It needs:</p><ol><li><strong>Claude Code</strong> installed (<code>npm install -g @anthropic-ai/claude-code</code>) and signed in with a team Claude plan or API key. Run <code>claude</code> once in a terminal to confirm it works.</li><li><strong>A Figma connection</strong> Claude Code can drive. Options:<ul><li>Figma\u2019s official MCP server (Dev Mode MCP), added with <code>claude mcp add</code>. Note: it is mainly built for reading designs; check it can create frames in your plan.</li><li>A community Figma MCP plus its companion Figma plugin, which lets the agent create and edit layers in an open file. <em>Assumption: the demo\u2019s live cursors suggest this kind of write-capable plugin bridge.</em></li></ul></li><li><strong>Google Drive access</strong>, either:<ul><li>Google Drive for desktop, so the IRL folder appears as a local folder (simplest, and what a folder watcher needs), or</li><li>a Google Drive MCP connector, if you would rather not sync files locally.</li></ul></li><li><strong>Brand assets installed locally</strong>: each client\u2019s typefaces installed on the Mac and in Figma, and a Figma template file per client with the master components.</li><li>Optional: <strong>fswatch</strong> (<code>brew install fswatch</code>) for the automatic trigger in section 4.</li></ol><p>Test each piece alone before chaining them: ask Claude Code to \u201clist the files in IRL/TASK\u201d and then \u201ccreate a 1080x1350 frame in Figma\u201d.</p><h2>2. Folder structure</h2><p>One top folder per client in the shared Drive, each with the same three subfolders the demo used, plus an OUTPUT folder for dated exports.</p><pre><code>IRL/\n  Trundl/\n    BRAND KIT/     logos (SVG, PNG), fonts, colour palette.txt\n    SKILL/         SKILL.md (+ example posts that were approved)\n    TASK/          client drops images + COPY.txt here\n    OUTPUT/\n      2026-12-24_carousel/   exports (PNG) + link to Figma file\n  Pentathlon Ventures/\n    ... same structure\n</code></pre><ul><li><strong>COPY.txt</strong> format: one block per slide, e.g. <code>SLIDE 1: headline | subline</code>. A fixed format stops the agent guessing.</li><li>Name images <code>01.jpg</code>, <code>02.jpg</code> to match slide order, or say the order in COPY.txt.</li><li><em>Assumption: the demo used one IRL folder for one client; per-client folders are suggested so Trundl and Pentathlon Ventures never mix.</em></li></ul><h2>3. Writing a SKILL.md per client</h2><p>The SKILL.md is the single source of truth for a client\u2019s look: write rules as hard numbers, not taste words. Keep it in the client\u2019s SKILL folder and also in <code>.claude/skills/&lt;client&gt;/SKILL.md</code> of the working folder so Claude Code loads it as a skill.</p><pre><code>---\nname: trundl-social\ndescription: Builds Trundl social carousels in Figma from TASK images and COPY.txt\n---\n# Trundl social carousel\n\n## Brand rules\n- Colours: primary #XXXXXX, accent #XXXXXX, background #FFFFFF. No other colours.\n- Type: Headline &lt;font&gt; Bold 72-96 px; body &lt;font&gt; Regular 32-40 px.\n- Logo: bottom-right on the last slide only, 120 px wide, 48 px clear space.\n\n## Layout templates (1080 x 1350, 4 slides)\n- Slide 1 (hook): full-bleed image, headline bottom third, dark gradient.\n- Slides 2-3 (content): image top 60%, text block below.\n- Slide 4 (CTA): brand colour background, CTA + logo.\n- Margins 64 px; use components from Figma file &lt;link&gt;.\n\n## Content limits and hierarchy\n- Headline max 8 words; subline max 20 words; one idea per slide.\n- Order: headline &gt; subline &gt; CTA. Never shrink type below the minimum: flag copy that does not fit.\n\n## Output\n- Name frames Trundl_YYYY-MM-DD_S1..S4; export PNG @2x to OUTPUT/&lt;date&gt;_carousel.\n</code></pre><p>Tips:</p><ul><li>Start from 3 to 5 approved past posts: ask Claude Code to describe their rules, then edit that draft.</li><li>One owner per client SKILL.md; changes go through that person so all designers stay in sync.</li><li>Add a \u201cNever do\u201d list as mistakes appear in review.</li></ul><h2>4. How the trigger works</h2><p>Start manual, then automate. <em>Assumption: the demo\u2019s exact trigger was not shown; a folder watcher calling Claude Code headless (<code>claude -p</code>) is the most likely setup.</em></p><p><strong>Option A: manual command (use for the pilot).</strong> In a terminal in the IRL folder:</p><pre><code>claude -p &quot;Use the trundl-social skill. Build the carousel from Trundl/TASK.&quot; \\\n  --allowedTools &quot;mcp__figma,Read,Write,Bash&quot;\n</code></pre><p><strong>Option B: folder watcher.</strong> A small script runs whenever COPY.txt lands in a TASK folder:</p><pre><code>#!/bin/bash\n# watch.sh - run on the agent Mac\nIRL=&quot;$HOME/Google Drive/IRL&quot;\nfswatch -0 --event Created &quot;$IRL&quot;/*/TASK | while read -d &quot;&quot; f; do\n  case &quot;$f&quot; in */COPY.txt)\n    client=$(basename &quot;$(dirname &quot;$(dirname &quot;$f&quot;)&quot;)&quot;)\n    sleep 20   # let Drive finish syncing the images\n    cd &quot;$IRL/$client&quot; &amp;&amp; claude -p &quot;Use the $client skill. Build the carousel from TASK, export to OUTPUT/$(date +%F)_carousel, then move TASK files to OUTPUT.&quot; --allowedTools &quot;mcp__figma,Read,Write,Bash&quot;\n  ;; esac\ndone\n</code></pre><ul><li>Keep the Mac awake and Figma open with the client template while the watcher runs.</li><li>Moving TASK files out after each run stops the same job firing twice.</li><li>Option C: a Drive connector polled on a schedule, if no Mac can stay on.</li></ul><h2>5. Running parallel agents for carousels</h2><p>Split the carousel so each slide is built by its own subagent at the same time; this is what gives the 15 to 20 second build and the multiple cursors. <em>Assumption: based on the several cursors seen in the demo.</em></p><ol><li>Add to the SKILL.md: \u201cRead COPY.txt, then start one subagent per slide (4 in parallel). Each builds only its own frame from the matching template. Then check all 4 together for consistency.\u201d</li><li>Give each subagent a fixed frame position (e.g. S1 at x=0, S2 at x=1180) so they never draw over each other.</li><li>A final \u201clead\u201d pass compares the slides: same headline size, same margins, logo only on slide 4.</li><li>Running several clients at once: one Claude Code process per client folder; the watcher in section 4 already does this.</li></ol><p>If parallel runs clash in Figma, fall back to one agent building slides in sequence; it is slower but reliable.</p><h2>6. Output and review</h2><p>Nothing goes to the client without a designer\u2019s check: the agent makes the first draft, a person approves it.</p><ol><li>Agent saves the editable frames in the client\u2019s Figma file, on a page named by date.</li><li>Agent exports PNGs @2x to <code>OUTPUT/YYYY-MM-DD_carousel/</code> in Drive, plus a <code>notes.txt</code> listing any copy it flagged as too long.</li><li>Designer reviews in Figma against a short checklist: colours, type sizes, logo, copy matches COPY.txt word for word, image crops.</li><li>Designer fixes small issues by hand; repeated issues become a new rule in SKILL.md.</li><li>Approved exports are shared with the client; the dated folder is the record.</li></ol><h2>7. Thursday JAM pilot plan</h2><p>Pilot one client (Trundl suggested), one 4-slide Instagram carousel, manual trigger only. Success = three designers run it and get the same result.</p><ul class=\"gd-tasks\"><li class=\"gd-task\"><span class=\"gd-box\" aria-hidden=\"true\"></span>Before JAM: install Claude Code and the Figma connection on one Mac; sync IRL via Drive for desktop</li><li class=\"gd-task\"><span class=\"gd-box\" aria-hidden=\"true\"></span>Before JAM: set up the Trundl folders and Figma template with components</li><li class=\"gd-task\"><span class=\"gd-box\" aria-hidden=\"true\"></span>Before JAM: draft Trundl SKILL.md from 3 to 5 approved posts</li><li class=\"gd-task\"><span class=\"gd-box\" aria-hidden=\"true\"></span>At JAM (15 min): drop images + COPY.txt into TASK and run the manual command</li><li class=\"gd-task\"><span class=\"gd-box\" aria-hidden=\"true\"></span>At JAM (15 min): three designers run the same task; compare outputs side by side</li><li class=\"gd-task\"><span class=\"gd-box\" aria-hidden=\"true\"></span>At JAM (20 min): review against the checklist; add fixes to SKILL.md; rerun</li><li class=\"gd-task\"><span class=\"gd-box\" aria-hidden=\"true\"></span>After JAM: if consistent, add the folder watcher; then write the Pentathlon Ventures SKILL.md</li></ul><p>Open questions: which Figma MCP the team can use on its plan, and who owns each client\u2019s SKILL.md.</p>";
 /* a felted picture inside a notes section */
 const pic = (img, alt, fy) => `<figure class="d-pic rv"><img src="images/${img}-p.jpg" alt="${alt}" loading="lazy" style="--fy:${fy}%"></figure>`;
 /* January at a glance: the four Thursdays, the one you are on marked */
@@ -4224,7 +4266,7 @@ Object.assign(NARRATION, {
   'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: the first twenty minutes are for learning; then we go through the brief and what each of us took from the reading, work on the theme, and show the work. Avani grades it.",
   'n24-7': "Every month. The first twenty minutes of each JAM are for learning: design trends, UX reading and a chapter from a design book. We use what we learn to make our social creatives better, and end the month with an Ideathon for new social posts.",
   'n24-4': "Too much copy. A Trundl post ran as a paid ad with more text than anyone will read. The long copy may be there for a good reason, since Trundl's ads bring in leads, so we check with the growth agency before cutting it from the next ads. Meanwhile, on social posts and websites, trim the copy or move it into the caption, and tell the copywriter. Not on print or paid ads.",
-  'n24-5': "The agent workflow. A brand kit, a design skill and a task folder: drop in a brief, and an agent drafts editable posts. Partly a gimmick, but one shared set-up with one locked skill would give everyone the same result. We pilot it in January, on Trundl.",
+  'n24-5': "The agent workflow. A brand kit, a design skill and a task folder: drop in a brief, and an agent drafts editable posts. Partly a gimmick, but one shared set-up with one locked skill would give everyone the same result. We pilot it in January, on Trundl. The full workflow guide is on this page too, in seven parts.",
   'n24-6': "Next steps. Yuga and Mayur plan January's four sessions. Everyone tries the plugin on a different client and a different creative, and we compare what worked. There is no JAM on the thirty-first; the next one is on the seventh of January."
 });
 JAN.forEach((p, k) => { NARRATION['nj' + k] = `Thursday, ${parse(p.date).toLocaleDateString('en-GB', {day:'numeric', month:'long'})}. ${p.kind}: ${p.plain}. ${p.lede.replace(/&rsquo;/g, "'")} Suggested topics: ${p.topics.map(t => t[0]).join('; ')}.`; });
@@ -4440,7 +4482,15 @@ const SHEETS = {
         <p class="n-p rv">We watched a demo: a brand kit, a design skill and a task folder. Drop in the images and copy, and an agent builds editable drafts in seconds. Our verdict: <b>partly a gimmick</b>. The real part is <b>one shared set-up</b>: a single locked Social Studio skill, with fixed templates and copy limits for each client, so everyone&rsquo;s posts come out the same.</p>
         ${pic('octopus', 'An octopus placing identical felt tiles in a row with all its arms at once', 78)}
         <div class="d-how rv"><h4 class="n-h4">How it would work</h4><ol class="n-steps"><li>The brief lands in the client&rsquo;s task folder or ClickUp card</li><li>The agent drafts ideas with the Social Studio skill</li><li>It keeps the best three, judged by a rubric in the skill</li><li>A designer picks one and checks it before ClickUp</li></ol></div>
-        <div class="d-actions rv"><a class="cta" href="${GUIDE}" target="_blank" rel="noopener">${cta('Open the workflow guide')}</a></div>
+        <figure class="gd rv" data-gd>
+          <h4 class="n-h4">The workflow guide</h4>
+          <div class="gd-win">
+            <div class="gd-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gd-t">Claude Code design agent workflow</span><span class="gd-part">Part 1 of 7</span></div>
+            <div class="gd-view" tabindex="0" role="region" aria-label="The design agent workflow guide, all seven parts"><article class="gd-page">${GUIDE_DOC}</article></div>
+            <div class="gd-prog" aria-hidden="true"><b></b></div>
+          </div>
+          <figcaption class="gd-cap">All seven parts of the guide, scrolling. <span class="gd-hint-m">Hover to pause, or scroll inside to read.</span><span class="gd-hint-t">Touch to pause, or scroll inside to read.</span></figcaption>
+        </figure>
       </section>
 
       <section class="d-sec" id="monthly" aria-labelledby="mh">
@@ -4604,6 +4654,7 @@ function openSheet(key, anchor){
   io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }), {root:scroller, rootMargin:'0px 0px -6% 0px'});
   notes.querySelectorAll('.rv').forEach(el => io.observe(el));
   mountFigs(notes);
+  mountGuides(notes);
   watchRail();
   watchSky();
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -4618,12 +4669,67 @@ function closeSheet(quiet){
   if (!sheetOpen) return;
   sheet.classList.remove('open'); sheetOpen = false; stopTalk(); toggleJump(false);
   document.documentElement.classList.remove('in-notes');
+  unmountGuides();
   setTimeout(() => { if (!sheetOpen){ sheet.hidden = true; unmountFigs(); if (spy) spy.disconnect(); if (skyOff) skyOff(); } }, reduce ? 0 : 380);
   if (quiet === true) return;
   try { history.replaceState(null, '', '#' + page); } catch(e){}
   if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
 }
 $('#sheetClose').addEventListener('click', () => closeSheet());
+
+/* the workflow guide window: plays slowly through the doc while it is on screen, pauses under the pointer or a finger,
+   and stops for good once someone scrolls it themselves (they are reading) */
+let guideOffs = [];
+function unmountGuides(){ guideOffs.forEach(f => f()); guideOffs = []; }
+function mountGuides(root){
+  unmountGuides();
+  root.querySelectorAll('[data-gd]').forEach(fig => {
+    const view = fig.querySelector('.gd-view'), fill = fig.querySelector('.gd-prog b'), part = fig.querySelector('.gd-part');
+    const heads = [...view.querySelectorAll('h2')], N = heads.length;
+    let auto = !reduce, seen = false, hover = false, touch = false, focus = false, raf = 0, pos = 0, last = 0, wait = 1200, mine = -1;
+    const SPEED = 34; /* px a second */
+    const show = () => {
+      const m = view.scrollHeight - view.clientHeight, y = view.scrollTop;
+      fill.style.transform = `scaleX(${m > 0 ? Math.min(1, y / m).toFixed(4) : 0})`;
+      let k = 1; heads.forEach((h, i) => { if (h.offsetTop - y < view.clientHeight * .45) k = i + 1; });
+      part.textContent = `Part ${k} of ${N}`;
+    };
+    const tick = t => {
+      raf = 0;
+      if (!auto || !seen || hover || touch || focus) { last = 0; return; }
+      const dt = last ? Math.min(64, t - last) : 16; last = t;
+      const m = view.scrollHeight - view.clientHeight;
+      if (wait > 0) { wait -= dt; }
+      else if (pos >= m - .5) { /* the end: rest, fade, back to the top */
+        wait = 4200;
+        setTimeout(() => { if (auto && !hover && !touch) fig.classList.add('gd-rewind'); }, 2000);
+        setTimeout(() => { if (fig.classList.contains('gd-rewind')){ pos = 0; mine = 0; view.scrollTop = 0; show(); fig.classList.remove('gd-rewind'); } }, 2500);
+      }
+      else { pos = Math.min(m, pos + SPEED * dt / 1000); mine = Math.round(pos); view.scrollTop = pos; }
+      raf = requestAnimationFrame(tick);
+    };
+    const go = () => { if (!raf && auto) raf = requestAnimationFrame(tick); };
+    const onScroll = () => {
+      if (mine >= 0 && Math.abs(view.scrollTop - mine) <= 2) { show(); return; }
+      pos = view.scrollTop; show();
+      if (auto && (hover || touch || focus)) { auto = false; fig.classList.add('gd-own'); } /* they scrolled it: stop playing */
+    };
+    const ob = new IntersectionObserver(es => es.forEach(en => { seen = en.intersectionRatio >= .55; if (seen) go(); }), {root:scroller, threshold:[0, .55, 1]});
+    ob.observe(view);
+    const on = (el, ev, f, o) => { el.addEventListener(ev, f, o); return () => el.removeEventListener(ev, f, o); };
+    const offs = [
+      on(view, 'scroll', onScroll, {passive:true}),
+      on(view, 'pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }),
+      on(view, 'pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; wait = Math.max(wait, 500); go(); } }),
+      on(view, 'touchstart', () => { touch = true; }, {passive:true}),
+      on(view, 'touchend', () => { setTimeout(() => { touch = false; wait = Math.max(wait, 1500); go(); }, 400); }, {passive:true}),
+      on(view, 'focus', () => { focus = true; }),
+      on(view, 'blur', () => { focus = false; go(); })
+    ];
+    show();
+    guideOffs.push(() => { cancelAnimationFrame(raf); raf = 0; ob.disconnect(); offs.forEach(f => f()); });
+  });
+}
 
 /* cotton clouds in the next-jam panel drift sideways as you scroll past, each at its own depth, and puff up on hover */
 let skyOff = null;
@@ -4698,6 +4804,8 @@ function smoothTo(y){
 }
 scroller.addEventListener('wheel', e => {
   if (e.ctrlKey || reduce) return;
+  const gv = e.target.closest && e.target.closest('.gd-view');
+  if (gv && (e.deltaY > 0 ? gv.scrollTop + gv.clientHeight < gv.scrollHeight - 1 : gv.scrollTop > 0)) return;
   e.preventDefault(); e.stopPropagation();
   let d = e.deltaY; if (e.deltaMode === 1) d *= 16; else if (e.deltaMode === 2) d *= scroller.clientHeight;
   smoothTo(sTarget + d);

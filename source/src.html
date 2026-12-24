@@ -2618,7 +2618,8 @@ const fig = (name, ptr, tap, stack) => `<figure class="fig rv${stack ? ' stack' 
 </figure>`;
 const RAIL24 = [['room','In the room'],['asks','What Avani asked'],['format','How JAM works now'],['copy','Too much copy'],['agents','The agent workflow'],['monthly','Every month'],['who','Who&rsquo;s doing what'],['nextjam','January plan']];
 const SPARK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2c.7 4.4 1.9 5.6 6.3 6.3-4.4.7-5.6 1.9-6.3 6.3-.7-4.4-1.9-5.6-6.3-6.3 4.4-.7 5.6-1.9 6.3-6.3z"/></svg>';
-const GUIDE = 'https://claude.ai/artifact/V9tVqNxAf6CCBm79HM2rGj';
+/* the design agent workflow guide (a Claude doc from 24 Dec), shown in full inside a window that scrolls through it */
+const GUIDE_DOC = __GUIDEDOC__;
 /* a felted picture inside a notes section */
 const pic = (img, alt, fy) => `<figure class="d-pic rv"><img src="images/${img}-p.jpg" alt="${alt}" loading="lazy" style="--fy:${fy}%"></figure>`;
 /* January at a glance: the four Thursdays, the one you are on marked */
@@ -2660,7 +2661,7 @@ Object.assign(NARRATION, {
   'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: the first twenty minutes are for learning; then we go through the brief and what each of us took from the reading, work on the theme, and show the work. Avani grades it.",
   'n24-7': "Every month. The first twenty minutes of each JAM are for learning: design trends, UX reading and a chapter from a design book. We use what we learn to make our social creatives better, and end the month with an Ideathon for new social posts.",
   'n24-4': "Too much copy. A Trundl post ran as a paid ad with more text than anyone will read. The long copy may be there for a good reason, since Trundl's ads bring in leads, so we check with the growth agency before cutting it from the next ads. Meanwhile, on social posts and websites, trim the copy or move it into the caption, and tell the copywriter. Not on print or paid ads.",
-  'n24-5': "The agent workflow. A brand kit, a design skill and a task folder: drop in a brief, and an agent drafts editable posts. Partly a gimmick, but one shared set-up with one locked skill would give everyone the same result. We pilot it in January, on Trundl.",
+  'n24-5': "The agent workflow. A brand kit, a design skill and a task folder: drop in a brief, and an agent drafts editable posts. Partly a gimmick, but one shared set-up with one locked skill would give everyone the same result. We pilot it in January, on Trundl. The full workflow guide is on this page too, in seven parts.",
   'n24-6': "Next steps. Yuga and Mayur plan January's four sessions. Everyone tries the plugin on a different client and a different creative, and we compare what worked. There is no JAM on the thirty-first; the next one is on the seventh of January."
 });
 JAN.forEach((p, k) => { NARRATION['nj' + k] = `Thursday, ${parse(p.date).toLocaleDateString('en-GB', {day:'numeric', month:'long'})}. ${p.kind}: ${p.plain}. ${p.lede.replace(/&rsquo;/g, "'")} Suggested topics: ${p.topics.map(t => t[0]).join('; ')}.`; });
@@ -2876,7 +2877,15 @@ const SHEETS = {
         <p class="n-p rv">We watched a demo: a brand kit, a design skill and a task folder. Drop in the images and copy, and an agent builds editable drafts in seconds. Our verdict: <b>partly a gimmick</b>. The real part is <b>one shared set-up</b>: a single locked Social Studio skill, with fixed templates and copy limits for each client, so everyone&rsquo;s posts come out the same.</p>
         ${pic('octopus', 'An octopus placing identical felt tiles in a row with all its arms at once', 78)}
         <div class="d-how rv"><h4 class="n-h4">How it would work</h4><ol class="n-steps"><li>The brief lands in the client&rsquo;s task folder or ClickUp card</li><li>The agent drafts ideas with the Social Studio skill</li><li>It keeps the best three, judged by a rubric in the skill</li><li>A designer picks one and checks it before ClickUp</li></ol></div>
-        <div class="d-actions rv"><a class="cta" href="${GUIDE}" target="_blank" rel="noopener">${cta('Open the workflow guide')}</a></div>
+        <figure class="gd rv" data-gd>
+          <h4 class="n-h4">The workflow guide</h4>
+          <div class="gd-win">
+            <div class="gd-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gd-t">Claude Code design agent workflow</span><span class="gd-part">Part 1 of 7</span></div>
+            <div class="gd-view" tabindex="0" role="region" aria-label="The design agent workflow guide, all seven parts"><article class="gd-page">${GUIDE_DOC}</article></div>
+            <div class="gd-prog" aria-hidden="true"><b></b></div>
+          </div>
+          <figcaption class="gd-cap">All seven parts of the guide, scrolling. <span class="gd-hint-m">Hover to pause, or scroll inside to read.</span><span class="gd-hint-t">Touch to pause, or scroll inside to read.</span></figcaption>
+        </figure>
       </section>
 
       <section class="d-sec" id="monthly" aria-labelledby="mh">
@@ -3040,6 +3049,7 @@ function openSheet(key, anchor){
   io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }), {root:scroller, rootMargin:'0px 0px -6% 0px'});
   notes.querySelectorAll('.rv').forEach(el => io.observe(el));
   mountFigs(notes);
+  mountGuides(notes);
   watchRail();
   watchSky();
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -3054,12 +3064,67 @@ function closeSheet(quiet){
   if (!sheetOpen) return;
   sheet.classList.remove('open'); sheetOpen = false; stopTalk(); toggleJump(false);
   document.documentElement.classList.remove('in-notes');
+  unmountGuides();
   setTimeout(() => { if (!sheetOpen){ sheet.hidden = true; unmountFigs(); if (spy) spy.disconnect(); if (skyOff) skyOff(); } }, reduce ? 0 : 380);
   if (quiet === true) return;
   try { history.replaceState(null, '', '#' + page); } catch(e){}
   if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
 }
 $('#sheetClose').addEventListener('click', () => closeSheet());
+
+/* the workflow guide window: plays slowly through the doc while it is on screen, pauses under the pointer or a finger,
+   and stops for good once someone scrolls it themselves (they are reading) */
+let guideOffs = [];
+function unmountGuides(){ guideOffs.forEach(f => f()); guideOffs = []; }
+function mountGuides(root){
+  unmountGuides();
+  root.querySelectorAll('[data-gd]').forEach(fig => {
+    const view = fig.querySelector('.gd-view'), fill = fig.querySelector('.gd-prog b'), part = fig.querySelector('.gd-part');
+    const heads = [...view.querySelectorAll('h2')], N = heads.length;
+    let auto = !reduce, seen = false, hover = false, touch = false, focus = false, raf = 0, pos = 0, last = 0, wait = 1200, mine = -1;
+    const SPEED = 34; /* px a second */
+    const show = () => {
+      const m = view.scrollHeight - view.clientHeight, y = view.scrollTop;
+      fill.style.transform = `scaleX(${m > 0 ? Math.min(1, y / m).toFixed(4) : 0})`;
+      let k = 1; heads.forEach((h, i) => { if (h.offsetTop - y < view.clientHeight * .45) k = i + 1; });
+      part.textContent = `Part ${k} of ${N}`;
+    };
+    const tick = t => {
+      raf = 0;
+      if (!auto || !seen || hover || touch || focus) { last = 0; return; }
+      const dt = last ? Math.min(64, t - last) : 16; last = t;
+      const m = view.scrollHeight - view.clientHeight;
+      if (wait > 0) { wait -= dt; }
+      else if (pos >= m - .5) { /* the end: rest, fade, back to the top */
+        wait = 4200;
+        setTimeout(() => { if (auto && !hover && !touch) fig.classList.add('gd-rewind'); }, 2000);
+        setTimeout(() => { if (fig.classList.contains('gd-rewind')){ pos = 0; mine = 0; view.scrollTop = 0; show(); fig.classList.remove('gd-rewind'); } }, 2500);
+      }
+      else { pos = Math.min(m, pos + SPEED * dt / 1000); mine = Math.round(pos); view.scrollTop = pos; }
+      raf = requestAnimationFrame(tick);
+    };
+    const go = () => { if (!raf && auto) raf = requestAnimationFrame(tick); };
+    const onScroll = () => {
+      if (mine >= 0 && Math.abs(view.scrollTop - mine) <= 2) { show(); return; }
+      pos = view.scrollTop; show();
+      if (auto && (hover || touch || focus)) { auto = false; fig.classList.add('gd-own'); } /* they scrolled it: stop playing */
+    };
+    const ob = new IntersectionObserver(es => es.forEach(en => { seen = en.intersectionRatio >= .55; if (seen) go(); }), {root:scroller, threshold:[0, .55, 1]});
+    ob.observe(view);
+    const on = (el, ev, f, o) => { el.addEventListener(ev, f, o); return () => el.removeEventListener(ev, f, o); };
+    const offs = [
+      on(view, 'scroll', onScroll, {passive:true}),
+      on(view, 'pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }),
+      on(view, 'pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; wait = Math.max(wait, 500); go(); } }),
+      on(view, 'touchstart', () => { touch = true; }, {passive:true}),
+      on(view, 'touchend', () => { setTimeout(() => { touch = false; wait = Math.max(wait, 1500); go(); }, 400); }, {passive:true}),
+      on(view, 'focus', () => { focus = true; }),
+      on(view, 'blur', () => { focus = false; go(); })
+    ];
+    show();
+    guideOffs.push(() => { cancelAnimationFrame(raf); raf = 0; ob.disconnect(); offs.forEach(f => f()); });
+  });
+}
 
 /* cotton clouds in the next-jam panel drift sideways as you scroll past, each at its own depth, and puff up on hover */
 let skyOff = null;
@@ -3134,6 +3199,8 @@ function smoothTo(y){
 }
 scroller.addEventListener('wheel', e => {
   if (e.ctrlKey || reduce) return;
+  const gv = e.target.closest && e.target.closest('.gd-view');
+  if (gv && (e.deltaY > 0 ? gv.scrollTop + gv.clientHeight < gv.scrollHeight - 1 : gv.scrollTop > 0)) return;
   e.preventDefault(); e.stopPropagation();
   let d = e.deltaY; if (e.deltaMode === 1) d *= 16; else if (e.deltaMode === 2) d *= scroller.clientHeight;
   smoothTo(sTarget + d);

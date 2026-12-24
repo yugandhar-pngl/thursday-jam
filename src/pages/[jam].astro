@@ -1,0 +1,47 @@
+---
+// One short link per jam, e.g. /thursday-jam/24-dec/
+// Apps like Notion, Slack and WhatsApp ignore everything after "#" in a link, so every
+// /#jam-... link shows the site's main picture. These small pages carry each jam's own
+// title and preview card (public/share/<slug>.jpg, made in Claude), then open the jam
+// in the site straight away. Link previews read the tags; people never see this page.
+import jams from '../share/jams.json';
+
+export function getStaticPaths() {
+  return jams.map((j) => ({ params: { jam: j.slug }, props: { j } }));
+}
+
+const { j } = Astro.props;
+const SITE = 'https://yugandhar-pngl.github.io/thursday-jam/';
+const url = `${SITE}${j.slug}/`;
+const img = `${SITE}share/${j.slug}.jpg`;
+const target = `/thursday-jam/#${j.id}`;
+const title = `${j.plain} \u00b7 Thursday JAM`;
+const head = `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${j.desc}">
+<meta name="theme-color" content="#111014">
+<link rel="icon" href="${SITE}favicon.ico" sizes="48x48">
+<link rel="icon" href="${SITE}favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="${SITE}apple-touch-icon.png">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Thursday JAM">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${j.desc}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${j.date}: ${j.plain}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${j.desc}">
+<meta name="twitter:image" content="${img}">
+<script>location.replace(${JSON.stringify(target)});</script>
+<style>html,body{margin:0;background:#111014;color:#D2CEFF;font:16px/1.5 system-ui,sans-serif}a{color:#FFE64D}p{padding:40px 24px;text-align:center}</style>`;
+---
+<html lang="en">
+<head><Fragment set:html={head} /></head>
+<body><p>Opening <a href={target}>{j.plain}</a>…</p></body>
+</html>

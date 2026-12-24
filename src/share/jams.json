@@ -1,0 +1,74 @@
+[
+ {
+  "slug": "05-nov",
+  "id": "jam-05-nov",
+  "date": "5 Nov 2026",
+  "kind": "Jam notes",
+  "desc": "Nine ads, three sizes each, due the next day: the three ways we got Claude to help, and where it guessed.",
+  "cover": "ants",
+  "plain": "Let Claude do the first pass"
+ },
+ {
+  "slug": "19-nov",
+  "id": "jam-19-nov",
+  "date": "19 Nov 2026",
+  "kind": "Agenda",
+  "desc": "Fixing the hands issue in Trundl, the social plugin for website images, and setting it up for Salman.",
+  "cover": "raccoon",
+  "plain": "Three things on the table"
+ },
+ {
+  "slug": "26-nov",
+  "id": "jam-26-nov",
+  "date": "26 Nov 2026",
+  "kind": "Open topic",
+  "desc": "An open session: anyone could bring a problem to jam on.",
+  "cover": "magpie",
+  "plain": "Topic open. Bring a problem."
+ },
+ {
+  "slug": "24-dec",
+  "id": "jam-24-dec",
+  "date": "24 Dec 2026",
+  "kind": "Jam notes",
+  "desc": "From January, each month gets one theme and a JAM Master. First up: AI agents in how we design, plus the full workflow guide.",
+  "cover": "mole",
+  "plain": "A theme a month, starting with agents"
+ },
+ {
+  "slug": "07-jan",
+  "id": "jam-07-jan",
+  "date": "7 Jan 2027",
+  "kind": "Kick-off",
+  "desc": "Kick-off for January’s theme: AI agents in our creative workflow. Yuga and Mayur lead the month.",
+  "cover": "weaver",
+  "plain": "What an agent is, and our plan"
+ },
+ {
+  "slug": "14-jan",
+  "id": "jam-14-jan",
+  "date": "14 Jan 2027",
+  "kind": "Build",
+  "desc": "Client folders, the Trundl skill written with real numbers, and Claude Code connected to Figma.",
+  "cover": "squirrel",
+  "plain": "Build the shared set-up"
+ },
+ {
+  "slug": "21-jan",
+  "id": "jam-21-jan",
+  "date": "21 Jan 2027",
+  "kind": "Test run",
+  "desc": "Each of us tries the set-up on a different client and creative, and we compare what held up.",
+  "cover": "otters",
+  "plain": "A client each, one set-up"
+ },
+ {
+  "slug": "28-jan",
+  "id": "jam-28-jan",
+  "date": "28 Jan 2027",
+  "kind": "Ideathon",
+  "desc": "The month-end Ideathon: new social post ideas through the set-up, a one-page how-to, and Avani grades the month.",
+  "cover": "chick",
+  "plain": "Test it and make it live"
+ }
+]

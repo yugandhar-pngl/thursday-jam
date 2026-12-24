@@ -13,7 +13,7 @@ cp "$SITE/index.html" "$REPO/src/site/index.html"
 rm -rf "$REPO/public/images" && cp -R "$SITE/images" "$REPO/public/images"
 if [ -d "$SRC" ]; then
   cp "$SRC/src.html" "$SRC/build.py" "$REPO/source/"
-  cp "$SRC"/part-{gsface,defs,loader,notescss,notesphone,pw,hl}.txt "$REPO/source/"
+  cp "$SRC"/part-{gsface,defs,loader,notescss,notesphone,pw,hl,guidedoc}.txt "$REPO/source/"
 fi
 
 cd "$REPO"
