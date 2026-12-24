@@ -3177,28 +3177,28 @@ const JAN = [
    lede:'January&rsquo;s theme is AI agents in our creative workflow. We learn what an agent is, see the set-up we want, and pick the first job to hand over.',
    desc:'Kick-off for January&rsquo;s theme: AI agents in our creative workflow. Yuga and Mayur lead the month.',
    alt:'A weaver bird tying the first loops of a brand-new nest',
-   read:'The design agent workflow guide from 24 Dec, parts 1 to 3.',
+   read:'Read the design agent workflow guide from 24 Dec, parts 1 to 3.',
    topics:[['What an agent is','A chat waits for you to type. An agent follows saved instructions and starts on its own when work arrives.'],['Map a post as it works today','Brief, ClickUp card, Figma, QC, upload: mark the steps we repeat on every post.'],['Pick the pilot','One client (Trundl) and one 4-slide carousel. Decide who owns its skill file.']],
    hand:'The three steps you repeat most on a social post.', guests:true},
   {id:'jam-14-jan', date:'2027-01-14', cover:'squirrel', kind:'Build', plain:'Build the shared set-up', title:'Build the shared <em>set-up</em>',
    lede:'We build the one set-up everyone will use, so each client&rsquo;s rules live in one place instead of in each person&rsquo;s chat.',
    desc:'Client folders, the Trundl skill written with real numbers, and Claude Code connected to Figma.',
    alt:'A squirrel sorting acorns into a chest of four neatly filled drawers',
-   read:'Our Social Studio skill for Trundl, as it stands today.',
+   read:'Read our Social Studio skill for Trundl, as it stands today.',
    topics:[['Folders for each client','Brand kit, skill, task and output. Decide where the work arrives: a Drive folder or the ClickUp task card.'],['Write the Trundl skill','From 3 to 5 approved posts: exact colours and type sizes, content limits, a never-do list, and how to pick the best three ideas.'],['Connect Claude Code to Figma','On one machine first, and test that it can draw a single frame.']],
    hand:'Two approved Trundl posts each, and what made them work.'},
   {id:'jam-21-jan', date:'2027-01-21', cover:'otters', kind:'Test run', plain:'A client each, one set-up', title:'A client each, <em>one set-up</em>',
    lede:'Each of us tries the set-up on a different client and a different creative. Then we compare what held up and what broke.',
    desc:'Each of us tries the set-up on a different client and creative, and we compare what held up.',
    alt:'Three otters side by side, each holding an identical grey pebble',
-   read:'The content rules from 24 Dec: hierarchy, and how much copy one frame can hold.',
+   read:'Read the content rules from 24 Dec: hierarchy, and how much copy one frame can hold.',
    topics:[['A client and a creative each','Each person picks a different client and a different creative: a carousel, an ad, a banner.'],['Compare side by side','What stayed on brand, what drifted, and where the skill gave a weaker result.'],['Turn findings into rules','Each problem becomes a line in that client&rsquo;s skill file. Then run it again.']],
    hand:'Your creative, and what worked or broke.'},
   {id:'jam-28-jan', date:'2027-01-28', cover:'chick', kind:'Ideathon', plain:'Test it and make it live', title:'Test it and <em>make it live</em>',
    lede:'The month&rsquo;s Ideathon: we test the set-up on real work, fix what&rsquo;s left and make it part of how we work.',
    desc:'The month-end Ideathon: new social post ideas through the set-up, a one-page how-to, and Avani grades the month.',
    alt:'A yellow chick standing proudly on its just-hatched eggshell',
-   read:'Your notes from 21 Jan.',
+   read:'Read back your notes from 21 Jan.',
    topics:[['Ideate new social posts','Come up with posts for an upcoming Trundl campaign, run them through the set-up, and QC them before ClickUp.'],['Make it live','A one-page how-to, and the set-up used for routine Trundl posts from February.'],['Show and grade','Avani grades the month&rsquo;s work.'],['Next month','Pick February&rsquo;s theme and JAM Master.']],
    hand:'The final post, and the how-to.'}
 ];
@@ -4180,7 +4180,7 @@ const fig = (name, ptr, tap, stack) => `<figure class="fig rv${stack ? ' stack' 
     <div class="fig-foot"><span class="fig-read" aria-hidden="true"></span><button class="fig-play" type="button" aria-pressed="true"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.4 6z"/></svg><span>Pause</span></button></div>
   </figcaption>
 </figure>`;
-const RAIL24 = [['room','In the room'],['asks','What Avani asked'],['format','How JAM works now'],['copy','Too much copy'],['agents','The agent workflow'],['who','Who&rsquo;s doing what'],['nextjam','January plan']];
+const RAIL24 = [['room','In the room'],['asks','What Avani asked'],['format','How JAM works now'],['copy','Too much copy'],['agents','The agent workflow'],['monthly','Every month'],['who','Who&rsquo;s doing what'],['nextjam','January plan']];
 const SPARK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2c.7 4.4 1.9 5.6 6.3 6.3-4.4.7-5.6 1.9-6.3 6.3-.7-4.4-1.9-5.6-6.3-6.3 4.4-.7 5.6-1.9 6.3-6.3z"/></svg>';
 const GUIDE = 'https://claude.ai/artifact/V9tVqNxAf6CCBm79HM2rGj';
 /* a felted picture inside a notes section */
@@ -4205,7 +4205,7 @@ function janHtml(k){
     <p class="n-eyebrow rv">Suggested topics</p>
     <h3 class="n-h2 rv" id="tp${k}">What we&rsquo;ll <em>work on</em></h3>
     <ol class="n-lessons rv${p.topics.length === 4 ? ' four' : ''}">${p.topics.map(([b, t], i) => `<li><i>${i + 1}</i><b>${b}</b><span>${t}</span></li>`).join('')}</ol>
-    <div class="d-how rv"><h4 class="n-h4">How the hour goes</h4><ol class="n-steps"><li>Read for ten minutes: ${p.read}</li><li>Go through the brief, and what each of us took from the reading</li><li>Work on the topics</li><li>Show the work. Hand in: ${p.hand}</li></ol></div>
+    <div class="d-how rv"><h4 class="n-h4">How the hour goes</h4><ol class="n-steps"><li>First 20 minutes: learn. ${p.read}</li><li>Go through the brief, and what each of us took from the reading</li><li>Work on the topics</li><li>Show the work. Hand in: ${p.hand}</li></ol></div>
   </section>
   <section class="d-sec" id="month" aria-labelledby="mo${k}">
     <p class="n-eyebrow rv">January at a glance</p>
@@ -4221,7 +4221,8 @@ const NARRATION = {"n05-1": "Thursday, the fifth of November. Nine ads, three si
 Object.assign(NARRATION, {
   'n24-1': "Thursday, the twenty-fourth of December. The four of us spent an hour and twenty-three minutes with Claude, in high spirits. Avani asked for a more deliberate JAM, so we agreed on one theme a month with a JAM Master, and picked January's theme: AI agents in our creative workflow. Yuga leads January, with Mayur. Next time, two more Claudes join: one that knows the design books inside out, and one that brings the latest design trends with an entertainer's spirit.",
   'n24-2': "What Avani asked for: grade the submissions, start each session with ten minutes of reading, keep one theme for a whole month, and use JAM to adopt AI, taking the Kavel ideas from past Ideathons into real work.",
-  'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: read for ten minutes, a chapter from a UX book or a design basic someone brings along; go through the brief and what each of us took from the reading; work on the theme; then show the work. Avani grades it. Every month we also look at design trends, a UX reading and a chapter from a design book, use what we learn to improve our social creatives, and end the month with an Ideathon for new social posts.",
+  'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: the first twenty minutes are for learning; then we go through the brief and what each of us took from the reading, work on the theme, and show the work. Avani grades it.",
+  'n24-7': "Every month. The first twenty minutes of each JAM are for learning: design trends, UX reading and a chapter from a design book. We use what we learn to make our social creatives better, and end the month with an Ideathon for new social posts.",
   'n24-4': "Too much copy. A Trundl post ran as a paid ad with more text than anyone will read. The long copy may be there for a good reason, since Trundl's ads bring in leads, so we check with the growth agency before cutting it from the next ads. Meanwhile, on social posts and websites, trim the copy or move it into the caption, and tell the copywriter. Not on print or paid ads.",
   'n24-5': "The agent workflow. A brand kit, a design skill and a task folder: drop in a brief, and an agent drafts editable posts. Partly a gimmick, but one shared set-up with one locked skill would give everyone the same result. We pilot it in January, on Trundl.",
   'n24-6': "Next steps. Yuga and Mayur plan January's four sessions. Everyone tries the plugin on a different client and a different creative, and we compare what worked. There is no JAM on the thirty-first; the next one is on the seventh of January."
@@ -4363,7 +4364,7 @@ const SHEETS = {
     ${fig('board', 'Point at a pin', 'Tap a pin', true)}
   </header>
   </div></div>`},
-'jam-24-dec': {date:'24 Dec 2026', audio:['n24-1','n24-2','n24-3','n24-4','n24-5','n24-6'], html: () => `
+'jam-24-dec': {date:'24 Dec 2026', audio:['n24-1','n24-2','n24-3','n24-4','n24-5','n24-7','n24-6'], html: () => `
   <div class="d-wrap">
     <nav class="d-rail" aria-label="On this page">
       <p class="n-h4">On this page</p>
@@ -4382,6 +4383,7 @@ const SHEETS = {
         <li><button type="button" data-jump="format"><b>01</b><span>How JAM works now</span><i class="pill pill-purple">Decided</i></button></li>
         <li><button type="button" data-jump="copy"><b>02</b><span>Too much copy in one post</span><i class="pill pill-coral">Check first</i></button></li>
         <li><button type="button" data-jump="agents"><b>03</b><span>The agent workflow</span><i class="pill pill-blue">Pilot in January</i></button></li>
+        <li><button type="button" data-jump="monthly"><b>04</b><span>Learn first, then make the posts</span><i class="pill pill-yellow">From January</i></button></li>
       </ol>
       <p class="d-take"><b class="n-h4">January&rsquo;s theme</b><span>AI agents in our <em>creative workflow</em>. JAM Master: Yuga, with Mayur.</span></p>
     </aside>
@@ -4415,8 +4417,7 @@ const SHEETS = {
         <h3 class="n-h2 rv" id="fh">One theme a month, <em>one JAM Master</em></h3>
         <p class="n-p rv">Each month gets <b>one broad theme</b>, explored across its four Thursdays, and a <b>JAM Master</b> who picks the topics and runs them. The team voted Yuga in for January, with Mayur alongside.</p>
         ${pic('mole', 'A mole digging down into four chambers, one below the other', 66)}
-        <div class="d-how rv"><h4 class="n-h4">Every session</h4><ol class="n-steps"><li>Read for ten minutes: a chapter from a UX book, or a design basic someone brings along</li><li>Go through the brief, and what each of us took from the reading</li><li>Work on the theme</li><li>Show the work; Avani grades it</li></ol></div>
-        <div class="d-how rv"><h4 class="n-h4">Every month</h4><ol class="n-steps"><li><span><b>Design trends:</b> what&rsquo;s new in design, and what&rsquo;s worth trying</span></li><li><span><b>UX reading:</b> an article or chapter on how people read and use what we make</span></li><li><span><b>Book reading:</b> a chapter from our design book list</span></li><li><span><b>Put it to work:</b> we use what we learn to make our social creatives better</span></li><li><span><b>Month-end Ideathon:</b> we turn it all into ideas for new social posts</span></li></ol></div>
+        <div class="d-how rv"><h4 class="n-h4">Every session</h4><ol class="n-steps"><li>First 20 minutes: learn, from design trends, a UX reading or a design book</li><li>Go through the brief, and what each of us took from the reading</li><li>Work on the theme</li><li>Show the work; Avani grades it</li></ol></div>
       </section>
 
       <section class="d-sec" id="copy" aria-labelledby="ch">
@@ -4440,6 +4441,14 @@ const SHEETS = {
         ${pic('octopus', 'An octopus placing identical felt tiles in a row with all its arms at once', 78)}
         <div class="d-how rv"><h4 class="n-h4">How it would work</h4><ol class="n-steps"><li>The brief lands in the client&rsquo;s task folder or ClickUp card</li><li>The agent drafts ideas with the Social Studio skill</li><li>It keeps the best three, judged by a rubric in the skill</li><li>A designer picks one and checks it before ClickUp</li></ol></div>
         <div class="d-actions rv"><a class="cta" href="${GUIDE}" target="_blank" rel="noopener">${cta('Open the workflow guide')}</a></div>
+      </section>
+
+      <section class="d-sec" id="monthly" aria-labelledby="mh">
+        <div class="d-tag rv"><span class="d-num">04</span><p class="n-eyebrow">Every month</p><span class="pill pill-yellow">From January</span></div>
+        <h3 class="n-h2 rv" id="mh">Learn first, <em>then make the posts</em></h3>
+        <p class="n-p rv">The <b>first 20 minutes</b> of every JAM are for learning. Across the month we cover design trends, UX reading and design books, use what we learn to make our social creatives better, and close the month with an <b>Ideathon for new social posts</b>.</p>
+        ${pic('owl', 'An owl reading on a stack of books, with little felt cards pegged on a line above it', 40)}
+        <div class="d-how rv"><h4 class="n-h4">Every month</h4><ol class="n-steps"><li><span><b>Design trends:</b> what&rsquo;s new in design, and what&rsquo;s worth trying</span></li><li><span><b>UX reading:</b> an article or chapter on how people read and use what we make</span></li><li><span><b>Book reading:</b> a chapter from our design book list</span></li><li><span><b>Put it to work:</b> we use what we learn to make our social creatives better</span></li><li><span><b>Month-end Ideathon:</b> we turn it all into ideas for new social posts</span></li></ol></div>
       </section>
 
       <section class="d-sec" id="who" aria-labelledby="wh">
@@ -4647,7 +4656,7 @@ function pickVoice(){
 }
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { talkVoice = pickVoice(); });
 const PART_SECTION = {'n05-1':'overview','n05-2':'s1','n05-3':'s2','n05-4':'s3','n05-5':'learned','n05-6':'who','n05-7':'tools','n05-8':'nextjam','n19-1':'overview','n26-1':'overview'};
-Object.assign(PART_SECTION, {'n24-1':'overview','n24-2':'asks','n24-3':'format','n24-4':'copy','n24-5':'agents','n24-6':'who'}); JAN.forEach((p, k) => { PART_SECTION['nj' + k] = 'overview'; });
+Object.assign(PART_SECTION, {'n24-1':'overview','n24-2':'asks','n24-3':'format','n24-4':'copy','n24-5':'agents','n24-7':'monthly','n24-6':'who'}); JAN.forEach((p, k) => { PART_SECTION['nj' + k] = 'overview'; });
 function showTalk(){
   listenBtn.setAttribute('aria-pressed', String(talking));
   listenBtn.classList.toggle('on', talking);
