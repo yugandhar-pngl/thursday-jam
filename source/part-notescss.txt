@@ -229,3 +229,14 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
   .d-hero.has-pic .d-pic{aspect-ratio:4/5}
 }
 @media (max-width:720px){ .d-pic{border-radius:12px} }
+
+/* 24 Dec: the group picture, and time and mood under it */
+.d-pic.wide{aspect-ratio:3/2}
+.d-stats{margin:22px 0 0;padding:0;display:grid;gap:0}
+.d-stats>div{position:relative;display:grid;gap:4px;padding:16px 0;border-top:1px solid var(--n-line)}
+.d-stats dt{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--n-fg-3)}
+.d-stats dd{margin:0;font-family:var(--display);font-size:clamp(28px,3.2vw,36px);line-height:1.1;color:var(--n-fg)}
+.d-stats span{font-size:15px;line-height:1.5;color:var(--n-fg-2)}
+.d-mood{display:block;height:6px;margin-top:6px;border-radius:999px;background:var(--n-line);overflow:hidden;position:relative}
+.d-mood::after{content:'';position:absolute;inset:0;width:calc(var(--m) * 100%);border-radius:inherit;background:linear-gradient(90deg,#F0858C,#FFE64D)}
+@media (min-width:760px){ .d-stats{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px} }

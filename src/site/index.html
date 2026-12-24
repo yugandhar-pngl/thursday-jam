@@ -1511,6 +1511,17 @@ html.in-notes .main>.page{opacity:0;transition:opacity .25s}
 }
 @media (max-width:720px){ .d-pic{border-radius:12px} }
 
+/* 24 Dec: the group picture, and time and mood under it */
+.d-pic.wide{aspect-ratio:3/2}
+.d-stats{margin:22px 0 0;padding:0;display:grid;gap:0}
+.d-stats>div{position:relative;display:grid;gap:4px;padding:16px 0;border-top:1px solid var(--n-line)}
+.d-stats dt{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--n-fg-3)}
+.d-stats dd{margin:0;font-family:var(--display);font-size:clamp(28px,3.2vw,36px);line-height:1.1;color:var(--n-fg)}
+.d-stats span{font-size:15px;line-height:1.5;color:var(--n-fg-2)}
+.d-mood{display:block;height:6px;margin-top:6px;border-radius:999px;background:var(--n-line);overflow:hidden;position:relative}
+.d-mood::after{content:'';position:absolute;inset:0;width:calc(var(--m) * 100%);border-radius:inherit;background:linear-gradient(90deg,#F0858C,#FFE64D)}
+@media (min-width:760px){ .d-stats{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px} }
+
 .n-next .cta{margin-top:24px}
 /* phone rules live with each block above */
 
@@ -3168,7 +3179,7 @@ const JAN = [
    alt:'A weaver bird tying the first loops of a brand-new nest',
    read:'The design agent workflow guide from 24 Dec, parts 1 to 3.',
    topics:[['What an agent is','A chat waits for you to type. An agent follows saved instructions and starts on its own when work arrives.'],['Map a post as it works today','Brief, ClickUp card, Figma, QC, upload: mark the steps we repeat on every post.'],['Pick the pilot','One client (Trundl) and one 4-slide carousel. Decide who owns its skill file.']],
-   hand:'The three steps you repeat most on a social post.'},
+   hand:'The three steps you repeat most on a social post.', guests:true},
   {id:'jam-14-jan', date:'2027-01-14', cover:'squirrel', kind:'Build', plain:'Build the shared set-up', title:'Build the shared <em>set-up</em>',
    lede:'We build the one set-up everyone will use, so each client&rsquo;s rules live in one place instead of in each person&rsquo;s chat.',
    desc:'Client folders, the Trundl skill written with real numbers, and Claude Code connected to Figma.',
@@ -3176,13 +3187,13 @@ const JAN = [
    read:'Our Social Studio skill for Trundl, as it stands today.',
    topics:[['Folders for each client','Brand kit, skill, task and output. Decide where the work arrives: a Drive folder or the ClickUp task card.'],['Write the Trundl skill','From 3 to 5 approved posts: exact colours and type sizes, content limits, a never-do list, and how to pick the best three ideas.'],['Connect Claude Code to Figma','On one machine first, and test that it can draw a single frame.']],
    hand:'Two approved Trundl posts each, and what made them work.'},
-  {id:'jam-21-jan', date:'2027-01-21', cover:'otters', kind:'Test run', plain:'Same post, same result', title:'Same post, <em>same result</em>',
-   lede:'The test we agreed on 24 Dec: everyone runs the same brief through the shared set-up. If we all get the same post, it works.',
-   desc:'Everyone runs the same Trundl brief through the shared set-up, and we compare the posts side by side.',
+  {id:'jam-21-jan', date:'2027-01-21', cover:'otters', kind:'Test run', plain:'A client each, one set-up', title:'A client each, <em>one set-up</em>',
+   lede:'Each of us tries the set-up on a different client and a different creative. Then we compare what held up and what broke.',
+   desc:'Each of us tries the set-up on a different client and creative, and we compare what held up.',
    alt:'Three otters side by side, each holding an identical grey pebble',
    read:'The content rules from 24 Dec: hierarchy, and how much copy one frame can hold.',
-   topics:[['Everyone, the same brief','One real Trundl brief, run by each of us through the set-up.'],['Compare side by side','Note every difference: type, spacing, crops, copy length.'],['Turn differences into rules','Each difference becomes a line in the skill file. Then run it again.']],
-   hand:'Your post, and the differences you spotted.'},
+   topics:[['A client and a creative each','Each person picks a different client and a different creative: a carousel, an ad, a banner.'],['Compare side by side','What stayed on brand, what drifted, and where the skill gave a weaker result.'],['Turn findings into rules','Each problem becomes a line in that client&rsquo;s skill file. Then run it again.']],
+   hand:'Your creative, and what worked or broke.'},
   {id:'jam-28-jan', date:'2027-01-28', cover:'chick', kind:'Ideathon', plain:'Test it and make it live', title:'Test it and <em>make it live</em>',
    lede:'The month&rsquo;s Ideathon: we test the set-up on real work, fix what&rsquo;s left and make it part of how we work.',
    desc:'A real post end to end, a one-page how-to, and Avani grades the month&rsquo;s work.',
@@ -3203,7 +3214,7 @@ const ITEMS = [
   {jam:1, now:JAMS[1].title, eye:'19 Nov 2026 &middot; ' + W19, tag:R19 === 'past' ? ['Notes on the way','yellow'] : null, title:'Three things <em>on the table</em>', desc:'Fixing the hands issues in Trundl, using the social plugin for website images, and setting it up for Salman.', img:'raccoon', alt:'A raccoon studying its paw as if counting its fingers, beside three blank cards', anchor:null, cta:'See the topics'},
   {jam:2, now:JAMS[2].title, eye:'26 Nov 2026 &middot; ' + W26, tag:R26 === 'past' ? ['Notes on the way','yellow'] : null, title:'Topic open. <em>Bring a problem.</em>', desc:R26 === 'past' ? 'An open session: anyone could bring a problem to jam on.' : 'Got a problem worth jamming on? Bring it to the design team before Thursday.', img:'magpie', alt:'A magpie carrying a tangled ball of yarn towards an empty nest', anchor:null, cta:R26 === 'past' ? 'See the details' : 'Bring a problem'},
   {jam:GJ('jam-24-dec'), now:'A theme a month, starting with agents', eye:'24 Dec 2026 &middot; The jam', title:'A theme a month, <em>starting with agents</em>', desc:'From January, each month gets one theme and a JAM Master. First up: AI agents in how we design.', img:'mole', alt:'A mole digging down into four chambers, one below the other', anchor:null, cta:'Read the notes'},
-  {jam:GJ('jam-24-dec'), now:'Too much copy in one post', eye:'24 Dec 2026 &middot; The problem', tag:['Needs a rule','coral'], title:'Too much copy, <em>and nobody reads it</em>', desc:'A Trundl post ran as a paid ad with more text than anyone will read. We need design rules to push back.', img:'pelican', alt:'A pelican with its beak stuffed with paper scraps, one neat card at its feet', anchor:'copy', cta:'Read this part'},
+  {jam:GJ('jam-24-dec'), now:'Too much copy in one post', eye:'24 Dec 2026 &middot; The problem', tag:['Check first','coral'], title:'Too much copy, <em>and nobody reads it</em>', desc:'A Trundl post ran as a paid ad with a lot of text. It may be working, so we check with the growth agency before changing the next ones.', img:'pelican', alt:'A pelican with its beak stuffed with paper scraps, one neat card at its feet', anchor:'copy', cta:'Read this part'},
   {jam:GJ('jam-24-dec'), now:'One set-up, the same result for everyone', eye:'24 Dec 2026 &middot; The idea', tag:['Pilot in January','purple'], title:'One set-up, <em>the same result for everyone</em>', desc:'A brand kit, a locked skill and a task folder: drop in the brief, get editable drafts. Partly a gimmick, partly real.', img:'octopus', alt:'An octopus placing identical felt tiles in a row with all its arms at once', anchor:'agents', cta:'Read this part'},
   ...JAN.map(p => ({jam:GJ(p.id), now:`${dmy(p.date)}: ${p.plain}`, eye:`${dmy(p.date)} ${parse(p.date).getFullYear()} &middot; ${p.kind}`, tag:[UP(p.date), 'blue'], title:p.title, desc:p.desc, img:p.cover, alt:p.alt, anchor:null, cta:'See the topics'}))
 ];
@@ -4169,7 +4180,8 @@ const fig = (name, ptr, tap, stack) => `<figure class="fig rv${stack ? ' stack' 
     <div class="fig-foot"><span class="fig-read" aria-hidden="true"></span><button class="fig-play" type="button" aria-pressed="true"><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="1"/><rect x="7.4" y="1.5" width="2.6" height="9" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8L10.4 6z"/></svg><span>Pause</span></button></div>
   </figcaption>
 </figure>`;
-const RAIL24 = [['asks','What Avani asked'],['format','How JAM works now'],['copy','Too much copy'],['agents','The agent workflow'],['who','Who&rsquo;s doing what'],['open','Still open'],['nextjam','January plan']];
+const RAIL24 = [['room','In the room'],['asks','What Avani asked'],['format','How JAM works now'],['copy','Too much copy'],['agents','The agent workflow'],['who','Who&rsquo;s doing what'],['nextjam','January plan']];
+const SPARK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2c.7 4.4 1.9 5.6 6.3 6.3-4.4.7-5.6 1.9-6.3 6.3-.7-4.4-1.9-5.6-6.3-6.3 4.4-.7 5.6-1.9 6.3-6.3z"/></svg>';
 const GUIDE = 'https://claude.ai/artifact/V9tVqNxAf6CCBm79HM2rGj';
 /* a felted picture inside a notes section */
 const pic = (img, alt, fy) => `<figure class="d-pic rv"><img src="images/${img}-p.jpg" alt="${alt}" loading="lazy" style="--fy:${fy}%"></figure>`;
@@ -4185,6 +4197,7 @@ function janHtml(k){
       <h2 class="n-h1 rv">${p.title}</h2>
       <p class="n-lede rv">${p.lede}</p>
       <p class="n-p rv"><b>January&rsquo;s theme:</b> AI agents in our creative workflow. <b>JAM Master:</b> Yuga, with Mayur. ${r === 'past' ? 'Notes from this session are on the way.' : 'These are suggested topics; the JAM Master can change them.'}</p>
+      ${p.guests ? `<p class="n-note rv">${SPARK}<span><b>Two more Claudes join:</b> one knows the design books inside out; the other brings an entertainer&rsquo;s spirit and the latest design trends.</span></p>` : ''}
     </div>
     ${pic(p.cover, p.alt, 55)}
   </header>
@@ -4192,7 +4205,7 @@ function janHtml(k){
     <p class="n-eyebrow rv">Suggested topics</p>
     <h3 class="n-h2 rv" id="tp${k}">What we&rsquo;ll <em>work on</em></h3>
     <ol class="n-lessons rv${p.topics.length === 4 ? ' four' : ''}">${p.topics.map(([b, t], i) => `<li><i>${i + 1}</i><b>${b}</b><span>${t}</span></li>`).join('')}</ol>
-    <div class="d-how rv"><h4 class="n-h4">How the hour goes</h4><ol class="n-steps"><li>Read for ten minutes: ${p.read}</li><li>Go through the brief</li><li>Work on the topics</li><li>Show the work. Hand in: ${p.hand}</li></ol></div>
+    <div class="d-how rv"><h4 class="n-h4">How the hour goes</h4><ol class="n-steps"><li>Read for ten minutes: ${p.read}</li><li>Go through the brief, and what each of us took from the reading</li><li>Work on the topics</li><li>Show the work. Hand in: ${p.hand}</li></ol></div>
   </section>
   <section class="d-sec" id="month" aria-labelledby="mo${k}">
     <p class="n-eyebrow rv">January at a glance</p>
@@ -4206,12 +4219,12 @@ const RAIL = [['s1','Ask Claude directly'],['s2','Our social-studio plugin'],['s
 const CLOUDS = [[3, -9, -8, 180, 1.5, .9], [1, 72, -12, 150, .9, .75], [4, 80, 60, 210, 2.1, .9], [0, -5, 82, 120, .6, .5], [2, 46, 92, 150, 1.2, .55]];
 const NARRATION = {"n05-1": "Thursday, the fifth of November. Nine ads, three sizes each, due the next day. The design team tried three ways to get Claude to do the first pass. Here is what each one did, and how to use it.", "n05-2": "Route one: ask Claude directly. Sohini asked Claude for the other sizes. It made them fast, but it changed the font and dropped the book mockup's shadow, because nobody told it those had to stay. So share the layout, list what can't change, ask for each size, and check before you use it.", "n05-3": "Route two: our social-studio plugin. Hussain's plugin already knows each client's fonts, colours and rules, so you don't have to list them. Type slash social and the client's name, paste in the content doc, and ask for the sizes you need. Mayur is testing it now.", "n05-4": "Route three: Figma's AI agent. It can read a client's feedback and make the edits for you. Copy the feedback, paste it into the agent, and check every change it made. That one is ours to try next.", "n05-5": "What we learned: Claude does the first pass, and you do the last. Tell it what must not change. Plan for two tries, because one reference image makes the second try much better. And it saves real time: on e-books, Claude can take the page setup, about forty percent of the work.", "n05-6": "Next steps. Sohini joins the Pangolin Marketing GitHub so Hussain can give her the plugin. Mayur shares whether the plugin kept the font and shadow in all three sizes. And everyone pastes the next round of client changes into Figma's agent instead of retyping them.", "n05-7": "Tools that came up: Claude for Illustrator, Shopify mockups, movo dot video, and Google Workspace Studio. One heads-up: only download Adobe look-alike apps from their official sites.", "n05-8": "The next jam is on the nineteenth of November, with three things on the table: the hands issues in Trundl, the social plugin for website images, and setting the plugin up for Salman.", "n19-1": "Thursday, the nineteenth of November. Three topics were on the table: fixing the hands issues in Trundl, using the social plugin for website images, and setting up the social plugin for Salman. Notes from the session are on the way.", "n26-1": "Thursday, the twenty-sixth of November, was an open session. Anyone could bring a problem to jam on, or something they saw online that the team should try. To bring one for the next jam, pin it to the Requests board."};
 Object.assign(NARRATION, {
-  'n24-1': "Thursday, the twenty-fourth of December. Avani asked for a more deliberate JAM, so we agreed on one theme a month with a JAM Master, and picked January's theme: AI agents in our creative workflow. Yuga leads January, with Mayur.",
+  'n24-1': "Thursday, the twenty-fourth of December. The four of us spent an hour and twenty-three minutes with Claude, in high spirits. Avani asked for a more deliberate JAM, so we agreed on one theme a month with a JAM Master, and picked January's theme: AI agents in our creative workflow. Yuga leads January, with Mayur. Next time, two more Claudes join: one that knows the design books inside out, and one that brings the latest design trends with an entertainer's spirit.",
   'n24-2': "What Avani asked for: grade the submissions, start each session with ten minutes of reading, keep one theme for a whole month, and use JAM to adopt AI, taking the Kavel ideas from past Ideathons into real work.",
-  'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: read for ten minutes, go through the brief, work on the theme, then show the work. Avani grades it.",
-  'n24-4': "The problem: too much copy. A Trundl post ran as a paid ad with more text than anyone will read. We agreed: on social posts and websites, trim the copy or move it into the caption, and tell the copywriter. Not on print or paid ads. And we will build a design structure for posts that we can send when content pushes back.",
+  'n24-3': "How JAM works now. Each month has one broad theme across its four Thursdays, and a JAM Master who picks the topics and runs them. Every session: read for ten minutes, a chapter from a UX book or a design basic someone brings along; go through the brief and what each of us took from the reading; work on the theme; then show the work. Avani grades it.",
+  'n24-4': "Too much copy. A Trundl post ran as a paid ad with more text than anyone will read. The long copy may be there for a good reason, since Trundl's ads bring in leads, so we check with the growth agency before cutting it from the next ads. Meanwhile, on social posts and websites, trim the copy or move it into the caption, and tell the copywriter. Not on print or paid ads.",
   'n24-5': "The agent workflow. A brand kit, a design skill and a task folder: drop in a brief, and an agent drafts editable posts. Partly a gimmick, but one shared set-up with one locked skill would give everyone the same result. We pilot it in January, on Trundl.",
-  'n24-6': "Next steps. Yuga and Mayur plan January's four sessions. Everyone makes the same post with the same plugin and compares. There is no JAM on the thirty-first; the next one is on the seventh of January."
+  'n24-6': "Next steps. Yuga and Mayur plan January's four sessions. Everyone tries the plugin on a different client and a different creative, and we compare what worked. There is no JAM on the thirty-first; the next one is on the seventh of January."
 });
 JAN.forEach((p, k) => { NARRATION['nj' + k] = `Thursday, ${parse(p.date).toLocaleDateString('en-GB', {day:'numeric', month:'long'})}. ${p.kind}: ${p.plain}. ${p.lede.replace(/&rsquo;/g, "'")} Suggested topics: ${p.topics.map(t => t[0]).join('; ')}.`; });
 const TOPICS19 = ['Fixing the hands issues in Trundl', 'Using the social plugin for website images', 'Setting up the social plugin for Salman'];
@@ -4367,12 +4380,24 @@ const SHEETS = {
       <p class="n-h4">At a glance</p>
       <ol class="d-routes">
         <li><button type="button" data-jump="format"><b>01</b><span>How JAM works now</span><i class="pill pill-purple">Decided</i></button></li>
-        <li><button type="button" data-jump="copy"><b>02</b><span>Too much copy in one post</span><i class="pill pill-coral">Needs a rule</i></button></li>
+        <li><button type="button" data-jump="copy"><b>02</b><span>Too much copy in one post</span><i class="pill pill-coral">Check first</i></button></li>
         <li><button type="button" data-jump="agents"><b>03</b><span>The agent workflow</span><i class="pill pill-blue">Pilot in January</i></button></li>
       </ol>
       <p class="d-take"><b class="n-h4">January&rsquo;s theme</b><span>AI agents in our <em>creative workflow</em>. JAM Master: Yuga, with Mayur.</span></p>
     </aside>
   </header>
+
+      <section class="d-sec" id="room" aria-labelledby="rh">
+        <p class="n-eyebrow rv">In the room</p>
+        <h3 class="n-h2 rv" id="rh">Four of us, <em>and Claude</em></h3>
+        <figure class="d-pic wide rv"><img src="images/dec24-room.jpg" alt="The felt crew, Himangshu, Sohini, Mayur and Yuga, around a small table with a laptop and Claude&rsquo;s speech bubble above it" loading="lazy"></figure>
+        <dl class="d-stats rv">
+          <div><dt>Time together</dt><dd>1 h 23 min</dd><span>5:30 to 6:53 PM, on Google Meet</span></div>
+          <div><dt>In the room</dt><dd>4 + Claude</dd><span>Himangshu, Sohini, Mayur and Yuga, with Claude taking notes</span></div>
+          <div><dt>Mood</dt><dd>8 / 10</dd><span>Upbeat: lots of laughs, and honest about the hard parts</span><i class="d-mood" role="img" aria-label="Mood 8 out of 10" style="--m:.8"></i></div>
+        </dl>
+        <p class="n-note rv">${SPARK}<span><b>Joining next time:</b> two more Claudes. One knows the design books inside out; the other brings an entertainer&rsquo;s spirit and the latest design trends.</span></p>
+      </section>
 
       <section class="d-sec" id="asks" aria-labelledby="ash">
         <p class="n-eyebrow rv">Avani&rsquo;s note</p>
@@ -4390,13 +4415,14 @@ const SHEETS = {
         <h3 class="n-h2 rv" id="fh">One theme a month, <em>one JAM Master</em></h3>
         <p class="n-p rv">Each month gets <b>one broad theme</b>, explored across its four Thursdays, and a <b>JAM Master</b> who picks the topics and runs them. The team voted Yuga in for January, with Mayur alongside.</p>
         ${pic('mole', 'A mole digging down into four chambers, one below the other', 66)}
-        <div class="d-how rv"><h4 class="n-h4">Every session</h4><ol class="n-steps"><li>Read for ten minutes</li><li>Go through the brief</li><li>Work on the theme</li><li>Show the work; Avani grades it</li></ol></div>
+        <div class="d-how rv"><h4 class="n-h4">Every session</h4><ol class="n-steps"><li>Read for ten minutes: a chapter from a UX book, or a design basic someone brings along</li><li>Go through the brief, and what each of us took from the reading</li><li>Work on the theme</li><li>Show the work; Avani grades it</li></ol></div>
       </section>
 
       <section class="d-sec" id="copy" aria-labelledby="ch">
-        <div class="d-tag rv"><span class="d-num">02</span><p class="n-eyebrow">The problem</p><span class="pill pill-coral">Needs a rule</span></div>
+        <div class="d-tag rv"><span class="d-num">02</span><p class="n-eyebrow">The problem</p><span class="pill pill-coral">Check first</span></div>
         <h3 class="n-h2 rv" id="ch">Too much copy, <em>and nobody reads it</em></h3>
-        <p class="n-p rv">A Trundl ebook post went out as a <b>paid ad</b>. In the feed it carried more text than anyone will read, while a simpler ad from someone else looked better. Designers raise it, but the copy usually stays.</p>
+        <p class="n-p rv">A Trundl ebook post went out as a <b>paid ad</b>. In the feed it carried more text than anyone will read, while a simpler ad from someone else looked better.</p>
+        <p class="n-p rv">The long copy may be there for a good reason: Trundl&rsquo;s ads bring in leads. So before we change anything, <b>we check with the growth agency</b> whether it&rsquo;s okay to cut the copy from the next ads.</p>
         ${pic('pelican', 'A pelican with its beak stuffed with paper scraps, one neat card at its feet', 68)}
         <ol class="n-lessons rv">
           <li><i>1</i><b>Social posts and websites: take the call.</b><span>Trim the copy or move it into the caption, then tag the copywriter.</span></li>
@@ -4420,18 +4446,7 @@ const SHEETS = {
         <h3 class="n-h2 rv" id="wh">Who&rsquo;s doing <em>what</em></h3>
         <ul class="n-who rv">
           <li><span class="d-av all" aria-hidden="true">${['yugandhar','mayur'].map(n => `<img src="images/face-${n}.webp" alt="" width="30" height="30" loading="lazy">`).join('')}</span><div><b>Yuga and Mayur</b><span>Plan January&rsquo;s four sessions, starting with the agent workflow</span></div></li>
-          <li><span class="d-av all" aria-hidden="true">${['himangshu','sohini','mayur','yugandhar'].map(n => `<img src="images/face-${n}.webp" alt="" width="30" height="30" loading="lazy">`).join('')}</span><div><b>Everyone</b><span>Make the same post with the same plugin, and compare the results</span></div></li>
-          <li><img class="d-av" src="images/face-yugandhar.webp" alt="" width="48" height="48" loading="lazy"><div><b>Yuga</b><span>Share this site with Himangshu and Mayur first, then with the design group</span></div></li>
-        </ul>
-      </section>
-
-      <section class="d-sec" id="open" aria-labelledby="oh">
-        <p class="n-eyebrow rv">Not settled yet</p>
-        <h3 class="n-h2 rv" id="oh">Still <em>open</em></h3>
-        <ul class="n-tools rv">
-          <li><b>UX theory sessions</b><span>Avani asked who will run them, and with whom.</span></li>
-          <li><b>Grading</b><span>Avani grades; how and on what is still to agree.</span></li>
-          <li><b>The Ideathon</b><span>One shared idea taken to a finished output, or one idea each.</span></li>
+          <li><span class="d-av all" aria-hidden="true">${['himangshu','sohini','mayur','yugandhar'].map(n => `<img src="images/face-${n}.webp" alt="" width="30" height="30" loading="lazy">`).join('')}</span><div><b>Everyone</b><span>Try the plugin on a different client and a different creative, and compare what worked</span></div></li>
         </ul>
       </section>
 
